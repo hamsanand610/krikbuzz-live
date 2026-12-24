@@ -11,7 +11,7 @@ Individual AccioJob India AI Open Round 2 entry, Full Stack Developer — Build.
 
 ## Engineering rules
 
-Use a single monorepo and a [modular monolith](ARCHITECTURE.md). Java is mandatory. Use Java 21, stable compatible Spring Boot, Maven Wrapper, PostgreSQL and Flyway. Organise features under `com.krikbuzz.live`. Use React, strict TypeScript, Vite and mobile-first feature folders. Pin justified dependencies and commit lockfiles. Defer visual decisions to T10.
+Use a single monorepo and a [modular monolith](ARCHITECTURE.md). Java is mandatory. Use Java 25, stable compatible Spring Boot, Maven Wrapper, PostgreSQL and Flyway. Organise features under `com.krikbuzz.live`. Use React, strict TypeScript, Vite and mobile-first feature folders. Pin justified dependencies and commit lockfiles. Defer visual decisions to T10.
 
 Keep controllers thin, names clear, functions focused and state transitions testable. Isolate persistence, enforce permissions on the server, validate inputs, use established security libraries and keep secrets out of Git, logs and client bundles. Review only authorised assets. Follow [security guidance](docs/SECURITY.md).
 

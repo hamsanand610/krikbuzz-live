@@ -2,7 +2,7 @@
 
 | Risk | Impact | Next evidence or mitigation |
 | --- | --- | --- |
-| Missing Maven downloads | Full build and persistence startup unverified | Run the setup script with Central access, then check startup against the isolated PostgreSQL 17 database |
+| Database-backed startup not verified | Full Maven compilation and tests pass, but persistence migrations and runtime connections remain untested | Check startup against the isolated PostgreSQL 17 database with dedicated local credentials |
 | Platform-specific cache | Optional native frontend packages differ by platform | Verify the Windows lock on the intended build platform before deployment |
 | Deadline on 27 December 2026 at 11:59 PM IST | Very little time for T02–T26 | Prioritise mandatory functionality and disclose incomplete work |
 | Five-day commit wording | Eligibility cannot be inferred | Seek organiser clarification. Preserve genuine timestamps |

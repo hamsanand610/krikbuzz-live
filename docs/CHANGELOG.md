@@ -1,5 +1,12 @@
 # Change history
 
+## 2026-12-24 · Java 25 runtime target
+
+- Updated the backend compiler target and setup requirements from Java 21 to Java 25.
+- Updated current engineering guidance and runtime documentation. The earlier T04 Java 21 test record remains historical.
+- Patched PostgreSQL JDBC from 42.7.10 to 42.7.12 after two high-severity CVE findings.
+- Verified main/test compilation and `clean verify` with JDK 25.0.2 and Maven 3.9.16 in offline mode; the post-fix CVE scan found no known issues among the supplied direct dependencies.
+
 ## 2026-12-24 · Application foundation
 
 - Added the Java 21 backend, Maven Wrapper launchers, native PostgreSQL settings and public health route.

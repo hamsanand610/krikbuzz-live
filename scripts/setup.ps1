@@ -35,8 +35,8 @@ try {
       $env:Path = "$env:JAVA_HOME\bin;$oldPath"
     }
     $version = & javac.exe -version
-    if ($LASTEXITCODE -ne 0 -or $version -notmatch '^javac 21(\.|$)') {
-      throw 'Pass -JdkHome pointing to your JDK 21 folder.'
+    if ($LASTEXITCODE -ne 0 -or $version -notmatch '^javac 25(\.|$)') {
+      throw 'Pass -JdkHome pointing to your JDK 25 folder.'
     }
     Invoke-BuildStep '.\mvnw.cmd' @('-B', '-ntp', 'verify')
   } catch {

@@ -1,5 +1,21 @@
 # Task reports
 
+## Java 25 runtime and JDBC security update · 24 December 2026 · COMPLETE
+
+**Objective and scope.** Upgrade the backend compiler/runtime target from Java 21 to Java 25 LTS, as explicitly authorized. Keep the Maven/Spring Boot versions, application behavior and T04 status unchanged. The required dependency advisory check also found a vulnerable PostgreSQL JDBC version; pin it to patched 42.7.12.
+
+**Affected requirements and contract.** Reviewed [requirements](REQUIREMENTS.md) and the [API contract](API_CONTRACT.md). No functional acceptance condition, HTTP route, WebSocket shape, or Java source changed.
+
+**A–D · Requirements, security, code and architecture.** Set the compiler target and local JDK guard to Java 25 and aligned current project guidance. The advisory scan found two high-severity issues in `org.postgresql:postgresql:42.7.10` (CVE-2026-42198 and CVE-2026-54291); explicitly pinned 42.7.12, the patched version. The post-fix scan found no known CVEs among the ten supplied direct dependencies. No credentials or security controls changed.
+
+**E–H · Verification, reliability, UI and cost.** With JDK 25.0.2 and cached Maven 3.9.16, offline `clean test-compile`, `clean test` and `clean verify` succeeded. The test suite passed 3/3 with no failures, errors or skips. No JaCoCo plugin is configured, so no coverage percentage was produced. No UI, performance or live-service behavior changed. No downloads or paid resources were used. See the [test report](TEST_REPORT.md).
+
+**I–J · Git, documentation and walkthrough.** Updated task status, decision, changelog, verification evidence, AI usage and walkthrough. Work is on `appmod/java-upgrade-20261224144531`; the task commit is recorded in repository history. No push, publication or deployment was performed.
+
+**Findings and residual risks.** JDK 21 is not installed, so the optional pre-upgrade baseline was skipped; historical T04 evidence is retained separately. Mockito reports a non-failing dynamic-agent warning that may require test configuration in a future JDK. Database-backed startup, performance and deployment remain outside this task.
+
+**Reusable quality record.** Requirements and API contract: PASS, unchanged. Security: PASS, two driver CVEs fixed and post-scan clean. Code quality and architecture: PASS, focused build configuration update only. Automated and regression tests: PASS, 3/3 on exact JDK 25.0.2; Java 21 baseline SKIPPED because its JDK is unavailable. Performance and UI: N/A, unaffected. Cost: PASS, INR 0. Documentation and walkthrough: PASS. Git: reviewed and committed on the task branch; not published. Final status: COMPLETE.
+
 ## T04 · Development foundation · PARTIAL
 
 **Objective and scope.** Implement the client, server, database configuration and local health portion of T06 under the planning approval. T01 publication and workspace verification closed at `5ae2462`. T03 and deployment remain outstanding.
@@ -8,9 +24,9 @@
 
 **A–D · Requirements, security, code and architecture.** The official health response is unchanged. M1, M3 and M7 gain supporting infrastructure only. Security denies other routes. The controller is independent of persistence. The client separates API validation, status presentation and shared configuration. Credentials are process settings.
 
-**E–H · Verification, reliability, UI and cost.** See [test evidence](TEST_REPORT.md). Six client checks, three isolated backend checks and the local proxy smoke test passed. The client bounds requests to five seconds and supports retry. The browser test timed out. No performance measurement, hosting or paid service. INR 0.
+**E–H · Verification, reliability, UI and cost.** See [test evidence](TEST_REPORT.md). Six client checks, three backend contract tests and the local proxy smoke test passed. A follow-up Java 25 run also passed full Maven `clean verify`. The client bounds requests to five seconds and supports retry. The browser test timed out. No performance measurement, hosting or paid service. INR 0.
 
-**I–J · Git, documentation and walkthrough.** One local implementation checkpoint. Reviewed the staged changes and [walkthrough](WALKTHROUGH.md). No publication. Fresh Maven dependencies, full application startup, browser verification and advisory review remain open.
+**I–J · Git, documentation and walkthrough.** One local implementation checkpoint. Reviewed the staged changes and [walkthrough](WALKTHROUGH.md). No publication. Database-backed application startup, browser verification, hosting and load testing remain open.
 
 ## T00 · Complete
 

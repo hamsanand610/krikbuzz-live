@@ -22,6 +22,12 @@ The 20-minute walkthrough accounts for 50% of the final evaluation. Demonstrate 
 
 **Why can health tests run without PostgreSQL?** The MVC test loads the controller and security filters. Full startup also needs the database configuration and migration dependencies.
 
+## Java runtime target
+
+**Why does the project now target Java 25?** The approved upgrade changes the runtime target to Java 25 LTS. The Java 21 checks in the T04 record are historical. The backend now compiles and all three current tests pass on Java 25.
+
+**Why is PostgreSQL JDBC versioned explicitly?** The dependency scan found two high-severity issues in the Spring-managed 42.7.10 release. Version 42.7.12 contains the fixes, and the follow-up scan found no known CVEs.
+
 ## Later demonstrations
 
 Prepare a reconnect during an over, a grounded answer and an unsupported question. Explain transaction boundaries, sequence ordering, AI failures, the data model, scale risks at 100,000 fans and what the tests and deployment can actually prove. These demonstrations are pending.

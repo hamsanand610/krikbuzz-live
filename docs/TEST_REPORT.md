@@ -1,5 +1,21 @@
 # Verification log
 
+## Java 25 runtime target · 24 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Backend target | PASS | `backend/pom.xml` sets `java.version` to 25; Maven compiled main and test sources with `javac --release 25`. |
+| JDK availability | PASS | Found cached JDK 25.0.2 and Maven Wrapper 3.9.16 locally; no installation or download was needed. |
+| Compilation | PASS | From `backend/`, `.\mvnw.cmd -o -B -ntp clean test-compile` passed on JDK 25.0.2. Both main and test sources compiled with `--release 25`. |
+| Tests and exact target runtime | PASS | `.\mvnw.cmd -o -B -ntp clean test` and `.\mvnw.cmd -o -B -ntp clean verify` ran on Java 25.0.2 and passed 3/3 tests, 0 failures/errors/skips. Earlier T04 isolated Java 21 tests also passed 3/3. |
+| Dependency resolution | PASS | `.\mvnw.cmd -o -B -ntp dependency:list -DexcludeTransitive=true` resolved the 10 direct dependencies, including `org.postgresql:postgresql:42.7.12`. |
+| Dependency advisory scan | PASS after fix | The initial scan found CVE-2026-42198 and CVE-2026-54291 (both HIGH) in `org.postgresql:postgresql:42.7.10`. Pinned 42.7.12; compilation/tests passed, and the rescan of all 10 supplied direct dependencies found no known CVEs. |
+| Dependencies and cost | PASS | Maven and the patched driver were already cached; verification ran offline. No paid resource, billing or fresh download was used. |
+| API and source changes | N/A | No Java source, API path, method, field or response shape changed. |
+| Coverage | NOT AVAILABLE | The backend does not configure JaCoCo or another coverage reporter, so no coverage percentage was generated. |
+| Warnings | NOTE | JDK 25 reports restricted Jansi native access; Mockito self-attaches a Byte Buddy agent and warns that dynamic loading may be disallowed in a future JDK. Tests passed; these warnings did not cause failures. |
+| Baseline | SKIPPED | JDK 21 is not installed. Prior T04 Java 21 tests are historical evidence, not a full Maven baseline. |
+
 ## T04 · Local foundation · 24 December 2026
 
 | Check | Result | Evidence |
@@ -7,12 +23,16 @@
 | Client install | PASS on Windows x64 | Missing registry metadata prevented ordinary offline resolution. Seeded the lock from cached npm tarball manifests and verified SHA-512 integrity. Normalised with npm install --package-lock-only and installed 22 packages with npm ci --offline --ignore-scripts. Only Windows x64 native bindings were available. |
 | Client contract | PASS | npm test passed 6/6 checks covering success, HTTP failure, wrong status, extra fields, unexpected media type and network failure. |
 | Client production build | PASS | npm run build completed strict TypeScript checking and the Vite production bundle. |
-| Full Maven verify | BLOCKED | Maven Central was unreachable for the wrapper download. Cached Maven 3.9.16 in offline mode lacked the WebSocket, Validation and Flyway starters, Flyway PostgreSQL module and managed JDBC driver. |
+| Full Maven verify (T04 checkpoint) | BLOCKED at that time | Maven Central was unreachable for the wrapper download. Cached Maven 3.9.16 then lacked several application dependencies. This was subsequently rechecked successfully in the Java 25 runtime task below. |
 | Spring MVC contract | PASS in isolation | Compiled the actual main and test sources with Java 21 using a temporary Maven manifest containing the cached Web MVC and Security starters and their test starters. Surefire lacked launcher 6.0.3. Used the installed JUnit 6.0.1 launcher and engine with the Mockito agent. All three tests passed with the application properties on the classpath. |
 | Local HTTP | PASS in isolation | Started the compiled web subset and Vite together on loopback. The proxy returned 200 for the page, 200 with exactly `{"status":"ok"}` for GET /api/health and 403 for GET /api/matches. Stopped both test processes. |
 | PowerShell | PARTIAL | With the offline npm cache, the script installed packages, tested and built the client, then reported the wrapper download failure with a nonzero exit. |
 | Browser and accessibility | BLOCKED | The browser timed out reaching the isolated local server. Reviewed status semantics, keyboard control, focus style and responsive CSS in source only. |
-| Database integration, advisories and deployment | NOT RUN | Native PostgreSQL 17 was previously JDBC-tested. This application still needs a complete Maven build, startup with native credentials and current dependency advisory checks. No hosting or load test performed. |
+| Database integration, advisories and deployment | NOT RUN at T04 checkpoint | Native PostgreSQL 17 was previously JDBC-tested. The Java 25 follow-up later ran a complete Maven build and scanned direct dependencies; database-backed startup, hosting and load tests remain unverified. |
+
+### Follow-up · Java 25 runtime task
+
+The cached dependency set later supported a full offline Maven `clean verify` on JDK 25.0.2, including repackaging the Spring Boot JAR and all 3 health contract tests. This does not verify database-backed startup or deployment; see the Java 25 results above.
 
 To repeat the full build on a connected Windows terminal, use the [setup instructions](../README.md).
 

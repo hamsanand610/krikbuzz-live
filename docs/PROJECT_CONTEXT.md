@@ -12,7 +12,7 @@ Krikbuzz Live is an individual AccioJob India AI Open Round 2 Full Stack Develop
 ## Technology direction
 
 - Browser: React, strict TypeScript, Vite, Tailwind CSS, Radix UI, Motion, TanStack Query, React Hook Form, Zod, Recharts, Lucide React and native WebSocket. Add Zustand only if justified. Vite PWA is planned for offline support.
-- Server: Java 21 LTS, compatible stable Spring Boot, Maven Wrapper, Spring MVC, Security, native WebSocket, JPA, Hibernate, Validation, Scheduling, Actuator, Jackson, PostgreSQL, HikariCP, Flyway, BCrypt and an established JWT library.
+- Server: Java 25 LTS, compatible stable Spring Boot, Maven Wrapper, Spring MVC, Security, native WebSocket, JPA, Hibernate, Validation, Scheduling, Actuator, Jackson, PostgreSQL, HikariCP, Flyway, BCrypt and an established JWT library.
 - AI: Spring RestClient behind a provider interface with structured outputs, timeouts and bounded retries. Evaluate eligible free Groq or Gemini access and optional local Ollama. No provider selected.
 - Delivery: GitHub Actions, Docker-compatible hosting, Docker Compose where available and optional Redis. Introduce dependencies per task with pinned versions and lockfiles.
 

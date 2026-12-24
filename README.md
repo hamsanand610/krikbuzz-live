@@ -2,11 +2,11 @@
 
 A mobile-first cricket match centre for the **AccioJob India AI Open · Round 2 · Full Stack Developer — Build** individual challenge.
 
-**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. All other routes are closed. See the [verification log](docs/TEST_REPORT.md) for build limitations. No deployment exists.
+**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. All other routes are closed. See the [verification log](docs/TEST_REPORT.md) for integration and deployment limitations. No deployment exists.
 
 ## Build and test
 
-Use a JDK 21, Windows x64, Node 22.22.1 and npm 10.9.4 for the tested frontend configuration. From the repository root in PowerShell, run `.\scripts\setup.ps1 -JdkHome $env:JAVA_HOME`. Supply the installed JDK folder instead if `JAVA_HOME` is unset. The script temporarily selects that JDK, installs locked packages from npm with lifecycle scripts disabled, runs the client tests and production build, and invokes Maven verification. The two builds report failures independently. No database credentials are required for contract tests.
+Use JDK 25 for the backend, and Windows x64, Node 22.22.1 and npm 10.9.4 for the frontend configuration. From the repository root in PowerShell, run `.\scripts\setup.ps1 -JdkHome $env:JAVA_HOME`. Supply the installed JDK 25 folder instead if `JAVA_HOME` is unset. The script temporarily selects that JDK, installs locked packages from npm with lifecycle scripts disabled, runs the client tests and production build, and invokes Maven verification. The two builds report failures independently. No database credentials are required for contract tests.
 
 - In `frontend/`, run `npm ci --ignore-scripts`, `npm test` and `npm run build`. The output is `dist/`. The lockfile was prepared from verified Windows x64 cache entries. Check optional native dependencies before using a different platform.
 - In `backend/`, run `.\mvnw.cmd -B verify` on Windows or `./mvnw -B verify` on Unix. The launchers fetch Apache Maven Wrapper 3.3.4 over HTTPS with curl. The wrapper selects Maven 3.9.16. First use requires Maven Central. The output is `target/live-0.1.0-SNAPSHOT.jar`.
@@ -29,7 +29,7 @@ A fan follows the live score, loses connectivity for an over and reconnects. The
 
 ## Planned implementation
 
-A React and strict TypeScript client built with Vite will use REST for requests and a native WebSocket for live updates. A Java 21 Spring Boot application will own scoring, access control and persistence. PostgreSQL will hold the delivery history. A separate worker inside the application will handle AI calls.
+A React and strict TypeScript client built with Vite will use REST for requests and a native WebSocket for live updates. A Java 25 Spring Boot application will own scoring, access control and persistence. PostgreSQL will hold the delivery history. A separate worker inside the application will handle AI calls.
 
 Read the [architecture](ARCHITECTURE.md), [official interface](docs/API_CONTRACT.md) and [design direction](docs/DESIGN_SYSTEM.md).
 

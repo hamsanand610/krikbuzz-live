@@ -9,5 +9,7 @@
 | D05 | Start with documentation and local configuration examples | Keep T01 reviewable and avoid premature dependencies | Initialise application folders only in T04 |
 | D06 | Native PostgreSQL 17 and environment-based credentials | Local development can proceed without Docker | Validate the schema with JPA and manage changes through Flyway |
 | D07 | Stateless public health GET and same-origin client | Test the web boundary without credentials | Deny other routes until authorised. Database readiness requires separate verification |
+| D08 | Target Java 25 LTS for the backend runtime | The approved runtime-upgrade task supersedes the original Java 21 planning target | Compile for Java 25 and require JDK 25 in the setup script; the prior T04 Java 21 checks remain historical evidence |
+| D09 | Pin PostgreSQL JDBC 42.7.12 | The resolved 42.7.10 had two high-severity advisories; the patched release removes both findings | Retain the explicit version until the managed Spring Boot version includes the fix |
 
 D01–D04 record approved design direction. Implementation and provider choices remain pending. Record any change with its task, evidence and trade-off.

@@ -8,7 +8,7 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T01 | GitHub repository and initial documentation | Closed · initial publication and permanent workspace verified |
 | T02 | Development environment audit | Reviewed · fresh downloads restricted |
 | T03 | Free hosting and AI feasibility | Pending |
-| T04 | Frontend and backend initialisation | Implemented · full Maven verification pending |
+| T04 | Frontend and backend initialisation | Implemented · Maven verify passed; database-backed startup and deployment pending |
 | T05 | API contract and database design | Pending |
 | T06 | Initial deployment and health endpoint | Local endpoint tested in isolation · deployment pending |
 | T07 | Cricket scoring and simulator | Pending |
@@ -31,5 +31,11 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T24 | Documentation | Pending |
 | T25 | Mock walkthrough | Pending |
 | T26 | Submission preparation | Pending |
+
+## Engineering maintenance (outside the competition roadmap)
+
+| Task | Status | Evidence |
+| --- | --- | --- |
+| Java 25 LTS runtime and PostgreSQL JDBC advisory update | Complete · 24 December 2026 | [Task report](TASK_REPORTS.md) and [test evidence](TEST_REPORT.md) |
 
 See [task reports](TASK_REPORTS.md), [requirements matrix](REQUIREMENTS_MATRIX.md) and [risks](RISKS.md) before changing status.
