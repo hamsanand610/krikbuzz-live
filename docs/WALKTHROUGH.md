@@ -1,0 +1,19 @@
+# Walkthrough preparation
+
+The 20-minute walkthrough accounts for 50% of the final evaluation. Demonstrate only what exists. Keep the current architecture clearly labelled as proposed.
+
+## T01 · Five questions
+
+**1. What is a monorepo?** One Git repository holds related projects. Here the client, server, tests and documentation can change together. A reviewer can see both sides of a contract change in one commit.
+
+**2. Why a modular monolith?** One Java deployment is easier for an individual to run on a limited budget. Separate feature packages still give scoring, authentication and chat their own responsibilities. They share process resources, so slow work needs isolation.
+
+**3. Why use .gitignore?** It keeps untracked local files such as credentials, build results and logs out of normal staging. It cannot protect a secret already tracked or deliberately added. Always review the staged diff.
+
+**4. Why commit an environment example?** It shows which settings the application is expected to need while leaving private values blank. Each environment can supply its own values without publishing them.
+
+**5. Why track requirements?** The matrix connects each acceptance condition to a module, task and evidence. For example, a documented replay design does not demonstrate that 50 clients received every delivery. Tests and live verification are separate.
+
+## Later demonstrations
+
+Prepare a reconnect during an over, a grounded answer and an unsupported question. Explain transaction boundaries, sequence ordering, AI failures, the data model, scale risks at 100,000 fans and what the tests and deployment can actually prove. These demonstrations are pending.

@@ -1,0 +1,14 @@
+# Open risks at T01
+
+| Risk | Impact | Next evidence or mitigation |
+| --- | --- | --- |
+| Deadline on 27 December 2026 at 11:59 PM IST | Very little time for T02–T26 | Prioritise mandatory functionality and disclose incomplete work |
+| Five-day commit wording | Eligibility cannot be inferred | Seek organiser clarification. Preserve genuine timestamps |
+| Continuous Java hosting | Sleep or limits may stop the demo | T03 check free eligibility, background execution, WebSocket support, memory and connections |
+| Persistent storage | At least 28,800 deliveries per day, 864,000 per 30 days before indexes and related data | T03 check storage limits. T05 estimate actual row and index costs without losing replay |
+| AI quotas | One line per delivery plus moderation and Q&A may exhaust capacity | T03 compare request and token limits, eligibility and failure behaviour. ChatGPT access does not imply API credits |
+| Fan-out | 50 continuously connected clients imply at least 1,440,000 ball messages per day | T21 measure latency, bandwidth, queues and slow consumers |
+| Replay overlap | New deliveries can arrive during recovery | T08 and T21 test interleaved writes, duplicate suppression, restart and reset |
+| Free availability through 31 January 2027 | Trial expiry, bandwidth or quota changes can interrupt evaluation | T03 verify terms and T23 recheck deployment and recovery before links lock |
+
+All quantities are arithmetic projections at one delivery per three seconds. They are not measurements. No hosting or AI provider has been verified. Keep spend at INR 0.

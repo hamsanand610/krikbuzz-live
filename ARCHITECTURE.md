@@ -1,0 +1,74 @@
+# Proposed architecture · T01
+
+This is a design proposal. No services, tables or endpoints have been implemented. One deployable Java application keeps scoring, persistence and access checks within a single transaction boundary where needed. Feature packages keep responsibilities separate.
+
+## Request and event paths
+
+```mermaid
+flowchart TD
+    UI["React client"] -->|REST| API["Spring MVC and Security"]
+    UI -->|Subscribe with since| WS["Native WebSocket hub"]
+    WS -->|Replay and live events| UI
+    API --> Services["Feature services"]
+    Clock["Demo simulator"] --> Score["Scoring service"]
+    Services --> Score
+    Services --> DB[("PostgreSQL")]
+    Score -->|Commit delivery and score| DB
+    DB -->|Read committed rows| Dispatch["Ordered dispatcher"]
+    Dispatch --> WS
+    Dispatch -->|Queue work| Worker["Commentary worker"]
+    Worker --> Adapter["AI provider interface"]
+    Services -->|Moderation and Q&A| Adapter
+    Adapter --> LLM["Eligible LLM provider"]
+    Worker -->|Store verified result| DB
+```
+
+The dispatcher is application code. A database commit alone does not send a WebSocket message. A post-commit signal can wake the dispatcher. A durable cursor or outbox and recovery scan would close the gap if the process exits between commit and publication. Decide the mechanism in T05–T08.
+
+## Boundaries and state
+
+- The client will group views by feature, use TanStack Query for server data and use a single ordered feed per subscription. Never authorise an action from client state.
+- Under `com.krikbuzz.live`, group `auth` and `user`, `match`, `scoring` and `simulator`, `realtime`, `prediction` and `leaderboard`, `chat` and `ai`. Keep shared configuration in `config` and narrowly reusable code in `common`. Services own rules. Repositories own database access.
+- Spring Security should verify Bearer tokens and enforce server-controlled roles. Hash passwords with BCrypt. Restrict simulation controls to administrators. Decide socket authentication independently of the required URL.
+- The scheduler should use one writer per match. In a transaction, allocate the next sequence, apply legal-ball and extras rules, store the delivery and update match state. Recover from committed state after restart. A new cycle resets the score but keeps the permanent `demo` identity and sequence.
+- Chat moderation must finish before an approved message can be broadcast. Numerical answers come from database queries and deterministic calculations. Validate generated claims against those facts. Keep commentary on a bounded asynchronous path with timeouts and limited retries. Expose unavailable results honestly.
+
+## Proposed relationships
+
+```mermaid
+erDiagram
+    MATCH ||--o{ CYCLE : repeats
+    CYCLE ||--o{ INNINGS : contains
+    INNINGS ||--o{ DELIVERY : records
+    DELIVERY ||--o| COMMENTARY : receives
+    INNINGS ||--o{ PREDICTION : scopes
+    FAN ||--o{ PREDICTION : submits
+    MATCH ||--o{ MESSAGE : groups
+    FAN ||--o{ MESSAGE : writes
+```
+
+A delivery belongs to one innings and must be unique by permanent match and sequence. Scope an over to its cycle and innings so repeated over numbers cannot collide. Enforce one prediction per fan per scoped over. Keep scoring awards idempotent. Derive rankings from settled awards. The physical schema, indexes and retention policy remain open.
+
+## Replay during concurrent writes
+
+```mermaid
+sequenceDiagram
+    participant C as Client
+    participant H as Match hub
+    participant D as PostgreSQL
+    C->>H: Subscribe with last applied sequence S
+    H->>H: Register session and buffer live events
+    H->>D: Read committed high-water mark H
+    D-->>H: Ordered rows after S through H
+    H-->>C: Replay in sequence order
+    H->>H: Drop overlaps and drain queued rows in order
+    H-->>C: Continue on the same serial sender
+```
+
+Register before reading the high-water mark so a delivery arriving during replay cannot fall between modes. Serialize the switch to live mode with enqueue operations. Ignore already applied sequences. On a gap, recover from durable history before advancing the client cursor. Bound queues, disconnect slow clients safely and resume from their last applied sequence. Page internal reads without truncating the required replay.
+
+## Trade-offs and failures
+
+A single process reduces operational cost but shares memory, CPU and failure domains. At 100,000 fans, socket buffers, slow consumers, bandwidth and reconnect bursts are likely pressure points. Measure before naming a first bottleneck. On database failure, avoid publishing an uncommitted score. On provider failure, preserve score delivery and keep unmoderated chat private.
+
+Optional G1 would use Redis Pub/Sub between two instances with one elected simulator. Redis notifications can be missed. PostgreSQL history must still support catch-up. Additional infrastructure depends on free capacity and single-instance reliability.

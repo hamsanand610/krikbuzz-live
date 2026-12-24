@@ -1,0 +1,19 @@
+# Defensive security guidance
+
+Review only this project and authorised infrastructure. Avoid offensive testing of third-party services. Record findings, fixes and remaining uncertainty in [task reports](TASK_REPORTS.md).
+
+## Current repository controls
+
+Use the tracked [.env.example](../.env.example) only as a naming guide. Supply values at runtime through an ignored local environment or a secure deployment store. Browser-visible values are public. Keep provider keys, signing secrets and database passwords server-side. Git ignore patterns cannot remove tracked secrets. Inspect staged paths, diffs and author metadata before publishing.
+
+If a credential is exposed, stop publication, privately notify the owner, revoke or rotate the credential and review affected logs and history. Coordinate any history changes with the owner. Never paste a secret into an issue, test report or chat.
+
+## Planned application checks
+
+- Hash passwords using BCrypt. Validate tokens through maintained libraries. Derive roles on the server and deny unauthorised administration.
+- Validate request bodies, cursors, message sizes and origin policy. Scope access by match and user. Use parameterised database access and least-privilege accounts.
+- Avoid sensitive logs, verbose errors and production debug settings. Separate local, test and production configuration. Restrict monitoring endpoints.
+- Moderate before broadcasting, render text safely and treat model output as untrusted. Bound queues, retries and request time.
+- Review lockfiles and dependency advisories with recognised defensive tools when manifests exist. Verify fixes and record accepted residual risks.
+
+These controls require implementation evidence before they can be considered effective.
