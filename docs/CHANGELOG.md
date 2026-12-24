@@ -1,5 +1,10 @@
 # Change history
 
+## 2026-12-24 · T04.1 integration
+
+- Integrated Java 25 and pgJDBC 42.7.12, preserved the Vite 8.3.8 lockfile upgrade and configured the Mockito agent for tests.
+- Added a [local integration check](../scripts/verify-integration.ps1) for PostgreSQL, Spring Boot and the Vite preview.
+
 ## 2026-12-24 · Java 25 runtime target
 
 - Updated the backend compiler target and setup requirements from Java 21 to Java 25.

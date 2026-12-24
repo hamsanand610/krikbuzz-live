@@ -1,5 +1,15 @@
 # Task reports
 
+## T04.1 · Local foundation integration · 24 December 2026
+
+**Objective and scope.** Integrate the approved Java 25 branch and Vite security update. Verify Spring Boot against the project database and check the frontend proxy. T03 hosting and AI feasibility remain outstanding.
+
+**A–D · Requirements, security and architecture.** No changes to the HTTP or socket contract or to feature scope. The application keeps credentials in the backend environment. The verification script checks the dedicated target, excludes database passwords from Vite and binds the test servers to loopback. Maven loads Mockito only for tests.
+
+**E–H · Results and cost.** Both builds and nine tests passed. The [verification log](TEST_REPORT.md) records the isolated database copy, direct and proxied responses, JDK warnings and browser limitation. No performance benchmark or paid service. INR 0.
+
+**I–J · Git and walkthrough.** Fast-forwarded main to 954e72c without rewriting history. Preserved the pending frontend manifest and lockfile. The checkpoint includes both files, test JVM configuration, the integration script and project records. See [walkthrough](WALKTHROUGH.md). Confirm publication independently of local verification.
+
 ## Java 25 runtime and JDBC security update · 24 December 2026 · COMPLETE
 
 **Objective and scope.** Upgrade the backend compiler/runtime target from Java 21 to Java 25 LTS, as explicitly authorized. Keep the Maven/Spring Boot versions, application behavior and T04 status unchanged. The required dependency advisory check also found a vulnerable PostgreSQL JDBC version; pin it to patched 42.7.12.

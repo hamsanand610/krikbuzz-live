@@ -1,5 +1,11 @@
 # Walkthrough preparation
 
+## T04.1 · Integration
+
+**How was the database connection confirmed?** A query found the running application's tagged JDBC session and the Flyway history table. The public health response stays independent of that query.
+
+**What did the frontend check cover?** The built page loaded over HTTP and Vite forwarded the health request successfully. Browser rendering still needs a separate check.
+
 The 20-minute walkthrough accounts for 50% of the final evaluation. Demonstrate only what exists. Keep the current architecture clearly labelled as proposed.
 
 ## T01 · Five questions

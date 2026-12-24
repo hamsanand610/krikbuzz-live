@@ -1,5 +1,16 @@
 # Verification log
 
+## T04.1 · Foundation integration · 24 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Frontend | PASS | Vite 8.3.8 matched the manifest, lock and installation. All 44 package URLs used the npm registry with SHA-512 metadata. The participant reported zero npm audit findings. Local npm test passed 6/6. npm run build passed strict TypeScript and Vite production bundling. No reinstall. |
+| Backend | PASS | JDK 25.0.2, Boot 4.0.6, offline Maven Wrapper clean verify, 3/3 tests. The JDBC 42.7.12 JAR in the executable matched the cached driver by SHA-256. |
+| Warnings | REVIEWED | Mockito self-attachment stalled in the restricted session. Surefire now loads the resolved Mockito agent at test JVM startup. The dynamic attachment warning cleared. JVM class sharing and Maven Jansi 2.4.3 native access warnings remain visible. No system-wide access flags were added. |
+| PostgreSQL | PASS on isolated copy | The original launcher could not write its log. Verified the dedicated cluster identity and clean shutdown before copying it to temporary storage. Started PostgreSQL 17.12 on loopback with that copy and used the existing encrypted application credential. The executable started, Flyway created its history table and a tagged JDBC session was visible in pg_stat_activity. Original data remained untouched. |
+| HTTP | PASS | A four-second readiness probe timed out. With bounded startup retries the direct and Vite preview GET /api/health responses both returned HTTP 200, JSON content type and exactly `{"status":"ok"}`. The preview served the built page with HTTP 200. |
+| Rendering | BLOCKED | The browser timed out reaching the isolated preview. Visual and interactive checks remain open. No deployed service or latency claim. |
+
 ## Java 25 runtime target · 24 December 2026
 
 | Check | Result | Evidence |

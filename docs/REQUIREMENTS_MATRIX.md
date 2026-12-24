@@ -1,6 +1,6 @@
 # Requirements traceability
 
-T04 adds a local health check and a diagnostic page. [Health tests](TEST_REPORT.md) cover this foundation only. M1–M7, G1–G2 and B1–B3 remain pending. Replace “None” with a link to a dated [test report](TEST_REPORT.md) entry when evidence exists. Keep implementation, test and live results independent.
+T04.1 verifies database-backed startup and the local health route through Vite. Browser rendering remains open. [Health tests](TEST_REPORT.md) cover this foundation only. M1–M7, G1–G2 and B1–B3 remain pending. Replace “None” with a link to a dated [test report](TEST_REPORT.md) entry when evidence exists. Keep implementation, test and live results independent.
 
 | ID | Description | Official acceptance condition | Responsible module | Planned task | Implementation | Test | Live verification | Evidence | Outstanding issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
