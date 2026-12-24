@@ -1,0 +1,12 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+jar=.mvn/wrapper/maven-wrapper.jar
+if [ ! -f "$jar" ]; then
+  temp="$jar.$$.tmp"
+  curl --fail --silent --show-error --proto '=https' --connect-timeout 15 --max-time 120 \
+    -o "$temp" 'https://repo.maven.apache.org/maven2/org/apache/maven/wrapper/maven-wrapper/3.3.4/maven-wrapper-3.3.4.jar'
+  mv "$temp" "$jar"
+fi
+exec "${JAVA_HOME:+$JAVA_HOME/bin/}java" "-Dmaven.multiModuleProjectDirectory=$PWD" \
+  -classpath "$jar" org.apache.maven.wrapper.MavenWrapperMain "$@"

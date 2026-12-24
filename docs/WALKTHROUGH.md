@@ -14,6 +14,14 @@ The 20-minute walkthrough accounts for 50% of the final evaluation. Demonstrate 
 
 **5. Why track requirements?** The matrix connects each acceptance condition to a module, task and evidence. For example, a documented replay design does not demonstrate that 50 clients received every delivery. Tests and live verification are separate.
 
+## T04 · Foundation
+
+**What does a green health check prove?** The API returned the required JSON. It does not prove that database queries, scoring or other features work.
+
+**Why does the client use a relative path?** The browser sends the request to the same origin. Vite forwards it to the local backend, so development needs no broad cross-origin permissions.
+
+**Why can health tests run without PostgreSQL?** The MVC test loads the controller and security filters. Full startup also needs the database configuration and migration dependencies.
+
 ## Later demonstrations
 
 Prepare a reconnect during an over, a grounded answer and an unsupported question. Explain transaction boundaries, sequence ordering, AI failures, the data model, scale risks at 100,000 fans and what the tests and deployment can actually prove. These demonstrations are pending.

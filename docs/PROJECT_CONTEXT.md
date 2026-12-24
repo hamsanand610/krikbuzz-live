@@ -18,4 +18,4 @@ Krikbuzz Live is an individual AccioJob India AI Open Round 2 Full Stack Develop
 
 ## Repository evolution
 
-T01 contains documentation and configuration only. Add `frontend/` and `backend/` with actual initialisation at T04. Introduce `tests/contract/`, `tests/e2e/`, `tests/performance/`, `infra/`, workflows and deployment files as their approved tasks require. Follow the [architecture](../ARCHITECTURE.md) and [contract](API_CONTRACT.md).
+T04 adds `frontend/` and `backend/` and the local health endpoint. T03 feasibility remains open. Introduce `tests/contract/`, `tests/e2e/`, `tests/performance/`, `infra/`, workflows and deployment files as their approved tasks require. Follow the [architecture](../ARCHITECTURE.md) and [contract](API_CONTRACT.md).

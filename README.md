@@ -2,7 +2,20 @@
 
 A mobile-first cricket match centre for the **AccioJob India AI Open · Round 2 · Full Stack Developer — Build** individual challenge.
 
-**T01 · Engineering foundation.** This repository contains project documentation, configuration examples and review standards. There is no runnable application, deployment or measured performance result yet.
+**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. All other routes are closed. See the [verification log](docs/TEST_REPORT.md) for build limitations. No deployment exists.
+
+## Build and test
+
+Use a JDK 21, Windows x64, Node 22.22.1 and npm 10.9.4 for the tested frontend configuration. From the repository root in PowerShell, run `.\scripts\setup.ps1 -JdkHome $env:JAVA_HOME`. Supply the installed JDK folder instead if `JAVA_HOME` is unset. The script temporarily selects that JDK, installs locked packages from npm with lifecycle scripts disabled, runs the client tests and production build, and invokes Maven verification. The two builds report failures independently. No database credentials are required for contract tests.
+
+- In `frontend/`, run `npm ci --ignore-scripts`, `npm test` and `npm run build`. The output is `dist/`. The lockfile was prepared from verified Windows x64 cache entries. Check optional native dependencies before using a different platform.
+- In `backend/`, run `.\mvnw.cmd -B verify` on Windows or `./mvnw -B verify` on Unix. The launchers fetch Apache Maven Wrapper 3.3.4 over HTTPS with curl. The wrapper selects Maven 3.9.16. First use requires Maven Central. The output is `target/live-0.1.0-SNAPSHOT.jar`.
+
+## Run locally
+
+1. Start the dedicated native PostgreSQL 17 database. In the backend process, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` through the private launcher or a secret store. See [.env.example](.env.example) for names and example connection values. Spring does not automatically load that file. Use a dedicated non-superuser and an empty development database. Flyway may create its history table. Domain migrations belong to T05.
+2. From `backend/` run `.\mvnw.cmd spring-boot:run`. The default listener is `127.0.0.1:8080`. In another terminal run `npm run dev` from `frontend/`. Open [the local page](http://127.0.0.1:5173) and use **Check again** to retry.
+3. Vite proxies `/api` to the backend in development. Serve the production bundle behind a same-origin API proxy. Only the public path `VITE_API_BASE_URL` belongs in the frontend environment. The default is `/api`. Keep all credentials out of client files.
 
 ## The match experience we plan to build
 

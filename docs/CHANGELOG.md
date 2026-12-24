@@ -1,5 +1,11 @@
 # Change history
 
+## 2026-12-24 · Application foundation
+
+- Added the Java 21 backend, Maven Wrapper launchers, native PostgreSQL settings and public health route.
+- Added the React client, strict TypeScript, Vite proxy, health tests and Windows setup script.
+- Recorded [local evidence and outstanding verification](TEST_REPORT.md).
+
 ## 2026-12-24 · T01 initial foundation
 
 - Created the public GitHub repository and prepared the local monorepo on `main`.

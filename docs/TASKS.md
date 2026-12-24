@@ -1,16 +1,16 @@
 # Approved roadmap
 
-T01 initial commit checkpoint. Only the current approved task may proceed. Record publication evidence separately before closing T01. Future tasks require a fresh prompt.
+The planning chat approved T04 and the local health endpoint ahead of T03. Hosting, AI feasibility and deployment remain outstanding. See the [verification record](TEST_REPORT.md).
 
 | ID | Task | Status |
 | --- | --- | --- |
 | T00 | Master context and architecture | Complete |
-| T01 | GitHub repository and initial documentation | In progress — initial publication pending verification |
-| T02 | Development environment audit | Pending |
+| T01 | GitHub repository and initial documentation | Closed · initial publication and permanent workspace verified |
+| T02 | Development environment audit | Reviewed · fresh downloads restricted |
 | T03 | Free hosting and AI feasibility | Pending |
-| T04 | Frontend and backend initialisation | Pending |
+| T04 | Frontend and backend initialisation | Implemented · full Maven verification pending |
 | T05 | API contract and database design | Pending |
-| T06 | Initial deployment and health endpoint | Pending |
+| T06 | Initial deployment and health endpoint | Local endpoint tested in isolation · deployment pending |
 | T07 | Cricket scoring and simulator | Pending |
 | T08 | WebSocket communication and replay | Pending |
 | T09 | Authentication and roles | Pending |

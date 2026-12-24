@@ -1,7 +1,9 @@
-# Open risks at T01
+# Open risks
 
 | Risk | Impact | Next evidence or mitigation |
 | --- | --- | --- |
+| Missing Maven downloads | Full build and persistence startup unverified | Run the setup script with Central access, then check startup against the isolated PostgreSQL 17 database |
+| Platform-specific cache | Optional native frontend packages differ by platform | Verify the Windows lock on the intended build platform before deployment |
 | Deadline on 27 December 2026 at 11:59 PM IST | Very little time for T02–T26 | Prioritise mandatory functionality and disclose incomplete work |
 | Five-day commit wording | Eligibility cannot be inferred | Seek organiser clarification. Preserve genuine timestamps |
 | Continuous Java hosting | Sleep or limits may stop the demo | T03 check free eligibility, background execution, WebSocket support, memory and connections |

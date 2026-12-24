@@ -1,6 +1,6 @@
-# Proposed architecture · T01
+# Architecture
 
-This is a design proposal. No services, tables or endpoints have been implemented. One deployable Java application keeps scoring, persistence and access checks within a single transaction boundary where needed. Feature packages keep responsibilities separate.
+The current path is `frontend/src/app` → `features/health` → the same-origin API → `config/SecurityConfiguration` → `health/HealthController`. Shared API configuration and base styles live in `shared/api` and `styles`. The backend root is `com.krikbuzz.live`. Add feature packages with their first working code. The diagram below describes the planned application. One deployable Java application keeps scoring, persistence and access checks within a single transaction boundary where needed. Feature packages keep responsibilities separate.
 
 ## Request and event paths
 

@@ -1,6 +1,6 @@
 # Official API contract
 
-T01 records the supplied contract only. No endpoints exist yet. Keep `:id` as the match path parameter in this specification. The simulator uses `demo`. Use Bearer token authentication for protected operations. Authorise on the server.
+The health route is implemented locally. All other endpoints are planned. Keep `:id` as the match path parameter in this specification. The simulator uses `demo`. Use Bearer token authentication for protected operations. Authorise on the server.
 
 ## HTTP
 

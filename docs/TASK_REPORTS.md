@@ -1,5 +1,17 @@
 # Task reports
 
+## T04 · Development foundation · PARTIAL
+
+**Objective and scope.** Implement the client, server, database configuration and local health portion of T06 under the planning approval. T01 publication and workspace verification closed at `5ae2462`. T03 and deployment remain outstanding.
+
+**Files changed.** Added `backend/`, `frontend/`, `scripts/setup.ps1` and line-ending rules. Updated the environment example, exclusions, architecture, README and project records.
+
+**A–D · Requirements, security, code and architecture.** The official health response is unchanged. M1, M3 and M7 gain supporting infrastructure only. Security denies other routes. The controller is independent of persistence. The client separates API validation, status presentation and shared configuration. Credentials are process settings.
+
+**E–H · Verification, reliability, UI and cost.** See [test evidence](TEST_REPORT.md). Six client checks, three isolated backend checks and the local proxy smoke test passed. The client bounds requests to five seconds and supports retry. The browser test timed out. No performance measurement, hosting or paid service. INR 0.
+
+**I–J · Git, documentation and walkthrough.** One local implementation checkpoint. Reviewed the staged changes and [walkthrough](WALKTHROUGH.md). No publication. Fresh Maven dependencies, full application startup, browser verification and advisory review remain open.
+
 ## T00 · Complete
 
 The participant approved the reviewed context, architecture direction and single-task workflow. No application commands or implementation were required.

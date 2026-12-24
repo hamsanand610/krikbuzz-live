@@ -8,6 +8,10 @@ Use the tracked [.env.example](../.env.example) only as a naming guide. Supply v
 
 If a credential is exposed, stop publication, privately notify the owner, revoke or rotate the credential and review affected logs and history. Coordinate any history changes with the owner. Never paste a secret into an issue, test report or chat.
 
+## Development foundation
+
+Only anonymous GET access to the health path is allowed. The stateless filter chain retains CSRF protection and denies other requests. No default password login or public monitoring endpoints are configured. Keep the server on loopback during development. Browser checks omit credentials and reject redirects. The client displays generic failures. Keep the private database launcher, credentials and downloaded wrapper JAR outside version control.
+
 ## Planned application checks
 
 - Hash passwords using BCrypt. Validate tokens through maintained libraries. Derive roles on the server and deny unauthorised administration.

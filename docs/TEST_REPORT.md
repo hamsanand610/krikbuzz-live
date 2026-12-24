@@ -1,5 +1,21 @@
 # Verification log
 
+## T04 · Local foundation · 24 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Client install | PASS on Windows x64 | Missing registry metadata prevented ordinary offline resolution. Seeded the lock from cached npm tarball manifests and verified SHA-512 integrity. Normalised with npm install --package-lock-only and installed 22 packages with npm ci --offline --ignore-scripts. Only Windows x64 native bindings were available. |
+| Client contract | PASS | npm test passed 6/6 checks covering success, HTTP failure, wrong status, extra fields, unexpected media type and network failure. |
+| Client production build | PASS | npm run build completed strict TypeScript checking and the Vite production bundle. |
+| Full Maven verify | BLOCKED | Maven Central was unreachable for the wrapper download. Cached Maven 3.9.16 in offline mode lacked the WebSocket, Validation and Flyway starters, Flyway PostgreSQL module and managed JDBC driver. |
+| Spring MVC contract | PASS in isolation | Compiled the actual main and test sources with Java 21 using a temporary Maven manifest containing the cached Web MVC and Security starters and their test starters. Surefire lacked launcher 6.0.3. Used the installed JUnit 6.0.1 launcher and engine with the Mockito agent. All three tests passed with the application properties on the classpath. |
+| Local HTTP | PASS in isolation | Started the compiled web subset and Vite together on loopback. The proxy returned 200 for the page, 200 with exactly `{"status":"ok"}` for GET /api/health and 403 for GET /api/matches. Stopped both test processes. |
+| PowerShell | PARTIAL | With the offline npm cache, the script installed packages, tested and built the client, then reported the wrapper download failure with a nonzero exit. |
+| Browser and accessibility | BLOCKED | The browser timed out reaching the isolated local server. Reviewed status semantics, keyboard control, focus style and responsive CSS in source only. |
+| Database integration, advisories and deployment | NOT RUN | Native PostgreSQL 17 was previously JDBC-tested. This application still needs a complete Maven build, startup with native credentials and current dependency advisory checks. No hosting or load test performed. |
+
+To repeat the full build on a connected Windows terminal, use the [setup instructions](../README.md).
+
 ## T01 · Local repository checks · 24 December 2026
 
 Scope is the documentation and configuration baseline. Record remote verification separately from local staging.

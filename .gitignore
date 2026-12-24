@@ -113,3 +113,7 @@ temp/
 Thumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# Maven Wrapper bootstrap downloads stay local.
+backend/.mvn/wrapper/maven-wrapper.jar
+backend/.mvn/wrapper/*.tmp

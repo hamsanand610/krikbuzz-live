@@ -1,0 +1,52 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color-scheme: dark;
+  --accent: #e2ff43;
+  --muted: #acd2be;
+  color: #f6f3e8;
+  background: #082523;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; }
+main { max-width: 36rem; margin: auto; padding: clamp(1rem, 5vw, 2rem); }
+
+header {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+svg { color: var(--accent); }
+
+section {
+  margin-top: 12vh;
+  background: #103c35;
+  border-top: .25rem solid var(--accent);
+  padding: clamp(1.25rem, 6vw, 2.5rem);
+  border-radius: .75rem;
+}
+
+h1 { margin: 0 0 .5rem; letter-spacing: -.04em; font-size: clamp(2rem, 7vw, 3rem); }
+code { color: var(--muted); overflow-wrap: anywhere; }
+p { margin: 2rem 0; line-height: 1.5; }
+[data-state="ready"] { color: #a6e8cc; }
+[data-state="failed"] { color: #ffb6a7; }
+
+button {
+  border: 0;
+  border-radius: .5rem;
+  min-height: 3rem;
+  padding: .75rem 1.25rem;
+  font: inherit;
+  font-weight: 700;
+  background: var(--accent);
+  color: #082523;
+  cursor: pointer;
+}
+
+button:disabled { background: var(--muted); cursor: wait; }
+button:enabled:hover { background: #f6f3e8; }
+button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
