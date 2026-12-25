@@ -91,3 +91,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 
 - Lightened the hero diagonal crimson accent and added a glassy hover sheen across the hero scoreboard, panels, stat tiles, FoW chips, and over-strip buttons.
 - Replaced Insights wicket dots with 3D-shaded white cricket balls featuring crimson seams (`WhiteBall3D` + SVG `whiteCricketBall`).
+
+## 2026-12-25 · T09.8
+
+- Added `Playing XI` (team switcher, 11-player squad grid with role, active on-crease/bowling badges, live stats, and player profile drill-down) and `Series & News` (live match banner, match run/wicket leaders, scheduled Coastal T20 Trophy fixtures, and editorial briefs) in `Hub.tsx`.
+- Expanded navigation to 5 responsive tabs (`Match Centre`, `Scorecard`, `Insights`, `Playing XI`, `Series & News`) with compact labels on mobile.

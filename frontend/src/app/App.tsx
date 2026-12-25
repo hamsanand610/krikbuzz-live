@@ -5,12 +5,16 @@ import { useMatch } from '../features/match/useMatch'
 import { Scoreboard } from '../features/match/Scoreboard'
 import { Feed, Side } from '../features/match/Feed'
 import { Detail, Insights, Scorecard } from '../features/match/Details'
+import { PlayingXI, SeriesHub } from '../features/match/Hub'
 
-const sections = ['Match Centre', 'Scorecard', 'Insights']
+const sections = ['Match Centre', 'Scorecard', 'Insights', 'Playing XI', 'Series & News']
+const shortSections = ['Live', 'Scorecard', 'Insights', 'Squads', 'Series']
 const icons = [
   'M2 12h5l3-8 4 16 3-8h5',
   'M4 4h16v16H4zM4 10h16M4 15h16M11 10v10',
   'M4 20V10m8 10V4m8 16v-7',
+  'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 7a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+  'M4 6h16M4 12h16M4 18h10',
 ]
 const Header = memo(function Header({
   status,
@@ -35,7 +39,8 @@ const Header = memo(function Header({
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d={icons[i]} />
               </svg>
-              {s}
+              <span className="nav-full">{s}</span>
+              <span className="nav-short">{shortSections[i]}</span>
             </button>
           ))}
         </nav>
@@ -131,8 +136,12 @@ function Centre() {
                 <Feed m={m} select={select} />
               ) : tab === 1 ? (
                 <Scorecard m={m} profile={select} />
-              ) : (
+              ) : tab === 2 ? (
                 <Insights m={m} />
+              ) : tab === 3 ? (
+                <PlayingXI m={m} profile={select} />
+              ) : (
+                <SeriesHub m={m} goLive={() => go(0)} profile={select} />
               )}
               <Side m={m} select={select} profile={select} />
             </div>

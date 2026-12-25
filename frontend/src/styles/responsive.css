@@ -90,6 +90,12 @@
     padding: 0 14px;
     font-size: 14px;
   }
+  .nav-full {
+    display: none;
+  }
+  .nav-short {
+    display: inline;
+  }
   nav {
     position: fixed;
     bottom: 0;
@@ -291,6 +297,12 @@
   }
   .body {
     padding-bottom: calc(25px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 600px) {
+  .squad-grid,
+  .leaders-row {
+    grid-template-columns: 1fr;
   }
 }
 @media (max-width: 480px) {

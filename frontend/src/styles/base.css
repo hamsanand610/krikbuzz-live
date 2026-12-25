@@ -161,8 +161,11 @@ header .wrap {
   margin-left: 4px;
   vertical-align: super;
 }
+.nav-short {
+  display: none;
+}
 nav {
-  gap: 28px;
+  gap: 20px;
   height: 100%;
 }
 nav button {
@@ -510,6 +513,14 @@ td button {
   color: var(--sub);
   padding: 0 14px;
   border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.switch button img {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
 }
 .switch button[aria-pressed='true'] {
   color: var(--ink);
@@ -740,6 +751,169 @@ td small {
 .fow-chip b {
   color: var(--crimsonText);
   font-family: 'IBM Plex Mono', Consolas, monospace;
+}
+.squad-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.squad-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+  box-shadow: inset 0 1px 0 var(--chromeSheen);
+  text-align: left;
+}
+.squad-card.active {
+  background: var(--crimsonSoft);
+  border-color: var(--crimson);
+}
+.squad-avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  font-family: 'Chakra Petch', sans-serif;
+  font-weight: 700;
+  font-size: 17px;
+  color: #f7f7f7;
+  background: #080808;
+  border: 1px solid var(--chrome);
+  flex-shrink: 0;
+}
+.squad-avatar.ridge {
+  background: #1a1a1d;
+}
+.squad-info {
+  flex: 1;
+  min-width: 0;
+}
+.squad-name-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.squad-num {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 12px;
+  color: var(--sub);
+}
+.badge-live {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--crimson);
+  color: #fff;
+}
+.squad-role {
+  display: block;
+  text-transform: capitalize;
+  margin-top: 2px;
+}
+.squad-stats {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  margin-top: 4px;
+  font-family: 'IBM Plex Mono', monospace;
+}
+.squad-stats .muted {
+  color: var(--sub);
+  font-family: inherit;
+}
+.live-banner-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 16px;
+  border-radius: 16px;
+  background: #080808;
+  color: #f7f7f7;
+  border: 1px solid rgba(203, 203, 202, 0.35);
+  margin-bottom: 14px;
+}
+.live-banner-card h3 {
+  margin: 4px 0;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 20px;
+}
+.live-banner-card small {
+  color: #cbcbca;
+}
+.leaders-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-bottom: 18px;
+}
+.leader-btn {
+  text-align: left;
+}
+.leader-btn small {
+  margin-top: 2px;
+}
+.hub-section {
+  margin-top: 18px;
+}
+.hub-section h3 {
+  margin: 2px 0 10px;
+}
+.fixture-list,
+.news-list {
+  display: grid;
+  gap: 10px;
+}
+.fixture-card,
+.news-card {
+  padding: 14px;
+  border-radius: 14px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+  box-shadow: inset 0 1px 0 var(--chromeSheen);
+}
+.fixture-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fixture-card b,
+.fixture-card small {
+  display: block;
+}
+.fixture-meta {
+  color: var(--crimsonText);
+  font-weight: 700;
+}
+.schedule-pill {
+  font-size: 12px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--chromeBorder);
+}
+.news-card h4 {
+  margin: 8px 0 4px;
+  font-family: 'Chakra Petch', sans-serif;
+  font-size: 17px;
+}
+.news-card p {
+  margin: 0;
+  font-size: 14px;
+  color: var(--sub);
 }
 .skel-ball-row {
   display: flex;
