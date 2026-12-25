@@ -71,3 +71,25 @@ export function Stumps3D({ size = 18 }: { size?: number }) {
     </svg>
   )
 }
+
+export function WhiteBall3D({ size = 14 }: { size?: number }) {
+  return (
+    <svg className="c-ball-3d" width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+      <defs>
+        <radialGradient id="whiteBallLegendGrad" cx="35%" cy="30%" r="68%">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="65%" stopColor="#dededc" />
+          <stop offset="100%" stopColor="#8c8c90" />
+        </radialGradient>
+      </defs>
+      <circle cx="12" cy="12" r="10" fill="url(#whiteBallLegendGrad)" stroke="#cbcbca" strokeWidth="1" />
+      <path
+        d="M7.5 4.8c3.6 4.5 3.6 9.9 0 14.4M16.5 4.8c-3.6 4.5-3.6 9.9 0 14.4"
+        stroke="#d41514"
+        strokeWidth="1.5"
+        strokeDasharray="2 1.4"
+        fill="none"
+      />
+    </svg>
+  )
+}

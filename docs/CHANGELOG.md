@@ -86,3 +86,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 
 - Added 3D-shaded SVG cricket icons (`Ball3D`, `Bat3D`, `Stumps3D`) with flying-bail wicket animations and 4/6 cracker starburst effects on `Last six` chips.
 - Enhanced delivery descriptions with natural Cricbuzz-style factual phrasing, End-of-Over summary dividers in the live feed, a Partnership pill in `At the crease`, and Fall of Wickets chips in `Scorecard`.
+
+## 2026-12-25 · T09.7
+
+- Lightened the hero diagonal crimson accent and added a glassy hover sheen across the hero scoreboard, panels, stat tiles, FoW chips, and over-strip buttons.
+- Replaced Insights wicket dots with 3D-shaded white cricket balls featuring crimson seams (`WhiteBall3D` + SVG `whiteCricketBall`).

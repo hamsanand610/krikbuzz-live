@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { WhiteBall3D } from './Icons'
 import {
   current,
   describe,
@@ -309,7 +310,7 @@ export function Insights({ m }: { m: Match }) {
               </span>
             ))}
             <span className="legend-item">
-              <i className="dot wicket-ball-dot" aria-hidden="true" />
+              <WhiteBall3D size={14} />
               Wicket event
             </span>
           </div>
@@ -320,6 +321,13 @@ export function Insights({ m }: { m: Match }) {
               role="img"
               aria-label="Runs by over. Select an over below for exact totals and wickets."
             >
+              <defs>
+                <radialGradient id="whiteCricketBall" cx="35%" cy="30%" r="68%">
+                  <stop offset="0%" stopColor="#ffffff" />
+                  <stop offset="65%" stopColor="#e2e2e0" />
+                  <stop offset="100%" stopColor="#8e8e92" />
+                </radialGradient>
+              </defs>
               {[0, 0.5, 1].map((v) => (
                 <g key={v}>
                   <text x="0" y={189 - 170 * v}>
@@ -377,14 +385,16 @@ export function Insights({ m }: { m: Match }) {
                           />
                         )}
                         {r.wickets > 0 && (
-                          <circle
-                            cx={x + (bars ? n * 9 - 4 : 0)}
-                            cy={y - 8}
-                            r="4.5"
-                            fill="#ffffff"
-                            stroke="var(--crimson)"
-                            strokeWidth="2"
-                          />
+                          <g transform={'translate(' + (x + (bars ? n * 9 - 4 : 0)) + ',' + (y - 9) + ')'}>
+                            <circle r="5.5" fill="url(#whiteCricketBall)" stroke="#080808" strokeWidth="0.9" />
+                            <path
+                              d="M-2.3 -4.2c1.8 2.4 1.8 6 0 8.4M2.3 -4.2c-1.8 2.4-1.8 6 0 8.4"
+                              stroke="#d41514"
+                              strokeWidth="1.15"
+                              strokeDasharray="1.4 1"
+                              fill="none"
+                            />
+                          </g>
                         )}
                       </g>
                     )

@@ -130,7 +130,7 @@
   }
   .hero:after {
     background:
-      linear-gradient(114deg, transparent 40%, rgba(212, 21, 20, 0.42) 47%, transparent 56%),
+      linear-gradient(114deg, transparent 42%, rgba(212, 21, 20, 0.16) 47%, transparent 56%),
       linear-gradient(90deg, #080808f5, rgba(8, 8, 8, 0.5) 57%, transparent),
       linear-gradient(0deg, #080808 2%, rgba(8, 8, 8, 0.85) 34%, rgba(8, 8, 8, 0.2) 60%, rgba(8, 8, 8, 0.5));
   }
