@@ -1,0 +1,161 @@
+package com.krikbuzz.live.scoring;
+
+import java.math.BigDecimal;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.List;
+import java.util.Objects;
+import java.util.UUID;
+
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
+import org.springframework.transaction.annotation.Transactional;
+
+@Service
+public class MatchLedger {
+    record Ball(long seq, int cycle, int innings, String striker, String nonStriker, String bowler,
+                Outcome outcome, int runs, boolean legal) {}
+    record Batting(int innings, String player, int runs, int balls, int fours, int sixes, BigDecimal strikeRate) {}
+    record Bowling(int innings, String player, int conceded, int balls, int wickets, BigDecimal economy) {}
+    record Match(String id, int cycle, int overs, long lastSeq, List<Score.Team> teams,
+                 List<Score.Frame> innings, Score.Result result, List<Batting> batting,
+                 List<Bowling> bowling, List<Ball> lastSix) {}
+
+    private final JdbcTemplate db;
+
+    public MatchLedger(JdbcTemplate db) { this.db = db; }
+
+    private Ball readBall(ResultSet row, int index) throws SQLException {
+        String out = row.getString("dismissal");
+        Outcome outcome = new Outcome(row.getInt("bat"), Outcome.Extra.valueOf(row.getString("extra")),
+                row.getInt("additional"), out == null ? null : Outcome.Dismissal.valueOf(out));
+        return new Ball(row.getLong("seq"), row.getInt("cycle"), row.getInt("innings_no"),
+                row.getString("striker"), row.getString("partner"), row.getString("bowler"),
+                outcome, outcome.total(), outcome.legal());
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public List<Ball> after(String id, long since) {
+        if (!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT FROM matches WHERE id=?)",
+                Boolean.class, id))) throw new UnknownMatch();
+        return db.query("SELECT * FROM deliveries WHERE match_id=? AND seq>? ORDER BY seq",
+                this::readBall, id, since);
+    }
+
+    static class UnknownMatch extends RuntimeException {}
+
+    private List<Score.Team> teams(String id, int cycle) {
+        return db.query("""
+                SELECT t.id,t.name FROM innings i JOIN teams t ON t.id=i.team
+                WHERE i.match_id=? AND i.cycle=? ORDER BY i.number
+                """, (row, n) -> {
+            String team = row.getString("id");
+            var players = db.query("""
+                    SELECT p.* FROM playing_xi x JOIN players p ON p.id=x.player
+                    WHERE x.match_id=? AND x.cycle=? AND x.team=? ORDER BY x.position
+                    """, (p, i) -> new Score.Player(p.getString("id"), p.getString("name"),
+                    p.getString("role")), id, cycle, team);
+            return new Score.Team(team, row.getString("name"), players);
+        }, id, cycle);
+    }
+
+    private List<Ball> history(String id, int cycle) {
+        return db.query("SELECT * FROM deliveries WHERE match_id=? AND cycle=? ORDER BY seq",
+                this::readBall, id, cycle);
+    }
+
+    private Score replay(List<Score.Team> teams, int overs, List<Ball> balls) {
+        Score score = new Score(teams, overs);
+        for (var ball : balls) {
+            var frame = score.current();
+            if (frame.innings() != ball.innings() || !ball.striker().equals(frame.striker())
+                    || !ball.nonStriker().equals(frame.nonStriker()) || !ball.bowler().equals(frame.bowler())) {
+                throw new IllegalStateException("Delivery participants disagree with the scorecard");
+            }
+            score.play(ball.outcome());
+        }
+        return score;
+    }
+
+    private int latest(String id) {
+        return db.queryForObject("SELECT max(cycle) FROM match_cycles WHERE match_id=?", Integer.class, id);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public List<Match> matches() {
+        return db.query("SELECT * FROM matches ORDER BY id", (row, n) -> {
+            String id = row.getString("id");
+            int overs = row.getInt("overs");
+            int cycle = latest(id);
+            var teams = teams(id, cycle);
+            var balls = history(id, cycle);
+            var score = replay(teams, overs, balls);
+            return new Match(id, cycle, overs, row.getLong("last_seq"), teams, score.innings(), score.result(),
+                    batting(id, cycle), bowling(id, cycle), balls.subList(Math.max(0, balls.size() - 6), balls.size()));
+        });
+    }
+
+    private List<Batting> batting(String id, int cycle) {
+        return db.query("""
+                SELECT * FROM batting_statistics WHERE match_id=? AND cycle=? ORDER BY innings_no,player
+                """, (r, i) -> new Batting(r.getInt("innings_no"), r.getString("player"),
+                r.getInt("runs"), r.getInt("balls"), r.getInt("fours"), r.getInt("sixes"),
+                Score.rate(r.getLong("runs"), r.getLong("balls"), 100)), id, cycle);
+    }
+
+    private List<Bowling> bowling(String id, int cycle) {
+        return db.query("""
+                SELECT * FROM bowling_statistics WHERE match_id=? AND cycle=? ORDER BY innings_no,player
+                """, (r, i) -> new Bowling(r.getInt("innings_no"), r.getString("player"),
+                r.getInt("conceded"), r.getInt("balls"), r.getInt("wickets"),
+                Score.rate(r.getLong("conceded"), r.getLong("balls"), 6)), id, cycle);
+    }
+
+    private void nextCycle(String id, int cycle) {
+        db.update("INSERT INTO match_cycles VALUES (?,?)", id, cycle);
+        db.update("""
+                INSERT INTO innings SELECT match_id,cycle+1,number,team FROM innings
+                WHERE match_id=? AND cycle=?
+                """, id, cycle - 1);
+        db.update("""
+                INSERT INTO playing_xi SELECT match_id,cycle+1,team,position,player FROM playing_xi
+                WHERE match_id=? AND cycle=?
+                """, id, cycle - 1);
+    }
+
+    /** Internal command. A stable event ID handles retries; the cursor rejects stale writers. */
+    @Transactional
+    public long append(String id, long expectedSeq, UUID eventId, Outcome outcome) {
+        Objects.requireNonNull(eventId);
+        Objects.requireNonNull(outcome);
+        long last = db.queryForObject("SELECT last_seq FROM matches WHERE id=? FOR UPDATE", Long.class, id);
+        var prior = db.query("SELECT * FROM deliveries WHERE match_id=? AND event_id=?",
+                this::readBall, id, eventId);
+        if (!prior.isEmpty()) {
+            if (!prior.getFirst().outcome().equals(outcome)) throw new IllegalArgumentException("Event conflict");
+            return prior.getFirst().seq();
+        }
+        if (last != expectedSeq) throw new IllegalStateException("Stale cursor");
+        int cycle = latest(id);
+        int overs = db.queryForObject("SELECT overs FROM matches WHERE id=?", Integer.class, id);
+        var teams = teams(id, cycle);
+        Score score = replay(teams, overs, history(id, cycle));
+        if (score.current().complete()) {
+            nextCycle(id, ++cycle);
+            score = new Score(teams, overs);
+        }
+        var before = score.current();
+        score.play(outcome);
+        long seq = Math.incrementExact(last);
+        db.update("""
+                INSERT INTO deliveries(match_id,seq,event_id,cycle,innings_no,striker,partner,bowler,
+                                       bat,extra,additional,dismissal)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?)
+                """, id, seq, eventId, cycle, before.innings(), before.striker(), before.nonStriker(),
+                before.bowler(), outcome.bat(), outcome.extra().name(), outcome.additional(),
+                outcome.dismissal() == null ? null : outcome.dismissal().name());
+        db.update("UPDATE matches SET last_seq=? WHERE id=?", seq, id);
+        return seq;
+    }
+}

@@ -63,3 +63,15 @@ The participant approved the reviewed context, architecture direction and single
 **Reviews and evidence.** Requirements, API, documentation, configuration quality and local security checks passed within the scope in the [verification log](TEST_REPORT.md). The proposed [architecture](../ARCHITECTURE.md) keeps durable scoring, replay and asynchronous AI separate. No application code or dependencies were introduced. Cost review found no paid resources activated. Functional application, regression, performance and UI checks are N/A because there is no application. See [risks](RISKS.md) and [five walkthrough questions](WALKTHROUGH.md).
 
 **Status at this checkpoint — PARTIAL.** The initial commit cannot itself attest to its subsequent push. Verify the remote hash, branch, rendered README, file inventory, local working tree and requested folder placement before closing T01. T02 remains pending.
+
+## T05 - Complete locally
+
+- Objective and scope: persist T20 scoring and expose read-only snapshots and replay. M2 and M3 remain partial pending continuous delivery and native sockets.
+- Files changed: backend scoring package, SecurityConfiguration, Flyway V1/V2, ScoreTest, LedgerIntegrationTest, README, architecture and engineering records.
+- Requirements and API: demo, two XIs, both match GETs and health checked against the contract.
+- Security: bound SQL, input constraints, stateless GET allowlist and denied administrative write. No dependency changes. Fresh advisory lookup unavailable offline.
+- Code quality and architecture: separate rules, transactional ledger and controller. Recovery checks recorded participants against reconstructed state.
+- Automated and regression testing: [13 checks and packaging passed](TEST_REPORT.md#t05). Fixed replay assertion and isolated build output after JAR lock.
+- Performance and residual risks: indexed cursor reads and per-match locking. Reconnect memory needs measurement before sustained simulation. No load claims.
+- UI and accessibility: N/A, backend only. Cost: INR 0. No deployment.
+- Documentation and Git: updated matrix, API, rules, decisions, risks and [two walkthrough answers](WALKTHROUGH.md). Local checkpoint planned as `feat: persist sequenced T20 scoring and expose match replay`.

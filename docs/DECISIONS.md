@@ -14,5 +14,6 @@
 | D10 | Load Mockito in the test JVM through Surefire | Java 25 warns about runtime attachment | Resolve the test-only agent from Maven dependencies and preserve other JVM arguments |
 | D11 | One persistent cluster outside Git with a verified cold backup | The old location denied writes | Use the restored cluster only. Keep recovery copies offline and back up new work separately |
 | D12 | Loopback services and local shutdown signals | Avoid public shutdown routes and process-wide termination | Verify ownership and request graceful shutdown in reverse order |
+| D13 | T05 delivery ledger and derived scorecards | Avoid divergent stored totals | Replay only the current cycle for a snapshot. Keep ordered history for recovery |
 
 D01–D04 record approved design direction. Implementation and provider choices remain pending. Record any change with its task, evidence and trade-off.

@@ -2,11 +2,11 @@
 
 A mobile-first cricket match centre for the **AccioJob India AI Open · Round 2 · Full Stack Developer — Build** individual challenge.
 
-**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. All other routes are closed. See the [verification log](docs/TEST_REPORT.md) for integration and deployment limitations. No deployment exists.
+**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. The [match and replay GETs](docs/API_CONTRACT.md) expose a seeded T20 demo. Scoring is internal and the simulator is off. See the [verification log](docs/TEST_REPORT.md) for integration and deployment limitations. No deployment exists.
 
 ## Build and test
 
-Use JDK 25 for the backend, and Windows x64, Node 22.22.1 and npm 10.9.4 for the frontend configuration. From the repository root in PowerShell, run `.\scripts\setup.ps1 -JdkHome $env:JAVA_HOME`. Supply the installed JDK 25 folder instead if `JAVA_HOME` is unset. The script temporarily selects that JDK, installs locked packages from npm with lifecycle scripts disabled, runs the client tests and production build, and invokes Maven verification. The two builds report failures independently. No database credentials are required for contract tests.
+Use JDK 25 for the backend, and Windows x64, Node 22.22.1 and npm 10.9.4 for the frontend configuration. From the repository root in PowerShell, run `.\scripts\setup.ps1 -JdkHome $env:JAVA_HOME`. Supply the installed JDK 25 folder instead if `JAVA_HOME` is unset. The script temporarily selects that JDK, installs locked packages from npm with lifecycle scripts disabled, runs the client tests and production build, and invokes Maven verification. The two builds report failures independently. Health and unit tests run without credentials. See [PostgreSQL integration tests](docs/TEST_REPORT.md#t05) for the full suite.
 
 - In `frontend/`, run `npm ci --ignore-scripts`, `npm test` and `npm run build`. The output is `dist/`. Vite 8.3.8 is pinned in the manifest and lockfile. Windows x64 is the verified build platform.
 - In `backend/`, run `.\mvnw.cmd -B verify` on Windows or `./mvnw -B verify` on Unix. The launchers fetch Apache Maven Wrapper 3.3.4 over HTTPS with curl. The wrapper selects Maven 3.9.16. First use requires Maven Central. The output is `target/live-0.1.0-SNAPSHOT.jar`.

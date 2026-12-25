@@ -8,11 +8,11 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T01 | GitHub repository and initial documentation | Closed · initial publication and permanent workspace verified |
 | T02 | Development environment audit | Reviewed · fresh downloads restricted |
 | T03 | Free hosting and AI feasibility | Pending |
-| T04 | Frontend and backend initialisation | Persistent local stack and restart verified · browser check outstanding |
-| T04.2 | Local launchers and persistent PostgreSQL | Verified internally · interactive browser check pending |
-| T05 | API contract and database design | Pending |
+| T04 | Frontend and backend initialisation | Verified locally |
+| T04.2 | Local launchers and persistent PostgreSQL | Approved after participant browser check |
+| T05 | Cricket schema, scoring engine and match GETs | Verified locally |
 | T06 | Health endpoint and deployment after local approval | Local endpoint verified through Vite · deployment pending |
-| T07 | Cricket scoring and simulator | Pending |
+| T07 | Continuous simulator using the T05 engine | Pending |
 | T08 | WebSocket communication and replay | Pending |
 | T09 | Authentication and roles | Pending |
 | T10 | UI research and design system | Pending |

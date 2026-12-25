@@ -1,5 +1,9 @@
 # Change history
 
+## 2026-12-25 - T05
+
+Added Flyway cricket schema, demo XIs, T20 scoring, durable delivery ordering and two public read routes.
+
 ## 2026-12-25 · T04.2
 
 - Added local start, status and stop scripts with graceful shutdown support. Verified a persistent PostgreSQL restore and restart.

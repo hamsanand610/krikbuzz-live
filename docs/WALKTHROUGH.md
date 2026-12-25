@@ -43,3 +43,9 @@ The 20-minute walkthrough accounts for 50% of the final evaluation. Demonstrate 
 ## Later demonstrations
 
 Prepare a reconnect during an over, a grounded answer and an unsupported question. Explain transaction boundaries, sequence ordering, AI failures, the data model, scale risks at 100,000 fans and what the tests and deployment can actually prove. These demonstrations are pending.
+
+## T05
+
+**What happens if a writer retries?** The match lock serialises writers. The same event ID and outcome return the original sequence. A new event needs the latest cursor.
+
+**Why does 2.5 mean 17 balls?** It represents two overs of six and five more legal balls. Rates use the integer count, so a wide adds runs without using a ball.

@@ -82,3 +82,13 @@ Scope is the documentation and configuration baseline. Record remote verificatio
 ## Future records
 
 For each run, include the task, date, revision, command or procedure, expected and observed results, case counts, failures, corrective actions and remaining gaps. Separate local test evidence from live measurements. Remove secrets and personal paths.
+
+## T05
+
+25 December 2026, changes on b508a60. PASS on Java 25, PostgreSQL 17 and offline Maven Wrapper. With the local JAR locked, ran an isolated build of the same src, pom.xml and wrapper under ignored target/t05-build. Both Flyway migrations applied. Executable packaging succeeded. 13 passed, zero failed or skipped.
+
+- ScoreTest (5) covered extras, invalid dismissals, free hits, strike, rates, over and innings transitions, chases, defence and ties.
+- LedgerIntegrationTest (5) exercised the public contracts and denial of scoring, duplicate retries, competing writers, scorecards, sequence continuity and recovery in a fresh Spring context against the same schema. Replaced a failing wildcard list comparison with exact length and individual ordered assertions for sequences 21-24.
+- HealthContractTest (3) passed unchanged.
+
+To repeat, use a disposable PostgreSQL 17 server on loopback port 55439 with database krikbuzz_live and role krikbuzz_app allowed to create schemas. Supply KRIKBUZZ_TEST_PASSWORD privately and set KRIKBUZZ_TEST_PG=true for the test process. Run `.\mvnw.cmd -o -B -ntp verify` in backend with its JAR stopped. The five integration checks use a random schema and are skipped without opt-in. No development database changes or live latency measurements.

@@ -47,7 +47,7 @@ erDiagram
     FAN ||--o{ MESSAGE : writes
 ```
 
-A delivery belongs to one innings and must be unique by permanent match and sequence. Scope an over to its cycle and innings so repeated over numbers cannot collide. Enforce one prediction per fan per scoped over. Keep scoring awards idempotent. Derive rankings from settled awards. The physical schema, indexes and retention policy remain open.
+A delivery belongs to one innings and must be unique by permanent match and sequence. Scope an over to its cycle and innings so repeated over numbers cannot collide. Enforce one prediction per fan per scoped over. Keep scoring awards idempotent. Derive rankings from settled awards. Retention and future module schemas remain open.
 
 ## Replay during concurrent writes
 
@@ -66,6 +66,12 @@ sequenceDiagram
 ```
 
 Register before reading the high-water mark so a delivery arriving during replay cannot fall between modes. Serialize the switch to live mode with enqueue operations. Ignore already applied sequences. On a gap, recover from durable history before advancing the client cursor. Bound queues, disconnect slow clients safely and resume from their last applied sequence. Page internal reads without truncating the required replay.
+
+## T05 scoring
+
+MatchController reads repeatable snapshots from MatchLedger. A writer locks one match row, checks the event UUID and expected cursor, reconstructs the latest cycle with Score, validates the Outcome and commits the ball and cursor together. A retry with matching content returns its original sequence. Conflicting content or stale writes fail. After a result the next new ball starts another cycle with the same XIs. Statistics and wickets are SQL views. Replay uses the match and sequence primary key. Current score reconstruction uses the match, cycle and sequence index.
+
+The demo follows MCC Laws 13, 16-19, 21-23, 32, 33 and 36 and ICC T20I condition 21.19 for free hits. Six legal balls form an over. Odd completed runs and over ends switch strike. Wides and no-balls add one penalty and do not consume a legal ball. Only wides are excluded from balls faced. Byes and leg-byes are excluded from bowler runs. Four additional runs denote a boundary. A winning penalty ends play immediately. A free hit carries over illegal balls. Bowled, caught and LBW are supported on ordinary legal dots. Run-outs, other dismissals, rain adjustments and tie-breakers are outside this model. Ten wickets or 120 legal balls end a demo innings. The chase also ends on reaching the first total plus one. XI positions 11 through 7 bowl in rotation.
 
 ## Trade-offs and failures
 

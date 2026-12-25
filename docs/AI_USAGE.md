@@ -8,5 +8,6 @@
 | Java runtime maintenance | Codex reviewed the Java 25 target, ran the Maven checks, scanned direct dependencies, and updated pgJDBC after two high-severity findings | JDK 25.0.2 offline `clean verify` passed; 3/3 tests passed; post-fix dependency scan reported no known CVEs |
 | T04.1 | Codex reviewed and integrated the runtime and frontend upgrades, configured the test agent and verified the local stack | Database verification used a project snapshot. Browser rendering remains open. |
 | T04.2 | Codex prepared a verified PostgreSQL restore, launchers, local shutdown handling and policy records | Verified persistence and HTTP internally. Interactive browser and fresh audit unavailable |
+| T05 | Codex implemented SQL, scoring, read APIs and tests | Checked PostgreSQL concurrency, recovery and contracts locally. No live simulator |
 
 The participant owns the submission and must understand every submitted line. Future entries should state the task, material assistance, review performed and unresolved limitations. Exclude credentials and private prompts.

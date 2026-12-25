@@ -15,3 +15,7 @@
 | Free availability through 31 January 2027 | Trial expiry, bandwidth or quota changes can interrupt evaluation | T03 verify terms and T23 recheck deployment and recovery before links lock |
 
 All quantities are arithmetic projections at one delivery per three seconds. They are not measurements. No hosting or AI provider has been verified. Keep spend at INR 0.
+
+## T05 replay capacity
+
+HTTP replay currently materialises all missed rows. Before prolonged looping, measure reconnect memory and stream large histories without truncating the response. Preserve the rules and roster order used by stored cycles when evolving scoring.
