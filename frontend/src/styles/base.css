@@ -5,7 +5,7 @@
 body {
   margin: 0;
   font:
-    15px/1.45 'Manrope Variable',
+    15.5px/1.48 'Manrope Variable',
     Manrope,
     'Segoe UI',
     Arial,
@@ -42,7 +42,7 @@ input:focus-visible,
   outline-offset: 2px;
 }
 button:hover {
-  color: var(--green);
+  color: var(--orangeText);
 }
 h1,
 h2,
@@ -51,7 +51,7 @@ p {
   margin: 0;
 }
 h2 {
-  font-size: 21px;
+  font-size: 23px;
   font-weight: 800;
   letter-spacing: -0.6px;
 }
@@ -135,7 +135,7 @@ header .wrap {
   justify-content: space-between;
 }
 .brand {
-  font-size: 24px;
+  font-size: 25px;
   font-weight: 800;
   letter-spacing: -1.1px;
 }
@@ -144,7 +144,7 @@ header .wrap {
   margin-right: 8px;
 }
 .brand span {
-  color: var(--green);
+  color: var(--orangeText);
   margin-left: 5px;
   position: relative;
 }
@@ -239,17 +239,17 @@ header svg {
 .more,
 .new,
 .notice {
-  background: var(--green);
-  color: var(--surface);
+  background: var(--orange);
+  color: #140902;
   padding: 0 22px;
   border-radius: 24px;
-  font-weight: 700;
+  font-weight: 800;
 }
 .sign:hover,
 .more:hover,
 .new:hover,
 .notice:hover {
-  color: var(--surface);
+  color: #140902;
   filter: brightness(1.08);
 }
 .hero {
@@ -260,7 +260,7 @@ header svg {
   padding: 24px 34px 18px;
   background: var(--stadium);
   color: white;
-  border: 1px solid #0e523d;
+  border: 1px solid #ff6b1a3d;
 }
 .hero:before {
   content: '';
@@ -268,8 +268,8 @@ header svg {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #043325 4%, #043325eb 28%, #04332580 56%, #04332528 80%),
-    linear-gradient(0deg, #022b20fa, #033225ad 22%, transparent 55%),
+    linear-gradient(90deg, #101114 4%, #101114eb 30%, #10111488 58%, #1011141f 84%),
+    linear-gradient(0deg, #0d0e11f5, #101114a6 22%, transparent 56%),
     url(/stadium.webp) right 52% / 85% auto no-repeat;
 }
 .meta,
@@ -304,13 +304,13 @@ header svg {
   display: flex;
   align-items: center;
   gap: 7px;
-  background: var(--lime);
-  color: #073d2d;
+  background: var(--orange);
+  color: #140902;
   padding: 4px 10px;
   border-radius: 7px;
 }
 h1 {
-  font-size: clamp(23px, 2.2vw, 32px);
+  font-size: clamp(25px, 2.5vw, 35px);
   font-weight: 800;
   letter-spacing: -0.8px;
   gap: 12px;
@@ -321,15 +321,19 @@ h1 {
 }
 .figures {
   gap: 24px;
-  min-height: 98px;
+  min-height: 108px;
 }
 .score {
   font-synthesis: none;
   font-family: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
   font-weight: 800;
-  font-size: clamp(88px, 7.6vw, 114px);
+  font-size: clamp(96px, 8.6vw, 128px);
   letter-spacing: -1.5px;
-  line-height: 0.96;
+  line-height: 0.94;
+}
+.score .wickets {
+  color: var(--orange);
+  font-weight: 700;
 }
 .figures .stat-col {
   border-left: 1px solid #ffffff45;
@@ -609,18 +613,18 @@ td small {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  background: #073d2df5;
+  background: #131417f2;
   color: white;
   white-space: nowrap;
   padding: 6px 16px;
   border-radius: 40px;
   backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px #001b1433;
-  border: 1px solid #ffffff26;
+  box-shadow: 0 8px 24px #00000044;
+  border: 1px solid #ff6b1a59;
 }
 .mini:hover,
 .mini small {
-  color: var(--lime);
+  color: var(--orange);
 }
 .mini-score {
   font-family: 'Barlow Condensed', Impact, sans-serif;
@@ -740,9 +744,9 @@ td button {
   margin-left: 7%;
 }
 .over-strip button {
-  flex: 1 0 32px;
-  min-width: 32px;
-  min-height: 44px;
+  flex: 1 0 24px;
+  min-width: 24px;
+  min-height: 40px;
   font-size: 13px;
   font-weight: 600;
   border-radius: 8px;
@@ -784,7 +788,7 @@ td button {
 }
 .insights-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
   margin-top: 14px;
 }
@@ -899,6 +903,18 @@ dialog::backdrop {
 .stat-tile.accent {
   background: var(--orangeSoft);
   border-color: var(--orange);
+}
+.stat-tile.solid-dark {
+  background: #141413;
+  border-color: #2b2d34;
+  color: #f8f8f6;
+}
+.stat-tile.solid-dark span {
+  color: #b4b7bf;
+}
+:root[data-theme='dark'] .stat-tile.solid-dark {
+  background: #22252c;
+  border-color: #363a45;
 }
 .stat-tile span {
   font-size: 12px;

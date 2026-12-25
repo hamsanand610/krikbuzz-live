@@ -1,6 +1,6 @@
 @media (max-width: 1280px) {
   .score {
-    font-size: clamp(76px, 7vw, 102px);
+    font-size: clamp(80px, 7.6vw, 108px);
   }
 }
 @media (max-width: 1050px) {
@@ -126,8 +126,8 @@
   }
   .hero:before {
     background:
-      linear-gradient(90deg, #033729f5, #03372977 57%, transparent),
-      linear-gradient(0deg, #043627 2%, #043627d9 34%, #042a1e26 60%, #001e1280),
+      linear-gradient(90deg, #101114f5, #10111477 57%, transparent),
+      linear-gradient(0deg, #101114 2%, #101114d9 34%, #10111426 60%, #0a0a0c80),
       url(/stadium.webp) 70% 0 / auto 76% no-repeat;
   }
   .meta {
@@ -155,12 +155,12 @@
     text-shadow: 0 1px 5px #03281a;
   }
   .score {
-    font-size: clamp(56px, 15.5vw, 76px);
+    font-size: clamp(62px, 16vw, 82px);
   }
   .figures .stat-col {
     font-size: 14px;
-    background: #042f25b3;
-    border: 0;
+    background: #101114bf;
+    border: 1px solid #ffffff1a;
     border-radius: 8px;
     padding: 6px 10px;
   }
@@ -247,7 +247,7 @@
   }
   .new,
   .notice {
-    top: 116px;
+    top: 120px;
   }
   table {
     min-width: 300px;
@@ -290,6 +290,9 @@
   }
 }
 @media (max-width: 480px) {
+  .insights-cards {
+    grid-template-columns: 1fr;
+  }
   .hero:before {
     background-position:
       center,

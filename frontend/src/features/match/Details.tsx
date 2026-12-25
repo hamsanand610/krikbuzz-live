@@ -74,9 +74,13 @@ export function Detail({ m, id }: { m: Match; id: string | number }) {
         {a ? (
           <>
             <div className="stat-grid">
-              <div className="stat-tile accent">
+              <div className="stat-tile solid-dark">
                 <span>Runs</span>
                 <b>{a.runs}</b>
+              </div>
+              <div className="stat-tile accent">
+                <span>Strike rate</span>
+                <b>{rate(a.strikeRate)}</b>
               </div>
               <div className="stat-tile">
                 <span>Balls</span>
@@ -87,10 +91,6 @@ export function Detail({ m, id }: { m: Match; id: string | number }) {
                 <b>
                   {a.fours} / {a.sixes}
                 </b>
-              </div>
-              <div className="stat-tile">
-                <span>Strike rate</span>
-                <b>{rate(a.strikeRate)}</b>
               </div>
             </div>
             <p className="profile-note">
@@ -108,9 +108,13 @@ export function Detail({ m, id }: { m: Match; id: string | number }) {
         {o ? (
           <>
             <div className="stat-grid">
-              <div className="stat-tile accent">
+              <div className="stat-tile solid-dark">
                 <span>Wickets</span>
                 <b>{o.wickets}</b>
+              </div>
+              <div className="stat-tile accent">
+                <span>Economy</span>
+                <b>{rate(o.economy)}</b>
               </div>
               <div className="stat-tile">
                 <span>Overs</span>
@@ -119,10 +123,6 @@ export function Detail({ m, id }: { m: Match; id: string | number }) {
               <div className="stat-tile">
                 <span>Conceded</span>
                 <b>{o.conceded}</b>
-              </div>
-              <div className="stat-tile">
-                <span>Economy</span>
-                <b>{rate(o.economy)}</b>
               </div>
             </div>
             <p className="profile-note">
@@ -259,7 +259,9 @@ export function Insights({ m }: { m: Match }) {
     balls.filter((b) => b.legal).length === m.innings.reduce((n, i) => n + i.legalBalls, 0) &&
     balls.reduce((n, b) => n + b.runs, 0) === m.innings.reduce((n, i) => n + i.runs, 0)
   const boundaries = recent.filter((b) => b.outcome.bat >= 4).length
+  const fours = recent.filter((b) => b.outcome.bat === 4).length
   const sixes = recent.filter((b) => b.outcome.bat === 6).length
+  const onesToThrees = recent.filter((b) => b.outcome.bat >= 1 && b.outcome.bat <= 3).length
   const dots = recent.filter((b) => !b.runs && !b.outcome.dismissal).length
   return (
     <section className="panel chart">
@@ -285,7 +287,7 @@ export function Insights({ m }: { m: Match }) {
           <div className="chart-legend" aria-label="Chart legend">
             {m.innings.map((inn, i) => (
               <span key={inn.innings} className="legend-item">
-                <i className={i ? 'dot orange-bg' : 'dot green-bg'} aria-hidden="true" />
+                <i className={i ? 'dot green-bg' : 'dot orange-bg'} aria-hidden="true" />
                 {m.teams[i]!.name}
               </span>
             ))}
@@ -320,14 +322,14 @@ export function Insights({ m }: { m: Match }) {
                 opacity="0.65"
               />
               {series.map((rows, n) => (
-                <g key={n} fill={n ? 'var(--orange)' : 'var(--green)'}>
+                <g key={n} fill={n ? 'var(--green)' : 'var(--orange)'}>
                   {!bars && (
                     <polyline
                       points={
                         '38,185 ' +
                         rows.map((r, i) => 50 + i * 23 + ',' + (185 - (170 * r.total) / max)).join(' ')
                       }
-                      stroke={n ? 'var(--orange)' : 'var(--green)'}
+                      stroke={n ? 'var(--green)' : 'var(--orange)'}
                       fill="none"
                       strokeWidth="3"
                       strokeLinejoin="round"
@@ -392,7 +394,7 @@ export function Insights({ m }: { m: Match }) {
                 const row = rows[selected]
                 return (
                   <div key={i} className="over-team-row">
-                    <b className={i ? 'orange' : 'green'}>{m.teams[i]!.name}</b>
+                    <b className={i ? 'green' : 'orange'}>{m.teams[i]!.name}</b>
                     <span>
                       {row
                         ? plural(row[value], 'run') + ' · ' + plural(row.wickets, 'wicket')
@@ -405,11 +407,15 @@ export function Insights({ m }: { m: Match }) {
           </div>
 
           <div className="insights-cards">
-            <div className="stat-tile">
-              <span>Current innings boundaries</span>
+            <div className="stat-tile solid-dark">
+              <span>Boundaries ({boundaries})</span>
               <b>
-                {plural(boundaries, 'boundary', 'boundaries')} ({plural(sixes, 'six', 'sixes')})
+                {plural(fours, 'four')} · {plural(sixes, 'six', 'sixes')}
               </b>
+            </div>
+            <div className="stat-tile">
+              <span>Rotation (1–3s)</span>
+              <b>{plural(onesToThrees, 'ball')}</b>
             </div>
             <div className="stat-tile">
               <span>Dot balls</span>

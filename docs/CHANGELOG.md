@@ -61,3 +61,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Refined light (`#F5F6F2` / `#FFFFFF` / `#FF7024`) and dark (`#0D1513` / `#17211E` / `#202D28` / `#FF914D`) colour tokens, orange accents, and scoreboard typography.
 - Upgraded player profile modal with initials avatar, crest, role pill, and batting/bowling stat grids; fixed singular/plural labels.
 - Separated Insights chart legend from selected-over summary, added horizontal over-strip and 12-ball momentum scrolling, and docked the floating mini scoreboard below the sticky header on mobile to eliminate overlap.
+
+## 2026-12-25 · T09.2
+
+- Shifted primary UI theme from all-green to Sports Orange (`#FF5400` / `#FF6B1A`) + Obsidian (`#0A0A0C` / `#131417` / `#1B1D22`) while preserving `stadium.webp` green ground photography.
+- Increased scoreboard (`Barlow Condensed` 800 split-weight) and heading typography scale, added contrasting Nixtio-style dark/orange KPI tiles in Player Profile, and added scoring-zone breakdown (Boundaries, Rotation 1–3s, Dot balls, Partnership) in Insights.
+- Balanced 2×2 Insights cards and 20-over strip on desktop, and refined mobile floating mini-strip / notification spacing.

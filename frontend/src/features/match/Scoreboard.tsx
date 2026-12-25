@@ -62,7 +62,8 @@ export function Scoreboard({
         </h1>
         <div className="figures">
           <strong key={motion} className={motion && last ? 'score change ' + tone(last) : 'score'}>
-            {f.runs}/{f.wickets}
+            {f.runs}
+            <span className="wickets">/{f.wickets}</span>
           </strong>
           <div className="stat-col">
             <span className="stat-main">
