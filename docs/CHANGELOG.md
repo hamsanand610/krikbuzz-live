@@ -76,3 +76,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 
 - Replaced all green UI tokens with Obsidian Black (`#080808`), Chrome Silver (`#CBCBCA` borders and metallic sheen), and Laser Crimson Red (`#D41514`), plus monochrome stadium hero with a diagonal crimson rim light.
 - Upgraded display and UI typography to self-hosted `Chakra Petch` (600/700), `Space Grotesk Variable`, and `IBM Plex Mono` (400–600).
+
+## 2026-12-25 · T09.5
+
+- Added a spinning SVG cricket ball in the `LIVE` indicator and loading skeleton, an active-striker bat icon, and reduced-motion-safe event micro-animations for sixes, fours, and wickets.
+- Updated Insights chart wicket markers and legend to crisp white balls with crimson rings (`#FFFFFF` + `#D41514`) for clear separation from the crimson series.

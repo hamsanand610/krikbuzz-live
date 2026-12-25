@@ -99,6 +99,13 @@ function Centre() {
               </>
             ) : (
               <div className="skeleton" aria-hidden="true">
+                <div className="skel-ball-row">
+                  <svg className="c-ball spinning" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9.5" />
+                    <path d="M7 5.5c3.5 4 3.5 9 0 13M17 5.5c-3.5 4-3.5 9 0 13" />
+                  </svg>
+                  <span>Syncing live match feed…</span>
+                </div>
                 <div className="skel-hero" />
                 <div className="skel-row" />
                 <div className="skel-row short" />

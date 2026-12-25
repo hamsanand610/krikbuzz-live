@@ -91,6 +91,7 @@ export function Side({
 }) {
   const f = current(m)
   const balls = m.history.slice(-12)
+  const lastBall = m.lastSix.at(-1)
   return (
     <aside>
       {!f.complete && (
@@ -110,14 +111,25 @@ export function Side({
           {[f.striker, f.nonStriker].map((id) => {
             const a = m.batting.find((p) => p.player === id)
             const onStrike = id === f.striker
+            const justSix = onStrike && lastBall?.striker === id && lastBall?.outcome.bat === 6
+            const justFour = onStrike && lastBall?.striker === id && lastBall?.outcome.bat === 4
             return (
               id && (
                 <button
-                  className={onStrike ? 'line active-batter' : 'line'}
+                  className={
+                    onStrike
+                      ? 'line active-batter' + (justSix ? ' six-hit' : justFour ? ' four-hit' : '')
+                      : 'line'
+                  }
                   key={id}
                   onClick={() => profile(id)}
                 >
-                  <b>
+                  <b className="batter-name">
+                    {onStrike && (
+                      <svg className="bat-ico" viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M14 4l6 6-9 9-4-1-1-4 8-10zM6 18l-2 2" />
+                      </svg>
+                    )}
                     {player(m, id)?.name}
                     {onStrike && <strong className="strike-dot" aria-label="on strike"> *</strong>}
                   </b>

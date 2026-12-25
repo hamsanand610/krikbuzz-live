@@ -52,9 +52,30 @@ export function Scoreboard({
     <>
       <section className="hero" ref={ref} aria-label="Live score">
         <div className="meta">
-          <span className="live">{f.complete ? 'Final' : status === 'live' ? 'Live' : 'Paused'}</span>{' '}
+          <span className="live">
+            {!f.complete && status === 'live' && (
+              <svg className="c-ball spinning" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M7 5.5c3.5 4 3.5 9 0 13M17 5.5c-3.5 4-3.5 9 0 13" />
+              </svg>
+            )}
+            {f.complete ? 'Final' : status === 'live' ? 'Live' : 'Paused'}
+          </span>{' '}
           <span className="format-tag">T20</span> <i /> {f.innings === 1 ? '1st' : '2nd'} innings{' '}
           {f.freeHit && <strong className="free-hit">Free hit</strong>}
+          {motion > 0 && last?.outcome.dismissal && (
+            <span className="event-badge wicket-pop" aria-hidden="true">
+              <svg className="stumps-ico" viewBox="0 0 24 24">
+                <path d="M7 20V8M12 20V8M17 20V8M6 7l4-1M14 6l4 1" />
+              </svg>
+              Wicket
+            </span>
+          )}
+          {motion > 0 && last?.outcome.bat === 6 && (
+            <span className="event-badge six-pop" aria-hidden="true">
+              Six!
+            </span>
+          )}
         </div>
         <h1>
           <Crest id={team.id} />

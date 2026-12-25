@@ -292,7 +292,7 @@ export function Insights({ m }: { m: Match }) {
               </span>
             ))}
             <span className="legend-item">
-              <i className="dot red-bg" aria-hidden="true" />
+              <i className="dot wicket-ball-dot" aria-hidden="true" />
               Wicket event
             </span>
           </div>
@@ -360,7 +360,14 @@ export function Insights({ m }: { m: Match }) {
                           />
                         )}
                         {r.wickets > 0 && (
-                          <circle cx={x + (bars ? n * 9 - 4 : 0)} cy={y - 7} r="4" fill="var(--red)" />
+                          <circle
+                            cx={x + (bars ? n * 9 - 4 : 0)}
+                            cy={y - 8}
+                            r="4.5"
+                            fill="#ffffff"
+                            stroke="var(--crimson)"
+                            strokeWidth="2"
+                          />
                         )}
                       </g>
                     )

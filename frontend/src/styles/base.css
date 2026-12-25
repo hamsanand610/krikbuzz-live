@@ -672,6 +672,71 @@ td small {
   padding: 15px;
   color: var(--crimsonText);
 }
+.skel-ball-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
+  font-weight: 700;
+  color: var(--chromeText);
+}
+.c-ball {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2;
+  fill: none;
+  flex-shrink: 0;
+}
+.skel-ball-row .c-ball {
+  width: 22px;
+  height: 22px;
+  color: var(--crimsonText);
+}
+.bat-ico,
+.stumps-ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  flex-shrink: 0;
+}
+.batter-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.batter-name .bat-ico {
+  color: var(--crimsonText);
+}
+.event-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.9px;
+}
+.event-badge.six-pop {
+  background: var(--crimson);
+  color: #ffffff;
+  border: 1px solid rgba(203, 203, 202, 0.5);
+}
+.event-badge.wicket-pop {
+  background: #080808;
+  color: #ff5958;
+  border: 1px solid var(--crimson);
+}
+.wicket-ball-dot {
+  background: #ffffff;
+  border: 2px solid var(--crimson);
+}
 .skeleton {
   display: grid;
   gap: 14px;
@@ -1023,5 +1088,61 @@ form input {
   }
   .notice {
     animation: score 0.25s;
+  }
+  .c-ball.spinning {
+    animation: spinball 2.5s linear infinite;
+  }
+  @keyframes spinball {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .six-hit,
+  .six-pop {
+    animation: sixpulse 0.42s ease-out;
+  }
+  @keyframes sixpulse {
+    0% {
+      transform: scale(0.96);
+      box-shadow: 0 0 0 0 rgba(212, 21, 20, 0.55);
+    }
+    70% {
+      transform: scale(1.01);
+      box-shadow: 0 0 0 8px rgba(212, 21, 20, 0);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+  .four-hit {
+    animation: fourpulse 0.36s ease-out;
+  }
+  @keyframes fourpulse {
+    from {
+      box-shadow: inset 0 0 0 1px var(--chrome);
+    }
+    to {
+      box-shadow: inset 0 0 0 0 transparent;
+    }
+  }
+  .wicket-pop {
+    animation: wicketshake 0.4s ease-out;
+  }
+  @keyframes wicketshake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    25% {
+      transform: translateX(-3px);
+    }
+    65% {
+      transform: translateX(3px);
+    }
+  }
+  .delivery:hover,
+  .stat-tile:hover {
+    transform: translateY(-1px);
+    transition: transform 0.18s ease, background-color 0.2s;
   }
 }
