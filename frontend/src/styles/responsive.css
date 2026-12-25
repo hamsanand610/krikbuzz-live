@@ -125,11 +125,14 @@
     padding: 18px 16px 14px;
   }
   .hero:before {
+    background: url(/stadium.webp) 70% 0 / auto 76% no-repeat;
+    filter: grayscale(100%) contrast(1.18) brightness(0.55);
+  }
+  .hero:after {
     background:
-      linear-gradient(112deg, transparent 42%, #a31c1b55 47%, transparent 56%),
-      linear-gradient(90deg, #06110cf5, #17171777 57%, transparent),
-      linear-gradient(0deg, #06110c 2%, #171717d9 34%, #06110c26 60%, #17171780),
-      url(/stadium.webp) 70% 0 / auto 76% no-repeat;
+      linear-gradient(114deg, transparent 40%, rgba(212, 21, 20, 0.42) 47%, transparent 56%),
+      linear-gradient(90deg, #080808f5, rgba(8, 8, 8, 0.5) 57%, transparent),
+      linear-gradient(0deg, #080808 2%, rgba(8, 8, 8, 0.85) 34%, rgba(8, 8, 8, 0.2) 60%, rgba(8, 8, 8, 0.5));
   }
   .meta {
     font-size: 11px;
@@ -143,7 +146,7 @@
     font-size: clamp(19px, 5.6vw, 26px);
     margin: 12px 0 4px;
     gap: 7px;
-    text-shadow: 0 1px 6px #022b20;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.75);
   }
   h1 .crest {
     height: 35px;
@@ -153,15 +156,15 @@
     min-height: 76px;
     gap: 10px;
     flex-wrap: wrap;
-    text-shadow: 0 1px 5px #03281a;
+    text-shadow: 0 1px 5px rgba(0, 0, 0, 0.7);
   }
   .score {
     font-size: clamp(62px, 16vw, 82px);
   }
   .figures .stat-col {
     font-size: 14px;
-    background: #06110ccf;
-    border: 1px solid #a31c1b44;
+    background: rgba(8, 8, 8, 0.82);
+    border: 1px solid rgba(203, 203, 202, 0.28);
     border-radius: 8px;
     padding: 6px 10px;
   }

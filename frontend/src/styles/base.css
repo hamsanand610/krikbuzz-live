@@ -5,8 +5,7 @@
 body {
   margin: 0;
   font:
-    15.5px/1.48 'Manrope Variable',
-    Manrope,
+    15.5px/1.48 'Space Grotesk Variable',
     'Segoe UI',
     Arial,
     sans-serif;
@@ -51,9 +50,10 @@ p {
   margin: 0;
 }
 h2 {
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
   font-size: 23px;
-  font-weight: 800;
-  letter-spacing: -0.6px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
 }
 h3,
 p {
@@ -104,7 +104,8 @@ header {
   position: sticky;
   top: 0;
   z-index: 5;
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--chromeBorder);
+  box-shadow: 0 1px 0 var(--chromeSheen);
 }
 header .wrap,
 nav,
@@ -135,9 +136,11 @@ header .wrap {
   justify-content: space-between;
 }
 .brand {
-  font-size: 25px;
-  font-weight: 800;
-  letter-spacing: -1.1px;
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -0.6px;
+  text-transform: uppercase;
 }
 .brand img {
   width: 35px;
@@ -210,11 +213,11 @@ header svg {
   background: currentColor;
 }
 .status.live {
-  color: var(--green);
+  color: var(--ink);
 }
 .status.live:before {
-  background: var(--neon);
-  box-shadow: 0 0 0 4px var(--soft);
+  background: var(--crimson);
+  box-shadow: 0 0 0 4px var(--crimsonSoft);
 }
 .theme {
   justify-content: center;
@@ -223,7 +226,7 @@ header svg {
   position: relative;
   border-radius: 50%;
   background: var(--secondary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--chromeBorder);
 }
 .theme select {
   position: absolute;
@@ -243,14 +246,16 @@ header svg {
   color: #ffffff;
   padding: 0 22px;
   border-radius: 24px;
-  font-weight: 800;
+  font-weight: 700;
+  border: 1px solid rgba(203, 203, 202, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 .sign:hover,
 .more:hover,
 .new:hover,
 .notice:hover {
   color: #ffffff;
-  filter: brightness(1.14);
+  filter: brightness(1.12);
 }
 .hero {
   position: relative;
@@ -258,20 +263,30 @@ header svg {
   overflow: hidden;
   border-radius: 24px;
   padding: 24px 34px 18px;
-  background: var(--forest);
-  color: white;
-  border: 1px solid #a31c1b66;
+  background: #080808;
+  color: #f7f7f7;
+  border: 1px solid rgba(203, 203, 202, 0.34);
+  box-shadow:
+    inset 0 1px 0 rgba(203, 203, 202, 0.2),
+    0 18px 40px rgba(0, 0, 0, 0.28);
 }
 .hero:before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
+  background: url(/stadium.webp) right 52% / 85% auto no-repeat;
+  filter: grayscale(100%) contrast(1.18) brightness(0.58);
+}
+.hero:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   background:
-    linear-gradient(112deg, transparent 42%, #a31c1b66 47%, #a31c1b22 52%, transparent 58%),
-    linear-gradient(90deg, #06110c 4%, #171717ee 32%, #06110c99 58%, #06110c24 84%),
-    linear-gradient(0deg, #06110cfa, #171717a6 22%, transparent 56%),
-    url(/stadium.webp) right 52% / 85% auto no-repeat;
+    linear-gradient(114deg, transparent 40%, rgba(212, 21, 20, 0.45) 47%, rgba(212, 21, 20, 0.14) 52%, transparent 59%),
+    linear-gradient(90deg, #080808 6%, rgba(8, 8, 8, 0.94) 34%, rgba(8, 8, 8, 0.62) 60%, rgba(8, 8, 8, 0.22) 86%),
+    linear-gradient(0deg, #080808 4%, rgba(8, 8, 8, 0.72) 26%, transparent 58%);
 }
 .meta,
 .recent small,
@@ -283,7 +298,7 @@ header svg {
 }
 .meta {
   gap: 10px;
-  color: #eff9ed;
+  color: #f7f7f7;
 }
 .meta i {
   height: 4px;
@@ -299,7 +314,10 @@ header svg {
   font-size: 11px;
 }
 .equation strong {
-  color: var(--neon);
+  color: #ffffff;
+  text-decoration: underline;
+  text-decoration-color: var(--crimson);
+  text-underline-offset: 4px;
 }
 .meta .live {
   display: flex;
@@ -309,11 +327,13 @@ header svg {
   color: #ffffff;
   padding: 4px 10px;
   border-radius: 7px;
+  border: 1px solid rgba(203, 203, 202, 0.35);
 }
 h1 {
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
   font-size: clamp(25px, 2.5vw, 35px);
-  font-weight: 800;
-  letter-spacing: -0.8px;
+  font-weight: 700;
+  letter-spacing: -0.4px;
   gap: 12px;
   margin: 12px 0 4px;
 }
@@ -326,10 +346,10 @@ h1 {
 }
 .score {
   font-synthesis: none;
-  font-family: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
-  font-weight: 800;
-  font-size: clamp(96px, 8.6vw, 128px);
-  letter-spacing: -1.5px;
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
+  font-weight: 700;
+  font-size: clamp(84px, 7.8vw, 118px);
+  letter-spacing: -2px;
   line-height: 0.94;
 }
 .score .wickets {
@@ -345,7 +365,7 @@ h1 {
   gap: 3px;
 }
 .figures .stat-sub {
-  color: #d6e6dd;
+  color: #cbcbca;
   font-size: 14px;
 }
 .figures b {
@@ -356,10 +376,10 @@ h1 {
   font-size: 16px;
   font-weight: 600;
   margin: 6px 0 14px;
-  color: #eaf3eb;
+  color: #f7f7f7;
 }
 .opponent .vs-label {
-  color: #b7cfc3;
+  color: #cbcbca;
   font-weight: 500;
 }
 .opponent .first-inn {
@@ -389,14 +409,14 @@ h1 {
   gap: 6px;
 }
 .recent small {
-  color: #d9eadf;
+  color: #cbcbca;
   margin-right: 6px;
 }
 .recent button {
   min-width: 44px;
 }
 .recent .chip:not(.six, .four, .wicket) {
-  background: #143c32ce;
+  background: rgba(255, 255, 255, 0.08);
 }
 .delivery:focus-visible,
 .line:focus-visible,
@@ -437,18 +457,18 @@ td button {
 .bars .six {
   background: var(--crimson);
   color: #ffffff;
-  border-color: var(--crimson);
+  border-color: rgba(203, 203, 202, 0.55);
 }
 .chip.four,
 .bars .four {
-  background: var(--neon);
-  color: #06110c;
-  border-color: var(--neon);
+  background: var(--chrome);
+  color: #080808;
+  border-color: #ffffff;
 }
 .chip.wicket,
 .bars .wicket {
-  background: #171717;
-  color: #ff7a78;
+  background: #080808;
+  color: #ff5958;
   border-color: var(--crimson);
 }
 .recent button:hover .chip {
@@ -464,7 +484,8 @@ td button {
 }
 .panel {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--chromeBorder);
+  box-shadow: inset 0 1px 0 var(--chromeSheen);
   border-radius: 19px;
   padding: 20px 24px;
   min-width: 0;
@@ -492,7 +513,7 @@ td button {
 .switch button[aria-pressed='true'] {
   color: var(--ink);
   background: var(--surface);
-  box-shadow: 0 1px 4px #091e1518;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
 }
 .delivery,
 .line {
@@ -614,23 +635,25 @@ td small {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  background: #06110cf5;
-  color: white;
+  background: rgba(8, 8, 8, 0.94);
+  color: #f7f7f7;
   white-space: nowrap;
   padding: 6px 16px;
   border-radius: 40px;
   backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px #00000066;
-  border: 1px solid #a31c1b88;
+  box-shadow:
+    inset 0 1px 0 rgba(203, 203, 202, 0.25),
+    0 8px 24px rgba(0, 0, 0, 0.5);
+  border: 1px solid rgba(203, 203, 202, 0.42);
 }
 .mini:hover,
 .mini small {
-  color: var(--neon);
+  color: var(--crimsonText);
 }
 .mini-score {
-  font-family: 'Barlow Condensed', Impact, sans-serif;
-  font-size: 22px;
-  font-weight: 800;
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
+  font-size: 20px;
+  font-weight: 700;
   letter-spacing: -0.4px;
 }
 .mini .chip {
@@ -728,8 +751,8 @@ td button {
   border-radius: 50%;
   display: inline-block;
 }
-.green-bg {
-  background: var(--green);
+.chrome-bg {
+  background: var(--chromeText);
 }
 .crimson-bg {
   background: var(--crimson);
@@ -793,8 +816,8 @@ td button {
   gap: 10px;
   margin-top: 14px;
 }
-.green {
-  color: var(--green);
+.chrome {
+  color: var(--chromeText);
 }
 .crimson {
   color: var(--crimsonText);
@@ -804,7 +827,8 @@ td button {
 }
 dialog {
   color: var(--ink);
-  border: 1px solid var(--border);
+  border: 1px solid var(--chromeBorder);
+  box-shadow: inset 0 1px 0 var(--chromeSheen);
   border-radius: 22px;
   background: var(--surface);
   width: min(460px, 94%);
@@ -812,7 +836,7 @@ dialog {
   overflow-wrap: anywhere;
 }
 dialog::backdrop {
-  background: #021b15b8;
+  background: rgba(8, 8, 8, 0.78);
 }
 .body {
   padding: 26px;
@@ -848,16 +872,17 @@ dialog::backdrop {
   border-radius: 18px;
   display: grid;
   place-items: center;
-  font-family: 'Barlow Condensed', Impact, sans-serif;
-  font-size: 28px;
-  font-weight: 800;
-  color: white;
-  background: var(--forest);
-  border: 2px solid var(--crimson);
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
+  font-size: 26px;
+  font-weight: 700;
+  color: #f7f7f7;
+  background: #080808;
+  border: 1.5px solid var(--chrome);
+  box-shadow: 0 0 0 1px var(--crimson);
   flex-shrink: 0;
 }
 .avatar.ridge {
-  background: #171717;
+  background: #1a1a1d;
 }
 .profile-team {
   gap: 6px;
@@ -894,7 +919,8 @@ dialog::backdrop {
 }
 .stat-tile {
   background: var(--secondary);
-  border: 1px solid var(--border);
+  border: 1px solid var(--chromeBorder);
+  box-shadow: inset 0 1px 0 var(--chromeSheen);
   border-radius: 12px;
   padding: 10px 12px;
   display: flex;
@@ -906,16 +932,16 @@ dialog::backdrop {
   border-color: var(--crimson);
 }
 .stat-tile.solid-dark {
-  background: #171717;
-  border-color: #2b3630;
-  color: #f5f7f5;
+  background: #080808;
+  border-color: rgba(203, 203, 202, 0.35);
+  color: #f7f7f7;
 }
 .stat-tile.solid-dark span {
-  color: #b7c4bc;
+  color: #cbcbca;
 }
 :root[data-theme='dark'] .stat-tile.solid-dark {
-  background: #171717;
-  border-color: #2b3630;
+  background: #080808;
+  border-color: rgba(203, 203, 202, 0.35);
 }
 .stat-tile span {
   font-size: 12px;
@@ -923,9 +949,9 @@ dialog::backdrop {
   font-weight: 600;
 }
 .stat-tile b {
-  font-family: 'Barlow Condensed', Impact, sans-serif;
-  font-size: 24px;
-  font-weight: 800;
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
+  font-size: 23px;
+  font-weight: 700;
   line-height: 1.1;
 }
 .profile-note {
@@ -954,7 +980,7 @@ form button {
 }
 form button {
   width: 100%;
-  color: var(--green);
+  color: var(--crimsonText);
 }
 form input {
   display: block;
@@ -981,7 +1007,7 @@ form input {
     animation: score 0.35s;
   }
   .score.four {
-    --flash: var(--neon);
+    --flash: var(--chrome);
   }
   .score.six {
     --flash: var(--crimson);

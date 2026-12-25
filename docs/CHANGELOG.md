@@ -71,3 +71,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 ## 2026-12-25 · T09.3
 
 - Applied the user-directed Charcoal Black (`#171717`), Forest Green (`#06110C`), Crimson Red (`#A31C1B`), and Neon Green (`#66E7A5`) palette across both light and dark modes, with a diagonal crimson hero accent over `stadium.webp`.
+
+## 2026-12-25 · T09.4
+
+- Replaced all green UI tokens with Obsidian Black (`#080808`), Chrome Silver (`#CBCBCA` borders and metallic sheen), and Laser Crimson Red (`#D41514`), plus monochrome stadium hero with a diagonal crimson rim light.
+- Upgraded display and UI typography to self-hosted `Chakra Petch` (600/700), `Space Grotesk Variable`, and `IBM Plex Mono` (400–600).
