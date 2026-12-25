@@ -142,3 +142,10 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Implemented `AskService.java` (deterministic Java intent resolution & fact calculation, prompt-injection guard, rate limiting 10 req/10s, LLM phrasing via `AiProvider.answerQuestion`, and strict numerical validation) and `AskController.java` (`POST /api/matches/{id}/ask`).
 - Added `AskPanel.tsx` in the Match Centre sidebar with suggested question chips, conversational history, typing indicator, and verified-snapshot labels.
 - Added `Llama.cpp on 8091` health reporting to `scripts/dev-status.ps1`.
+
+## 2026-12-26 · M6b.1 Critical Grounding Fix
+
+- Added `AskGrammar.java` for GBNF-constrained `llama.cpp` answer phrasing that locks verified `coreFact` strings and permits only neutral lead-in prefixes.
+- Updated `AiProvider.answerQuestion` and `LlamaCppProvider.answerQuestion` to pass the generated GBNF grammar to `/v1/chat/completions` (`temperature: 0.25`, `max_tokens: 96`, 4 s timeout).
+- Rebuilt `AskService.java` with typed `MatchScope`, `InningsScope`, `Intent`, `RequestedStat`, `QuestionPlan`, and `ResolvedFact`: named player resolution runs before aggregate team stats, specific extras (`WIDE`, `NO_BALL`, `BYE`, `LEG_BYE`) are counted separately, unsupported historical/external/future questions are refused, semantic validation checks core fact/negation/numbers/required tokens, and provider outages return an honest `[Verified match data] ` fallback.
+- Updated `AskServiceTest.java` and added `AskGroundTruthTest.java` (105 automated cases covering the three confirmed M6b defects, player-vs-team stats, extras, ties, zero values, ambiguity, unsupported queries, prompt injection, semantic validation, and outage fallback).

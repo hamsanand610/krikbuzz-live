@@ -20,5 +20,5 @@ public interface AiProvider {
 
     String generateCommentary(CommentaryPrompt prompt, int attempt) throws Exception;
 
-    String answerQuestion(String question, String verifiedFacts) throws Exception;
+    String answerQuestion(String question, String verifiedFacts, String grammar) throws Exception;
 }

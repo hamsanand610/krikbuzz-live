@@ -224,3 +224,14 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | 50-question Ask the Match suite | PASS | `test-ask50.mjs`: `32/35` supported answered (`3` transient busy/unavailable), `10/10` unsupported refused, `5/5` prompt-injection refused, **0 invented numbers**. |
 | 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 33 ms`, `p99: 39 ms`, `max: 47 ms`. |
 | Backend & frontend tests | PASS | Backend unit tests (`AskServiceTest`, `CommentaryServiceTest`, `ChatModerationTest`, `PredictionsTest`, `ScoreTest`, `HealthContractTest`) passed in `dev-start.ps1` (14 PG integration tests skipped without `KRIKBUZZ_TEST_PG=true`); frontend `npm test` 13/13 PASS, `vite build` 473ms PASS, `npm audit --omit=dev` 0 vulnerabilities. |
+
+## M6b.1 Critical Grounding Fix · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Backend unit + PG17 integration suite | PASS | `KRIKBUZZ_TEST_PG=true` on isolated PG17 (`55439`): **139/139 passed** (`Failures: 0, Errors: 0, Skipped: 0`), including `AskGroundTruthTest` (105 cases) and `AskServiceTest` (2 cases). |
+| Confirmed defect fixes | PASS | Wides (`1 wide (1 run)` vs `"No wides."`), yesterday's match (refused as unsupported), and Ravi Orin sixes (`2` vs team `3`) all verified in `AskGroundTruthTest` and live API. |
+| Live Ask the Match verification | PASS | 16/16 live `POST /api/matches/demo/ask` queries verified (score, leaders, wides, no-balls, extras, target, last wicket, Esha Merin 1 six / 4 fours vs team 7/11 sixes, yesterday/World Cup/weather refused, prompt injection blocked). |
+| Live commentary & AI runtime | PASS | `dev-status.ps1`: all 4 services `True`. `/commentary/status`: `totalDeliveries: 13502`, `ready: 1458`, `pending: 12019`, `failed: 25`, `missing: 0`, `liveQueueDepth: 0`, `lastQueueWaitMs: 1 ms`, `lastInferenceMs: 2004 ms`. |
+| 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 46 ms`, `p99: 53 ms`, `max: 54 ms`. |
+| Frontend & security audit | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS, `vite build` 748 ms PASS, `npm audit --omit=dev` 0 vulnerabilities. |

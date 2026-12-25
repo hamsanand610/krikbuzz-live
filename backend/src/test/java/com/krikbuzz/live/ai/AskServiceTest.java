@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.krikbuzz.live.scoring.MatchLedger;
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 class AskServiceTest {
@@ -32,18 +33,32 @@ class AskServiceTest {
     @Test
     void resolvesSupportedFactsAndRefusesUnsupported() {
         var ctx = sampleContext();
-        assertTrue(AskService.resolveFacts(ctx, "Who is the top scorer?").contains("Veyan Sol"));
-        assertTrue(AskService.resolveFacts(ctx, "Who is the highest wicket taker?").contains("Orin Gale"));
-        assertTrue(AskService.resolveFacts(ctx, "What is the target and remaining runs?").contains("67"));
-        assertTrue(AskService.resolveFacts(ctx, "What was the last wicket?").contains("Kavi Vann"));
-        assertNull(AskService.resolveFacts(ctx, "Who won the 2011 World Cup?"));
-        assertNull(AskService.resolveFacts(ctx, "What is the weather forecast?"));
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "Who is the top scorer?"), "Who is the top scorer?")
+                .coreFact().contains("Veyan Sol"));
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "Who is the highest wicket taker?"), "Who is the highest wicket taker?")
+                .coreFact().contains("Orin Gale"));
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "What is the target and remaining runs?"), "What is the target and remaining runs?")
+                .coreFact().contains("67"));
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "What was the last wicket?"), "What was the last wicket?")
+                .coreFact().contains("Kavi Vann"));
+        assertEquals(AskService.MatchScope.UNSUPPORTED, AskService.planQuestion(ctx, "Who won the 2011 World Cup?").matchScope());
+        assertEquals(AskService.MatchScope.UNSUPPORTED, AskService.planQuestion(ctx, "What is the weather forecast?").matchScope());
     }
 
     @Test
-    void rejectsInventedNumbersInLlmResponse() {
-        String facts = "Veyan Sol is the top scorer with 48 runs from 30 balls.";
-        assertTrue(AskService.isGroundedAnswer("Veyan Sol leads with 48 runs off 30 balls.", facts));
-        assertFalse(AskService.isGroundedAnswer("Veyan Sol leads with 99 runs off 30 balls.", facts));
+    void validatesSemanticGroundingAndRejectsInventedNumbersOrNegation() {
+        var fact = new AskService.ResolvedFact(
+                "Veyan Sol (Silver Ridge Kites) is the top scorer with 48 runs from 30 balls (5 fours, 2 sixes).",
+                "Innings 2 · 10.0 ov", Set.of("veyan sol"), true, false);
+        assertTrue(AskService.isSemanticallyValid(
+                "Based on stored match data, Veyan Sol (Silver Ridge Kites) is the top scorer with 48 runs from 30 balls (5 fours, 2 sixes).",
+                fact));
+        assertFalse(AskService.isSemanticallyValid(
+                "Based on stored match data, Veyan Sol leads with 99 runs from 30 balls.",
+                fact));
+        var wideFact = new AskService.ResolvedFact(
+                "There has been 1 wide in this match (1 run).",
+                "Innings 2 · 10.0 ov", Set.of("wide"), true, false);
+        assertFalse(AskService.isSemanticallyValid("No wides.", wideFact));
     }
 }

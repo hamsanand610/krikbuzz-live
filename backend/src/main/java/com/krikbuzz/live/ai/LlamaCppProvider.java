@@ -85,22 +85,25 @@ public class LlamaCppProvider implements AiProvider {
     }
 
     @Override
-    public String answerQuestion(String question, String verifiedFacts) throws Exception {
+    public String answerQuestion(String question, String verifiedFacts, String grammar) throws Exception {
         if (!enabled) throw new IllegalStateException("LlamaCpp provider disabled");
-        String system = "Answer the cricket question in 1-2 short sentences using ONLY the provided Verified Facts. "
-                + "Preserve every number and name exactly. Never invent any statistics or outside facts.";
+        String system = "State the verified cricket match fact concisely using ONLY the provided Verified Facts.";
         String user = "Verified Facts: " + verifiedFacts + "\nQuestion: " + question;
-        String body = json.writeValueAsString(Map.of(
-                "messages", List.of(
-                        Map.of("role", "system", "content", system),
-                        Map.of("role", "user", "content", user)),
-                "temperature", 0.1,
-                "repeat_penalty", 1.1,
-                "stop", List.of("\n\n"),
-                "max_tokens", 72));
+        var payload = new java.util.LinkedHashMap<String, Object>();
+        payload.put("messages", List.of(
+                Map.of("role", "system", "content", system),
+                Map.of("role", "user", "content", user)));
+        payload.put("temperature", 0.25);
+        payload.put("repeat_penalty", 1.1);
+        if (grammar != null && !grammar.isBlank()) {
+            payload.put("grammar", grammar);
+        }
+        payload.put("stop", List.of("\n"));
+        payload.put("max_tokens", 96);
+        String body = json.writeValueAsString(payload);
         var req = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/v1/chat/completions"))
-                .timeout(Duration.ofSeconds(5))
+                .timeout(Duration.ofSeconds(4))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
