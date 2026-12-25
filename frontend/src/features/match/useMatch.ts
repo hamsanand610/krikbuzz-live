@@ -1,12 +1,15 @@
 import { useEffect, useState } from 'react'
 import { base } from '../../shared/api/config'
-import { matchStream, type ChatEvent } from '../../shared/api/matchStream'
+import { matchStream, type ChatEvent, type CommentaryEvent } from '../../shared/api/matchStream'
 import { mergeChat } from '../chat/history'
 import { advance, plural, type Ball, type Match } from './model'
+
+export type CommentaryMap = Record<number, { text: string; provider: string }>
 
 export function useMatch() {
   const [match, setMatch] = useState<Match>()
   const [chat, setChat] = useState<ChatEvent[]>([])
+  const [commentary, setCommentary] = useState<CommentaryMap>({})
   const [status, setStatus] = useState('connecting')
   const [notice, setNotice] = useState('')
   const [motion, setMotion] = useState(0)
@@ -86,6 +89,14 @@ export function useMatch() {
           if (signal.aborted) return
           setChat((prev) => mergeChat(prev, [msg]))
         },
+        onCommentary(item: CommentaryEvent) {
+          if (signal.aborted) return
+          setCommentary((prev) =>
+            prev[item.seq]?.text === item.text
+              ? prev
+              : { ...prev, [item.seq]: { text: item.text, provider: item.provider } },
+          )
+        },
         onRecovered(summary) {
           if (connected)
             setNotice(
@@ -109,6 +120,20 @@ export function useMatch() {
         history: [...prior, ...state.history.filter((b) => b.seq > first.lastSeq)].slice(-384),
       }
       setMatch(state)
+      try {
+        const commRes = (await get(
+          '/matches/demo/commentary?since=' + Math.max(0, first.lastSeq - 384),
+        )) as { commentary: Array<{ seq: number; text: string; provider: string }> }
+        if (!signal.aborted) {
+          const next: CommentaryMap = {}
+          for (const item of commRes.commentary) {
+            next[item.seq] = { text: item.text, provider: item.provider }
+          }
+          setCommentary((prev) => ({ ...next, ...prev }))
+        }
+      } catch {
+        /* Commentary is non-blocking; feed remains available if AI is offline. */
+      }
     }
     void start().catch(() => {
       if (!signal.aborted) {
@@ -124,6 +149,7 @@ export function useMatch() {
   return {
     match,
     chat,
+    commentary,
     status,
     notice,
     motion,

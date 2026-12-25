@@ -20,3 +20,4 @@ The participant owns the submission and must understand every submitted line. Fu
 ## M1–M5 review
 
 Codex reviewed transactions, moderation, socket fan-out and client recovery and added regression tests. The chat integration fixture overrides approval for one fixed test message. It does not verify any external model.
+| M6a | Implemented `AiProvider` / `LlamaCppProvider` async commentary pipeline with `Qwen2.5-0.5B-Instruct-Q4_K_M` (`llama.cpp` b13712), strict fact validation, `/ws` broadcast, and UI integration | Verified `npm test` (13/13), `vite build`, `npm audit` (0 vulns), backend unit tests, and 50-client WebSocket test (`p95 49 ms`, `p99 56 ms`, `max 61 ms`) under active AI generation |

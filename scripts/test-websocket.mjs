@@ -24,7 +24,7 @@ try {
     socket.onmessage = ({ data }) => {
       const now = Date.now()
       const message = JSON.parse(data)
-      if (message.type === 'chat') return
+      if (message.type === 'chat' || message.type === 'commentary') return
       if (message.type === 'ready') fan.ready = true
       else {
         assert.equal(message.type, 'ball')

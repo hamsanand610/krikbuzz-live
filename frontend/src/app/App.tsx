@@ -81,7 +81,7 @@ const Header = memo(function Header({
 })
 
 function Centre() {
-  const { match: m, chat, status, notice, dismiss, retry, motion } = useMatch()
+  const { match: m, chat, commentary, status, notice, dismiss, retry, motion } = useMatch()
   const [tab, setTab] = useState(0),
     [detail, select] = useState<number | string>()
   const [go] = useState(() => (n: number) => {
@@ -133,7 +133,7 @@ function Centre() {
             <Scoreboard m={m} motion={motion} status={status} select={select} home={() => go(0)} />
             <div className="columns" id="section" key={m.cycle}>
               {tab === 0 ? (
-                <Feed m={m} select={select} />
+                <Feed m={m} commentary={commentary} select={select} />
               ) : tab === 1 ? (
                 <Scorecard m={m} profile={select} />
               ) : tab === 2 ? (

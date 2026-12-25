@@ -566,6 +566,23 @@ td small {
   display: block;
   margin-top: 2px;
 }
+.ai-line {
+  margin-top: 4px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.ai-tag {
+  display: inline-block;
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1px 5px;
+  margin-right: 4px;
+  border-radius: 4px;
+  background: var(--crimsonSoft);
+  color: var(--crimsonText);
+  border: 1px solid var(--crimson);
+}
 .chev {
   color: var(--sub);
   font-size: 22px;

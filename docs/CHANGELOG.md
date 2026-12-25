@@ -113,3 +113,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Coupled over settlement to delivery commit, excluded unplayed overs and removed writes from ranking reads.
 - Required explicit model approval, isolated moderation from storage, bounded socket queues and retained active users' rate windows.
 - Merged live chat with reconnect history without replacing newer messages. Preserved existing styling.
+
+## 2026-12-25 · M6a Real-Time AI Commentary
+
+- Added `AiProvider`, `LlamaCppProvider`, `CommentaryRepository` (`V7__commentary.sql`), `CommentaryService` (factual validation & hallucination rejection), `CommentaryWorker` (bounded async queue + restart recovery), and `CommentaryController` (`GET /api/matches/{id}/commentary`).
+- Broadcasted `commentary` events over `/ws` via `CommittedCommentary` and integrated AI commentary lines into `Feed.tsx` (`useMatch.ts`, `matchStream.ts`).
+- Integrated `llama-server.exe` (`127.0.0.1:8091`, `Qwen2.5-0.5B-Instruct-Q4_K_M`) into `dev-start.ps1` and `dev-stop.ps1` with PID ownership checks.

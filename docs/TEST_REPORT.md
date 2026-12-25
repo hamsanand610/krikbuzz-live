@@ -178,3 +178,12 @@ After the participant restart, the browser reached 127.0.0.1:5173 and the proxie
 | Java API Impact (`/api/matches`) | 9 ms before -> 9 ms during | 13 ms before -> 11 ms during |
 
 Both models exceed the 24 deliveries/min simulator rate on local CPU with zero impact on `/api/matches`, but sub-1B models lack reliable Q&A refusal (2/4) and multilingual moderation precision (4/8–5/8). Minimum always-on host RAM for Java + Postgres + `llama.cpp`: ≥2 GB RAM.
+
+## M6a Real-Time AI Commentary · 25 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Backend unit tests | PASS | `CommentaryServiceTest` (validation & hallucination rejection), `ChatModerationTest`, `PredictionsTest`, `ScoreTest`, `HealthContractTest` all passed during `dev-start.ps1` `clean verify` (13 PG integration tests skipped without `KRIKBUZZ_TEST_PG=true`). |
+| Frontend tests & build | PASS | `npm test` (13/13 PASS), `tsc --noEmit` (PASS), `vite build` (556ms PASS). |
+| 50-client WebSocket under active AI | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 49 ms`, `p99: 56 ms`, `max: 61 ms`, zero missing/duplicate/unordered balls. |
+| Dependency advisories | PASS | `npm audit --omit=dev` reported `0 vulnerabilities`. |

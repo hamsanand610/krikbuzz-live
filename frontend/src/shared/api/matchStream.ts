@@ -49,6 +49,14 @@ export interface ChatEvent {
   createdAt: number
 }
 
+export interface CommentaryEvent {
+  type: 'commentary'
+  matchId: string
+  seq: number
+  text: string
+  provider: string
+}
+
 type Status = 'connecting' | 'recovering' | 'live' | 'retrying' | 'closed'
 interface Recovery {
   since: number
@@ -62,6 +70,7 @@ interface Options {
   since: number
   onBall: (delivery: Delivery) => void
   onChat?: (message: ChatEvent) => void
+  onCommentary?: (commentary: CommentaryEvent) => void
   onStatus: (status: Status) => void
   onRecovered?: (summary: Recovery) => void
   open?: (path: string) => WebSocket
@@ -130,6 +139,10 @@ export function matchStream(options: Options) {
         }
         if (data.type === 'chat' && data.matchId === matchId) {
           options.onChat?.(data as ChatEvent)
+          return
+        }
+        if (data.type === 'commentary' && data.matchId === matchId) {
+          options.onCommentary?.(data as CommentaryEvent)
           return
         }
         if (

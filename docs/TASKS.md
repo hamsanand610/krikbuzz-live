@@ -18,7 +18,7 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T09.1 | Premium visual refinement, self-hosted fonts, and mobile UX fixes | Verified locally |
 | T12 | Free fan interactions and leaderboard | Verified on isolated PostgreSQL |
 | T13 | Fan chat and moderation | Transport tested, genuine AI approval blocked |
-| T14 | AI commentary | Pending |
+| T14 | AI commentary | Implemented locally (M6a) |
 | T15 | Ask the Match | Pending |
 | T16 | AI innings summary | Pending |
 | T17 | Offline PWA | Pending |

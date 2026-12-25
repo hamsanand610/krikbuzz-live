@@ -25,8 +25,11 @@ try {
     Stop-Owned backend
   }
   $db = Get-Owner postgres
+  $llm = Get-Owner llama
   $api = Get-Owner backend
   $ui = Get-Owner frontend
+  $llamaExe = Join-Path (Split-Path -Parent $runtime) 'llm\llama-cpp\llama-server.exe'
+  $llamaModel = Join-Path (Split-Path -Parent $runtime) 'llm\models\qwen2.5-0.5b-instruct-q4_k_m.gguf'
   $artifact = Get-Item -LiteralPath "$root\backend\$jar" -ErrorAction SilentlyContinue
   $inputs = @(Get-Item "$root\backend\pom.xml") + @(Get-ChildItem "$root\backend\src\main" -File -Recurse)
   if (!$artifact -or !(Test-ExecutableJar $artifact.FullName) -or ($inputs | Where-Object LastWriteTimeUtc -gt $artifact.LastWriteTimeUtc)) {
@@ -56,6 +59,14 @@ try {
   if ($db) { Wait-Ready postgres { Test-Postmaster $db.id } }
   if (!(Test-Database)) { throw 'Dedicated PostgreSQL identity or authentication check failed.' }
 
+  if (!$llm -and (Test-Path -LiteralPath $llamaExe -PathType Leaf) -and (Test-Path -LiteralPath $llamaModel -PathType Leaf) -and (Test-FreePort 8091)) {
+    Start-Owned llama $llamaExe (Split-Path -Parent $llamaExe) @(
+      '-m', ('"' + $llamaModel + '"'), '--host', '127.0.0.1', '--port', '8091', '-t', '4', '-c', '1024', '--no-webui'
+    ) 8091
+    Wait-Ready llama {
+      try { (Invoke-RestMethod 'http://127.0.0.1:8091/health' -TimeoutSec 1).status -eq 'ok' } catch { $false }
+    }
+  }
   if (!$api) {
     # Maven can now replace its own output while the application is running.
     $runJar = Join-Path $runtime 'krikbuzz-dev.jar'
@@ -87,7 +98,7 @@ try {
   Write-Host "Backend http://127.0.0.1:8080/api/health"
   Write-Host "Frontend $url"
 } catch {
-  foreach ($name in 'frontend', 'backend', 'postgres') {
+  foreach ($name in 'frontend', 'backend', 'llama', 'postgres') {
     if ($started.Contains($name)) { Stop-Owned $name }
   }
   throw

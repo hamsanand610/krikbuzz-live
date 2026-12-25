@@ -1,3 +1,4 @@
+import type { CommentaryMap } from './useMatch'
 import { Fragment, useEffect, useState } from 'react'
 import type { ChatEvent } from '../../shared/api/matchStream'
 import { ChatPanel } from '../chat/ChatPanel'
@@ -17,7 +18,15 @@ import {
 } from './model'
 import { Chip } from './Scoreboard'
 
-export function Feed({ m, select }: { m: Match; select: (seq: number) => void }) {
+export function Feed({
+  m,
+  commentary,
+  select,
+}: {
+  m: Match
+  commentary: CommentaryMap
+  select: (seq: number) => void
+}) {
   const [key, setKey] = useState(false)
   const [paused, setPaused] = useState<number>()
   const [limit, setLimit] = useState(8)
@@ -94,6 +103,11 @@ export function Feed({ m, select }: { m: Match; select: (seq: number) => void })
                   {b.innings === 2 && b.seq === chase ? 'Chase begins · ' : ''}
                   {describe(m, b)}
                 </small>
+                {commentary[b.seq] ? (
+                  <small className="ai-line">
+                    <span className="ai-tag">AI</span> {commentary[b.seq]!.text}
+                  </small>
+                ) : null}
               </span>
               <span className="chev">›</span>
             </button>
