@@ -2,7 +2,8 @@
 
 | Risk | Impact | Next evidence or mitigation |
 | --- | --- | --- |
-| Local verification boundary | Integration passed on a stopped-cluster copy. Browser rendering remains unverified | Use the private launcher and preview option for an interactive check before UI sign-off |
+| Local verification boundary | The browser cannot reach the isolated session | Open the URL printed by dev-start in the host terminal and check rendering and console errors |
+| Recovery copy age | The initial cold backup predates subsequent development | Before future migrations take and verify a new backup. Never run the original cluster alongside the restored one |
 | Platform-specific cache | Optional native frontend packages differ by platform | Verify the Windows lock on the intended build platform before deployment |
 | Deadline on 27 December 2026 at 11:59 PM IST | Very little time for T02–T26 | Prioritise mandatory functionality and disclose incomplete work |
 | Five-day commit wording | Eligibility cannot be inferred | Seek organiser clarification. Preserve genuine timestamps |

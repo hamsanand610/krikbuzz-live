@@ -1,5 +1,11 @@
 # Walkthrough preparation
 
+## T04.2 · Local services
+
+**How was persistence demonstrated?** A test row was committed before shutdown and read after the server start time changed. The test removed only its own table.
+
+**Why does stop leave other services alone?** The launcher checks the project, PID, process name and creation time. PostgreSQL also needs the matching cluster and postmaster. The application and frontend each receive a unique local shutdown signal.
+
 ## T04.1 · Integration
 
 **How was the database connection confirmed?** A query found the running application's tagged JDBC session and the Flyway history table. The public health response stays independent of that query.

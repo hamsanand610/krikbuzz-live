@@ -1,5 +1,18 @@
 # Verification log
 
+## T04.2 · Persistent local development · 25 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Recovery | PASS | Confirmed the dedicated PostgreSQL 17 cluster was stopped and had no external tablespaces or links. The original denied writes. All 1,271 files matched by SHA-256 in the cold backup and again after restoring it outside Git. pg_checksums reported zero bad checksums across 3,949 blocks. |
+| Lifecycle | PASS | A busy 8080 was rejected and its listener survived stop. Duplicate start retained all three PIDs. A transient Windows module lookup failed on an early restart. Replaced it with PID, creation time, process name and project checks. Recovered using PostgreSQL's own stale PID handling. A new full stop and restart returned the committed probe row under a different database start time. Removed the probe table. |
+| Connectivity | PASS | Authenticated the expected non-superuser account on loopback, found the tagged JDBC session and Flyway history, and verified HTTP 200 with exactly `{"status":"ok"}` on 8080 and through Vite on 5173. Stop released the ports. Tomcat, Hikari and PostgreSQL reported clean shutdown. |
+| Regression | PASS | Java 25 offline Maven verify passed 3/3 tests. npm test passed 6/6 and the production build succeeded. Vite SSR and React rendered the expected initial heading, API path, live region and retry button. |
+| Browser | BLOCKED | Browser navigation timed out and a separate command session could not see the running processes. Interactive rendering, browser console and default-browser launch need host verification. |
+| Advisories | BLOCKED | No dependency changes. The registry failed to resolve during npm audit. No fresh vulnerability result claimed. |
+
+The backup reflects pre-launch state. It does not include writes made after migration.
+
 ## T04.1 · Foundation integration · 24 December 2026
 
 | Check | Result | Evidence |

@@ -1,5 +1,15 @@
 # Task reports
 
+## T04.2 · Persistent localhost · 25 December 2026 · PARTIAL
+
+**Scope.** Added the development scripts, a local Spring shutdown component, a Vite launcher and tracked operating policies. No simulator, product UI or deployment work.
+
+**A–D.** Preserved the API, architecture and M1–M7 scope. Used loopback listeners, encrypted credential storage, a restricted external runtime and process ownership checks. No dependency changes.
+
+**E–H.** [Evidence](TEST_REPORT.md) covers restore integrity, startup, duplicate prevention, port conflict, clean restart, persistence, proxy and regression checks. Browser isolation and offline advisory access remain limitations. No performance claims. INR 0.
+
+**I–J.** Reviewed tracked files, exclusions and the [walkthrough](WALKTHROUGH.md). Keep the backup and original offline. T03 remains outstanding. A host terminal is required to leave localhost available for inspection.
+
 ## T04.1 · Local foundation integration · 24 December 2026
 
 **Objective and scope.** Integrate the approved Java 25 branch and Vite security update. Verify Spring Boot against the project database and check the frontend proxy. T03 hosting and AI feasibility remain outstanding.

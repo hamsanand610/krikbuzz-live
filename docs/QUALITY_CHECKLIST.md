@@ -10,6 +10,8 @@ Use this checklist from T01 onward. Review the actual changes, fix in-scope defe
 | N/A | Inapplicable, with reason |
 | NOT RUN | Not executed, with reason |
 
+Build defensively throughout each feature. Use targeted checks during implementation. At feature completion consolidate A–J into one review covering requirements, behaviour, authentication, permissions, input validation, dependency advisories, errors, regressions, performance, reliability, maintainability, documentation and applicable accessibility checks. Correct problems, repeat affected checks and report outcomes concisely.
+
 ## A. Official requirements
 
 Read the [catalogue](REQUIREMENTS.md) and [API contract](API_CONTRACT.md). Identify affected IDs and conflicts. Verify existing behaviour and preserve exact methods, paths, required fields and response shapes. Update the [matrix](REQUIREMENTS_MATRIX.md) without silently changing the brief.

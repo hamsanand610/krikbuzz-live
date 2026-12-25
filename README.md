@@ -11,15 +11,21 @@ Use JDK 25 for the backend, and Windows x64, Node 22.22.1 and npm 10.9.4 for the
 - In `frontend/`, run `npm ci --ignore-scripts`, `npm test` and `npm run build`. The output is `dist/`. Vite 8.3.8 is pinned in the manifest and lockfile. Windows x64 is the verified build platform.
 - In `backend/`, run `.\mvnw.cmd -B verify` on Windows or `./mvnw -B verify` on Unix. The launchers fetch Apache Maven Wrapper 3.3.4 over HTTPS with curl. The wrapper selects Maven 3.9.16. First use requires Maven Central. The output is `target/live-0.1.0-SNAPSHOT.jar`.
 
-## Run locally
+## Run locally on Windows
 
-1. Start the dedicated native PostgreSQL 17 database. In the backend process, set `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` and `SPRING_DATASOURCE_PASSWORD` through the private launcher or a secret store. See [.env.example](.env.example) for names and example connection values. Spring does not automatically load that file. Use a dedicated non-superuser and an empty development database. Flyway may create its history table. Domain migrations belong to T05.
-2. From `backend/` run `.\mvnw.cmd spring-boot:run`. The default listener is `127.0.0.1:8080`. In another terminal run `npm run dev` from `frontend/`. Open [the local page](http://127.0.0.1:5173) and use **Check again** to retry.
-3. Vite proxies `/api` to the backend in development. Serve the production bundle behind a same-origin API proxy. Only the public path `VITE_API_BASE_URL` belongs in the frontend environment. The default is `/api`. Keep all credentials out of client files.
+From the repository root use PowerShell and the prepared private runtime. Use the commands below separately.
 
-## Verify the integrated build
+| Command | Result |
+| --- | --- |
+| `.\scripts\dev-start.ps1` | Select JDK 25, verify or start PostgreSQL, start the Spring Boot JAR and Vite, check direct and proxied health, then open the browser. Use `-NoBrowser` to skip opening it. |
+| `.\scripts\dev-status.ps1` | Check the database, application connection, Flyway, local page and API proxy. |
+| `.\scripts\dev-stop.ps1` | Request shutdown of launcher-owned processes in reverse order. Leave external processes alone. |
 
-From the repository root, inside the private PostgreSQL launcher's command block, run `.\scripts\verify-integration.ps1 -JdkHome $env:JAVA_HOME` in PowerShell 7.4 or later. Supply the JDK 25 folder explicitly if needed. This requires the built JAR, frontend bundle, installed Vite, psql and the launcher's scoped environment. The check verifies the dedicated database and role, starts the JAR and Vite preview on loopback, and checks the JDBC session, Flyway history and both HTTP responses. It stops its own app processes. Add `-PreviewSeconds 60` to inspect [the page](http://127.0.0.1:5173) during the check.
+Use the printed frontend URL, normally [127.0.0.1:5173](http://127.0.0.1:5173/). Vite tries through 5182 if needed. The backend stays on 8080 and PostgreSQL on 55432. Repeated starts reuse running processes. Stop and start again after backend changes. A missing or outdated JAR triggers offline Maven verification. Frontend edits use Vite's live updates.
+
+The default runtime is `.krikbuzz-local/pg17` beside the repository. Override with `KRIKBUZZ_DEV_HOME` pointing to a private directory outside Git. Its `settings.json` contains `JdkHome`, `PostgresHome` and the cluster's `ClusterId` as strings. The launcher uses `PostgresHome/pgsql/bin` and the current Windows user's encrypted `PostgresHome/app.dpapi`. The active cluster lives in the runtime's `data` subdirectory. Keep the original stopped cluster and verified backup for recovery only. Never run the earlier launcher against the archived source.
+
+The development host is loopback only. See [.env.example](.env.example) for setting names. The client calls the same-origin `/api` path. Use the [verification record](docs/TEST_REPORT.md) for evidence and limitations. Public deployment requires a complete local demo and subsequent approval.
 
 ## The match experience we plan to build
 

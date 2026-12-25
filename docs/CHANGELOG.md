@@ -1,5 +1,10 @@
 # Change history
 
+## 2026-12-25 · T04.2
+
+- Added local start, status and stop scripts with graceful shutdown support. Verified a persistent PostgreSQL restore and restart.
+- Recorded the local demonstration and deployment approval policy, feature review process and provisional design direction.
+
 ## 2026-12-24 · T04.1 integration
 
 - Integrated Java 25 and pgJDBC 42.7.12, preserved the Vite 8.3.8 lockfile upgrade and configured the Mockito agent for tests.

@@ -12,6 +12,8 @@ If a credential is exposed, stop publication, privately notify the owner, revoke
 
 Only anonymous GET access to the health path is allowed. The stateless filter chain retains CSRF protection and denies other requests. No default password login or public monitoring endpoints are configured. Keep the server on loopback during development. Browser checks omit credentials and reject redirects. The client displays generic failures. Keep the private database launcher, credentials and downloaded wrapper JAR outside version control.
 
+The local runtime keeps PostgreSQL files, backup, logs and ownership records outside Git. Restrict the directory to the current Windows account and SYSTEM. Select only trusted installation paths. The launcher decrypts the application login for the database client and backend only. It validates the database identity and uses private stop files for Vite and the local Spring profile. Never use a PID or port alone to terminate a service.
+
 ## Planned application checks
 
 - Hash passwords using BCrypt. Validate tokens through maintained libraries. Derive roles on the server and deny unauthorised administration.

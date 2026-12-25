@@ -9,6 +9,10 @@ Individual AccioJob India AI Open Round 2 entry, Full Stack Developer — Build.
 3. Perform authorised routine work, fixes, verification and documentation autonomously. Use secure account integrations. The participant handles credentials, OTPs, CAPTCHAs and account verification. Never request secrets in chat.
 4. Respect the scope of each approval. Do not overwrite unrelated work, force-push, fabricate history, backdate, activate billing or use paid resources. Require explicit authority for destructive actions, publication, deployments and submission. T01 publication approval covers only its reviewed initial files.
 
+## Local development and approval
+
+Develop on localhost first. Public deployment requires a demonstration of the complete local application and explicit approval afterward. T03 may research hosting and AI feasibility earlier. Follow the [local workflow](README.md), [reliability requirements](docs/PROJECT_CONTEXT.md) and [mobile design direction](docs/DESIGN_SYSTEM.md). Preserve all official interfaces. Use the configured external PostgreSQL 17 data directory as the sole active cluster.
+
 ## Engineering rules
 
 Use a single monorepo and a [modular monolith](ARCHITECTURE.md). Java is mandatory. Use Java 25, stable compatible Spring Boot, Maven Wrapper, PostgreSQL and Flyway. Organise features under `com.krikbuzz.live`. Use React, strict TypeScript, Vite and mobile-first feature folders. Pin justified dependencies and commit lockfiles. Defer visual decisions to T10.
