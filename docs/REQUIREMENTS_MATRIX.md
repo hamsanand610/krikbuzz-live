@@ -1,11 +1,11 @@
 # Requirements traceability
 
-T04.2 localhost was confirmed by the participant. T05 provides local M2 and M3 evidence only. Live acceptance remains pending.
+T04.2 localhost was confirmed by the participant. T05 and T06 provide local M2 and M3 evidence. Live acceptance remains pending.
 
 | ID | Description | Official acceptance condition | Responsible module | Planned task | Implementation | Test | Live verification | Evidence | Outstanding issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | M1 | Authentication and roles | Signup and login return token and user. Hash passwords securely, verify Bearer tokens and enforce fan and admin roles server-side. Reject client role escalation. | auth, user | T09 | Pending | NOT RUN | NOT RUN | None | Admin provisioning undecided |
-| M2 | Live scoring | Persist every delivery with increasing sequence. Count runs, wickets, legal balls, overs, run rate and supported extras correctly. Restore on restart. Loop demo continuously with at least one delivery every three seconds. | match, scoring, simulator | T05, T07 | Partial | Scoring PASS | NOT RUN | [T05](TEST_REPORT.md#t05) | Continuous loop and cadence pending |
+| M2 | Live scoring | Persist every delivery with increasing sequence. Count runs, wickets, legal balls, overs, run rate and supported extras correctly. Restore on restart. Loop demo continuously with at least one delivery every three seconds. | match, scoring, simulator | T05, T06 | Implemented | Local PASS | NOT RUN | [T06](TEST_REPORT.md#t06) | Extended load and live verification pending |
 | M3 | Live delivery and replay | Use native WebSocket. Every connected fan receives every ball in under one second, including the 50-client test. Replay all missed balls after since before live events, in order without gaps or duplicates during concurrent writes or cycle resets. | realtime | T05, T08, T21 | Partial | HTTP replay PASS | NOT RUN | [T05](TEST_REPORT.md#t05) | Socket handoff, latency and load pending |
 | M4 | Free points-only interaction | Accept one submission per fan per over before it starts. Lock at over start. Award 10 points for the correct bucket and 3 for an adjacent bucket. Show live rankings. No money, wagers, deposits, cash redemption, betting advice or monetary rewards. | prediction, leaderboard | T12 | Pending | NOT RUN | NOT RUN | None | Cycle scope and ranking ties open |
 | M5 | Moderated fan chat | Persist match chat and broadcast approved messages in real time. Limit each fan to five messages per ten seconds. Use AI moderation, reject abusive content with HTTP 422 and never broadcast unapproved text. | chat, ai | T13 | Pending | NOT RUN | NOT RUN | None | Moderation availability unverified |

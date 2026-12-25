@@ -49,3 +49,9 @@ Prepare a reconnect during an over, a grounded answer and an unsupported questio
 **What happens if a writer retries?** The match lock serialises writers. The same event ID and outcome return the original sequence. A new event needs the latest cursor.
 
 **Why does 2.5 mean 17 balls?** It represents two overs of six and five more legal balls. Rates use the integer count, so a wide adds runs without using a ball.
+
+## T06
+
+**Why can two timers produce only one ball?** Each needs the same due match row. One locks it and moves its deadline. A concurrent timer skips the lock or sees the new deadline.
+
+**What if the server stops after commit but before notification?** The cursor and ball are already durable. Replay recovers the missed sequence. The next timer resumes from the stored deadline.

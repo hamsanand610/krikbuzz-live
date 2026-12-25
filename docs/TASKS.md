@@ -1,6 +1,6 @@
 # Approved roadmap
 
-The planning chat approved T04 and the local health endpoint ahead of T03. Hosting, AI feasibility and deployment remain outstanding. See the [verification record](TEST_REPORT.md).
+The planning chat approved T04 and the local health endpoint ahead of T03. Hosting, AI feasibility and deployment remain outstanding. The approved T06 supersedes the earlier simulator numbering. See the [verification record](TEST_REPORT.md).
 
 | ID | Task | Status |
 | --- | --- | --- |
@@ -11,8 +11,7 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T04 | Frontend and backend initialisation | Verified locally |
 | T04.2 | Local launchers and persistent PostgreSQL | Approved after participant browser check |
 | T05 | Cricket schema, scoring engine and match GETs | Verified locally |
-| T06 | Health endpoint and deployment after local approval | Local endpoint verified through Vite · deployment pending |
-| T07 | Continuous simulator using the T05 engine | Pending |
+| T06 | Continuous cricket simulator and development restart | Verified in isolation |
 | T08 | WebSocket communication and replay | Pending |
 | T09 | Authentication and roles | Pending |
 | T10 | UI research and design system | Pending |

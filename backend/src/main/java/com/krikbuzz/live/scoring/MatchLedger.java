@@ -6,6 +6,8 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.random.RandomGenerator;
+import java.util.function.Function;
 
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -14,7 +16,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class MatchLedger {
-    record Ball(long seq, int cycle, int innings, String striker, String nonStriker, String bowler,
+    public record Ball(long seq, int cycle, int innings, String striker, String nonStriker, String bowler,
                 Outcome outcome, int runs, boolean legal) {}
     record Batting(int innings, String player, int runs, int balls, int fours, int sixes, BigDecimal strikeRate) {}
     record Bowling(int innings, String player, int conceded, int balls, int wickets, BigDecimal economy) {}
@@ -137,6 +139,29 @@ public class MatchLedger {
             return prior.getFirst().seq();
         }
         if (last != expectedSeq) throw new IllegalStateException("Stale cursor");
+        return recordBall(id, last, eventId, frame -> outcome).seq();
+    }
+
+    @Transactional(timeout = 5)
+    public CommittedDelivery simulateDue(RandomGenerator random) {
+        // The claim, cursor and delivery commit together. Skip a busy writer and
+        // discard missed time during downtime instead of generating a burst.
+        var claim = db.query("""
+                WITH due AS (
+                    SELECT id FROM matches WHERE id='demo' AND next_delivery_at <= statement_timestamp()
+                    FOR UPDATE SKIP LOCKED
+                )
+                UPDATE matches m SET next_delivery_at =
+                    CASE WHEN m.next_delivery_at < statement_timestamp() - interval '250 milliseconds'
+                         THEN statement_timestamp() ELSE m.next_delivery_at END + interval '2500 milliseconds'
+                FROM due WHERE m.id=due.id RETURNING m.last_seq
+                """, (row, index) -> row.getLong(1));
+        if (claim.isEmpty()) return null;
+        return new CommittedDelivery("demo", recordBall("demo", claim.getFirst(), UUID.randomUUID(),
+                frame -> DemoOutcomes.draw(frame, random)));
+    }
+
+    private Ball recordBall(String id, long last, UUID eventId, Function<Score.Frame, Outcome> choose) {
         int cycle = latest(id);
         int overs = db.queryForObject("SELECT overs FROM matches WHERE id=?", Integer.class, id);
         var teams = teams(id, cycle);
@@ -146,6 +171,7 @@ public class MatchLedger {
             score = new Score(teams, overs);
         }
         var before = score.current();
+        Outcome outcome = choose.apply(before);
         score.play(outcome);
         long seq = Math.incrementExact(last);
         db.update("""
@@ -156,6 +182,7 @@ public class MatchLedger {
                 before.bowler(), outcome.bat(), outcome.extra().name(), outcome.additional(),
                 outcome.dismissal() == null ? null : outcome.dismissal().name());
         db.update("UPDATE matches SET last_seq=? WHERE id=?", seq, id);
-        return seq;
+        return new Ball(seq, cycle, before.innings(), before.striker(), before.nonStriker(),
+                before.bowler(), outcome, outcome.total(), outcome.legal());
     }
 }

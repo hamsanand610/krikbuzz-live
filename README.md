@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre for the **AccioJob India AI Open · Round 2 · Full Stack Developer — Build** individual challenge.
 
-**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. The [match and replay GETs](docs/API_CONTRACT.md) expose a seeded T20 demo. Scoring is internal and the simulator is off. See the [verification log](docs/TEST_REPORT.md) for integration and deployment limitations. No deployment exists.
+**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. The [match and replay GETs](docs/API_CONTRACT.md) expose a seeded T20 demo. Spring Boot advances demo every 2.5 seconds without viewers. Scoring commands remain internal. See the [verification log](docs/TEST_REPORT.md) for integration and deployment limitations. No deployment exists.
 
 ## Build and test
 
@@ -18,10 +18,11 @@ From the repository root use PowerShell and the prepared private runtime. Use th
 | Command | Result |
 | --- | --- |
 | `.\scripts\dev-start.ps1` | Select JDK 25, verify or start PostgreSQL, start the Spring Boot JAR and Vite, check direct and proxied health, then open the browser. Use `-NoBrowser` to skip opening it. |
+| `.\scripts\dev-restart.ps1` | Restart owned frontend and backend processes under one launcher lock, keeping PostgreSQL online. Verify health, an advancing demo cursor and the Vite proxy. |
 | `.\scripts\dev-status.ps1` | Check the database, application connection, Flyway, local page and API proxy. |
 | `.\scripts\dev-stop.ps1` | Request shutdown of launcher-owned processes in reverse order. Leave external processes alone. |
 
-Use the printed frontend URL, normally [127.0.0.1:5173](http://127.0.0.1:5173/). Vite tries through 5182 if needed. The backend stays on 8080 and PostgreSQL on 55432. Repeated starts reuse running processes. Stop and start again after backend changes. A missing or outdated JAR triggers offline Maven verification. Frontend edits use Vite's live updates.
+Use the printed frontend URL, normally [127.0.0.1:5173](http://127.0.0.1:5173/). Vite tries through 5182 if needed. The backend stays on 8080 and PostgreSQL on 55432. Repeated starts reuse running processes. Use dev-restart after backend changes. The backend runs a private copy of the executable JAR so Maven can replace its output. A missing or outdated JAR triggers offline Maven verification. Frontend edits use Vite's live updates.
 
 The default runtime is `.krikbuzz-local/pg17` beside the repository. Override with `KRIKBUZZ_DEV_HOME` pointing to a private directory outside Git. Its `settings.json` contains `JdkHome`, `PostgresHome` and the cluster's `ClusterId` as strings. The launcher uses `PostgresHome/pgsql/bin` and the current Windows user's encrypted `PostgresHome/app.dpapi`. The active cluster lives in the runtime's `data` subdirectory. Keep the original stopped cluster and verified backup for recovery only. Never run the earlier launcher against the archived source.
 

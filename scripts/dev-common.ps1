@@ -26,6 +26,31 @@ function Lock-Launcher {
   }
 }
 
+function Assert-JarAvailable([string]$Path) {
+  try {
+    $handle = [IO.File]::Open($Path, 'Open', 'ReadWrite', 'None')
+    $handle.Dispose()
+  } catch {
+    throw "JAR locked or inaccessible. Refusing to overwrite $Path."
+  }
+}
+
+function Test-ExecutableJar([string]$Path) {
+  Add-Type -AssemblyName System.IO.Compression.FileSystem
+  $archive = [IO.Compression.ZipFile]::OpenRead($Path)
+  try {
+    return $null -ne $archive.GetEntry('org/springframework/boot/loader/launch/JarLauncher.class')
+  } finally { $archive.Dispose() }
+}
+
+function Get-DemoCursor {
+  Invoke-WithPassword 'PGPASSWORD' {
+    $cursor = & "$bin\psql.exe" -X -w -At -d 'host=127.0.0.1 hostaddr=127.0.0.1 port=55432 user=krikbuzz_app dbname=krikbuzz_live connect_timeout=4' -c "SELECT last_seq FROM matches WHERE id='demo'"
+    if ($LASTEXITCODE -or $cursor -notmatch '^\d+$') { throw 'Cannot verify demo cursor.' }
+    return [long]$cursor
+  }
+}
+
 function Test-FreePort([int]$Port) {
   $probe = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, $Port)
   $probe.ExclusiveAddressUse = $true

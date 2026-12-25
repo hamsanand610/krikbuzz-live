@@ -19,3 +19,7 @@ All quantities are arithmetic projections at one delivery per three seconds. The
 ## T05 replay capacity
 
 HTTP replay currently materialises all missed rows. Before prolonged looping, measure reconnect memory and stream large histories without truncating the response. Preserve the rules and roster order used by stored cycles when evolving scoring.
+
+## T06 timing
+
+The database clock prevents duplicate slots. Long pauses or outages can delay delivery. Monitor actual intervals and history growth before public use. Future event listeners must enqueue work promptly to protect the scheduler.

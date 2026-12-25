@@ -15,5 +15,7 @@
 | D11 | One persistent cluster outside Git with a verified cold backup | The old location denied writes | Use the restored cluster only. Keep recovery copies offline and back up new work separately |
 | D12 | Loopback services and local shutdown signals | Avoid public shutdown routes and process-wide termination | Verify ownership and request graceful shutdown in reverse order |
 | D13 | T05 delivery ledger and derived scorecards | Avoid divergent stored totals | Replay only the current cycle for a snapshot. Keep ordered history for recovery |
+| D14 | Database deadline and transactional claim | Multiple schedulers may contend | One durable writer per due slot. No backlog after downtime |
+| D15 | Run a separate local JAR | Repackaging a running JAR can damage it | Check locks and wait for JVM exit before replacing the runtime copy |
 
 D01–D04 record approved design direction. Implementation and provider choices remain pending. Record any change with its task, evidence and trade-off.

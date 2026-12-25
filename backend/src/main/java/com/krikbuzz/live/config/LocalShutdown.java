@@ -23,13 +23,15 @@ class LocalShutdown {
     @EventListener
     void watchForStop(ApplicationReadyEvent event) {
         var context = event.getApplicationContext();
-        Thread.ofVirtual().name("local-stop").start(() -> {
+        Thread.ofPlatform().daemon(true).name("local-stop").start(() -> {
             try {
                 while (context.isActive() && !Files.exists(signal)) {
                     Thread.sleep(Duration.ofSeconds(1));
                 }
                 if (context.isActive()) {
                     context.close();
+                    // End the local JVM even if a library still owns a non-daemon thread.
+                    System.exit(0);
                 }
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();

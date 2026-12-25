@@ -92,3 +92,11 @@ For each run, include the task, date, revision, command or procedure, expected a
 - HealthContractTest (3) passed unchanged.
 
 To repeat, use a disposable PostgreSQL 17 server on loopback port 55439 with database krikbuzz_live and role krikbuzz_app allowed to create schemas. Supply KRIKBUZZ_TEST_PASSWORD privately and set KRIKBUZZ_TEST_PG=true for the test process. Run `.\mvnw.cmd -o -B -ntp verify` in backend with its JAR stopped. The five integration checks use a random schema and are skipped without opt-in. No development database changes or live latency measurements.
+
+## T06
+
+25 December 2026, changes on b74459f. Offline Maven Wrapper verify against the T05 disposable PostgreSQL setup passed 15/15 with an executable JAR, including seven opt-in database checks. The original five ran with scheduling disabled for deterministic writes. Two additions raced timer claims, checked post-commit visibility and advanced deadlines in the isolated schema through a seeded cycle including both innings. Frontend npm test passed 6/6.
+
+A separate viewer-free run of the packaged backend on loopback recorded four deliveries averaging 2.505 seconds between inserts. After signalling shutdown and restarting the JVM against the same database, count and maximum sequence both reached ten. The active runtime JAR rejected exclusive access while Maven output remained available.
+
+The full launcher smoke test used a disposable cluster on 55439, the isolated verified artifact, backend 18086 and Vite 15173 with remapped proxy. A special character in the absolute log path initially broke logging. After switching to a relative log filename, start, restart and stop passed, including JDBC, Flyway, cursor progress, health and proxied health. The user's active stack was untouched. Full-cycle wall-clock soak and live load remain unmeasured.

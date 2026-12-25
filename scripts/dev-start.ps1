@@ -1,5 +1,5 @@
 [CmdletBinding()]
-param([switch]$NoBrowser)
+param([switch]$NoBrowser, [switch]$Restart)
 
 . "$PSScriptRoot\dev-common.ps1"
 $lock = Lock-Launcher
@@ -19,17 +19,23 @@ try {
     throw 'Select JDK 25 in the private settings.'
   }
   Confirm-Cluster
+  if ($Restart) {
+    # Keep the persistent cluster online throughout a development restart.
+    Stop-Owned frontend
+    Stop-Owned backend
+  }
   $db = Get-Owner postgres
   $api = Get-Owner backend
   $ui = Get-Owner frontend
   $artifact = Get-Item -LiteralPath "$root\backend\$jar" -ErrorAction SilentlyContinue
   $inputs = @(Get-Item "$root\backend\pom.xml") + @(Get-ChildItem "$root\backend\src\main" -File -Recurse)
-  if (!$artifact -or ($inputs | Where-Object LastWriteTimeUtc -gt $artifact.LastWriteTimeUtc)) {
+  if (!$artifact -or !(Test-ExecutableJar $artifact.FullName) -or ($inputs | Where-Object LastWriteTimeUtc -gt $artifact.LastWriteTimeUtc)) {
     if ($api) { throw 'Backend sources changed. Stop the local stack first and start again.' }
+    if ($artifact) { Assert-JarAvailable $artifact.FullName }
     $previousJava = $env:JAVA_HOME
     try {
       $env:JAVA_HOME = $config.JdkHome
-      & "$root\backend\mvnw.cmd" -o -B -ntp verify
+      & "$root\backend\mvnw.cmd" -o -B -ntp clean verify
       if ($LASTEXITCODE) { throw 'Offline backend build failed.' }
     } finally { $env:JAVA_HOME = $previousJava }
   }
@@ -51,17 +57,23 @@ try {
   if (!(Test-Database)) { throw 'Dedicated PostgreSQL identity or authentication check failed.' }
 
   if (!$api) {
-    $options = @('-Xmx384m', '-jar', $jar, '--spring.profiles.active=local-dev',
+    # Maven can now replace its own output while the application is running.
+    $runJar = Join-Path $runtime 'krikbuzz-dev.jar'
+    if (Test-Path -LiteralPath $runJar) { Assert-JarAvailable $runJar }
+    Copy-Item -LiteralPath "$root\backend\$jar" -Destination $runJar -Force
+    $options = @('-Xmx384m', '-jar', ('"' + $runJar + '"'), '--spring.profiles.active=local-dev',
       '--server.address=127.0.0.1', '--server.port=8080', '"--krikbuzz.stop-file={signal}"',
-      ('"--logging.file.name=' + $runtime + '\backend.log"'),
+      '--logging.file.name=backend.log',
       "--spring.datasource.url=$jdbc", '--spring.datasource.username=krikbuzz_app',
       '--spring.datasource.hikari.data-source-properties.ApplicationName=krikbuzz-dev')
     Invoke-WithPassword 'SPRING_DATASOURCE_PASSWORD' {
-      Start-Owned backend $java "$root\backend" $options 8080
+      Start-Owned backend $java $runtime $options 8080
     }
   }
   Wait-Ready backend { Test-Web 8080 }
   if (!(Test-Database -WithBackend)) { throw 'Active application JDBC session or Flyway history missing.' }
+  $before = Get-DemoCursor
+  Wait-Ready backend { (Get-DemoCursor) -gt $before }
   if (!$ui) {
     Start-Owned frontend $node "$root\frontend" @('scripts/dev.mjs', '"{signal}"', "$port") $port
   }

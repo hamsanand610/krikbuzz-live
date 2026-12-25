@@ -75,3 +75,12 @@ The participant approved the reviewed context, architecture direction and single
 - Performance and residual risks: indexed cursor reads and per-match locking. Reconnect memory needs measurement before sustained simulation. No load claims.
 - UI and accessibility: N/A, backend only. Cost: INR 0. No deployment.
 - Documentation and Git: updated matrix, API, rules, decisions, risks and [two walkthrough answers](WALKTHROUGH.md). Local checkpoint planned as `feat: persist sequenced T20 scoring and expose match replay`.
+
+## T06 - Complete locally
+
+- Objective, scope and requirements: continuous M2 demo, M3 committed event preparation and reliable local restart. No HTTP contract changes, public controls, AI calls or sockets.
+- Files and architecture: V3 deadline, MatchLedger, DemoSimulator, DemoOutcomes, CommittedDelivery, LocalShutdown, LedgerIntegrationTest and development scripts. One database transaction claims and records each due delivery. Event publication follows commit.
+- Security and quality: reviewed scoped ownership, loopback access, locked output protection, bounded transactions and safe scoring inputs. No dependency changes. Fresh advisory checks blocked by registry connectivity.
+- Testing, regressions and performance: [21 checks and isolated restart](TEST_REPORT.md#t06) passed. Extended load remains unmeasured. UI accessibility N/A, no interface changes. INR 0.
+- Findings and fixes: Maven previously wrote to the running JAR before rename failed. Earlier logs show some graceful stops but do not establish why one JVM hung. Separate runtime copy, explicit local JVM exit after context close, lock checks and relative logging address these risks. Shutdown timeouts still fail safely.
+- Documentation and Git: updated matrix, decisions, risks, setup, AI usage and [walkthrough](WALKTHROUGH.md). Local checkpoint planned as `feat: continuously simulate demo deliveries and restart local services safely`.

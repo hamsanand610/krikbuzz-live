@@ -1,5 +1,9 @@
 # Change history
 
+## 2026-12-25 - T06
+
+Added continuous demo scoring, committed delivery notifications and a lock-aware local restart command.
+
 ## 2026-12-25 - T05
 
 Added Flyway cricket schema, demo XIs, T20 scoring, durable delivery ordering and two public read routes.

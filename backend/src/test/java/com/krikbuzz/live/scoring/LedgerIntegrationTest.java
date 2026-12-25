@@ -18,7 +18,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
-@SpringBootTest
+@SpringBootTest(properties = "krikbuzz.simulator.enabled=false")
 @AutoConfigureMockMvc
 @EnabledIfEnvironmentVariable(named = "KRIKBUZZ_TEST_PG", matches = "true")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -125,5 +125,53 @@ class LedgerIntegrationTest {
         assertThrows(IllegalArgumentException.class, () -> ledger.append("demo", 26, UUID.randomUUID(), OUT));
         assertEquals(26L, ledger.matches().getFirst().lastSeq());
         assertEquals(1, ledger.after("demo", 25).size());
+    }
+
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
+
+    @Test @Order(6)
+    void oneClockClaimAndCommittedNotification() throws Exception {
+        var gate = new CyclicBarrier(2);
+        var seen = new java.util.concurrent.ConcurrentLinkedQueue<CommittedDelivery>();
+        var simulator = new DemoSimulator(ledger, event -> {
+            var delivery = (CommittedDelivery) event;
+            assertFalse(org.springframework.transaction.support.TransactionSynchronizationManager
+                    .isActualTransactionActive());
+            assertEquals(delivery.ball(), ledger.after("demo", 26).getFirst());
+            seen.add(delivery);
+        });
+        try (var pool = Executors.newFixedThreadPool(2)) {
+            Callable<Void> tick = () -> {
+                gate.await(10, TimeUnit.SECONDS);
+                simulator.tick();
+                return null;
+            };
+            var a = pool.submit(tick);
+            var b = pool.submit(tick);
+            a.get(15, TimeUnit.SECONDS);
+            b.get(15, TimeUnit.SECONDS);
+        }
+        assertEquals(1, seen.size());
+        assertEquals(27, seen.element().ball().seq());
+        assertNull(ledger.simulateDue(new java.util.Random(1)));
+    }
+
+    @Test @Order(7)
+    void accelerateOnlyTheClockUntilAnotherCycleStarts() {
+        var random = new java.util.Random(42);
+        for (int i = 1; i <= 350; i++) {
+            db.update("UPDATE matches SET next_delivery_at=now() WHERE id='demo'");
+            var ball = ledger.simulateDue(random).ball();
+            assertEquals(27 + i, ball.seq());
+            if (ball.cycle() == 3) {
+                assertEquals(1, ball.innings());
+                var history = ledger.after("demo", 0);
+                assertEquals(ball.seq(), history.size());
+                assertTrue(history.stream().anyMatch(b -> b.cycle() == 2 && b.innings() == 2));
+                assertEquals(ball.runs(), ledger.matches().getFirst().innings().getFirst().runs());
+                return;
+            }
+        }
+        fail("Demo did not roll over");
     }
 }
