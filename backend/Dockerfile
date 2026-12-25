@@ -7,7 +7,8 @@ COPY src src
 RUN ./mvnw -q -B package -DskipTests
 
 FROM eclipse-temurin:25-jre
-RUN groupadd -r krikbuzz && useradd -r -g krikbuzz -s /sbin/nologin krikbuzz
+RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/* \
+  && groupadd -r krikbuzz && useradd -r -g krikbuzz -s /sbin/nologin krikbuzz
 WORKDIR /app
 COPY --from=build /app/target/live-0.1.0-SNAPSHOT.jar app.jar
 USER krikbuzz

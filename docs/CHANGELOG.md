@@ -162,3 +162,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Fixed `AskService.java` to resolve teams from the complete match roster (`ctx.innings()` ∪ `ctx.players()`), return accurate yet-to-bat responses without substituting the current batting team, preserve valid fielding-team bowling stats, and reject external/unknown teams in `UNSUPPORTED_SCOPE`.
 - Refined `LlamaCppProvider.java` moderation few-shot examples with cricket `"death overs"` context and broadened generic Tamil/Tanglish threat/insult stems in `ChatModeration.java` (fresh 40-case benchmark: **97.5%** layered, **0** `"death"` false positives).
 - Added production-ready `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.prod.yml`, `.dockerignore` files, `.env.prod.example`, and `docs/DEPLOYMENT.md` with verified free-hosting comparison.
+
+## 2026-12-26 · Critical Production Docker Fixes
+
+- Fixed `docker-compose.prod.yml` environment bindings to match actual Spring properties (`JWT_SECRET`, `SERVER_ADDRESS=0.0.0.0` container-only, `SPRING_PROFILES_ACTIVE=prod`, `KRIKBUZZ_SIMULATOR_ENABLED`, `SERVER_FORWARD_HEADERS_STRATEGY=framework`), added backend `curl` healthcheck, and bound frontend port to `${BIND_ADDR:-127.0.0.1}:${PUBLIC_PORT:-8088}:8080`.
+- Added `!.env.prod.example` to `.gitignore` and tracked `.env.prod.example` (placeholders only; `.env.prod` stays ignored).
+- Documented HTTPS/WSS reverse proxy, ARM64 manifests, backup, recovery, and rollback in `docs/DEPLOYMENT.md`.

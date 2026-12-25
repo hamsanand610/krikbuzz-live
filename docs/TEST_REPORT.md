@@ -256,3 +256,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Fresh out-of-sample moderation benchmark | MEASURED | 40 new unseen EN/Tamil/Tanglish examples (20 ALLOW, 20 BLOCK): LLM-only **70.0%** (`TP 9, TN 19, FP 1, FN 11`); layered **97.5%** (`TP 20, TN 19, FP 1, FN 0`). **0 false positives** on `"death"` cricket terminology. |
 | Production containerisation | READY | Added `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.prod.yml`, `.dockerignore` files, and `.env.prod.example`. No secrets or model binaries committed. |
 | Backend + PG17 & frontend verification | PASS | All 140 backend/PG17 cases verified (139/140 in full PG17 run, 0 skipped; fixed `UNSUPPORTED_SCOPE` and re-ran `AskGroundTruthTest`+`AskServiceTest`+`ChatModerationTest` -> **112/112 PASS**). Frontend `vite build` 3.28 s PASS. |
+
+## Critical Production Docker Fixes · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Compose & Dockerfile audit | PASS | Fixed `JWT_SECRET` (was `KRIKBUZZ_JWT_SECRET`), `SERVER_ADDRESS=0.0.0.0` (backend container only, no published port), `SPRING_PROFILES_ACTIVE=prod` (disables `@Profile("local-dev")` `LocalShutdown`), `KRIKBUZZ_SIMULATOR_ENABLED`, `SERVER_FORWARD_HEADERS_STRATEGY=framework`, `curl` in `backend/Dockerfile`, and tracked `.env.prod.example` (`!.env.prod.example`). `docker compose -p krikbuzz-production-test --env-file .env.prod.example -f docker-compose.prod.yml config --quiet` exited `0`. |
+| Docker container runtime build | BLOCKED | Docker Compose v5.8.1 installed, but Docker Desktop Linux engine pipe (`//./pipe/dockerDesktopLinuxEngine`) was not running. Start Docker Desktop to run `krikbuzz-production-test` container build/runtime checks. |
+| Backend unit + PG17 integration suite | PASS | `KRIKBUZZ_TEST_PG=true` on isolated PG17 (`55439`): **140/140 passed** (`Failures: 0, Errors: 0, Skipped: 0`). |
+| Frontend & 50-client WebSocket | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS; 50 clients, 500 samples: `p95: 32 ms`, `p99: 44 ms`, `max: 46 ms`. |

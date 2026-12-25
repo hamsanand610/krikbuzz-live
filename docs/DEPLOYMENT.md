@@ -23,3 +23,11 @@ Terminate HTTPS/WSS in front of `frontend` using Caddy or Certbot when a public 
 | Railway Free | $1–$5/mo credit | 0.5 GB volume | Sleeps on idle | Email / GitHub | Insufficient RAM/disk for continuous `llama.cpp` |
 
 **Recommended host**: **Oracle Cloud Always Free Ampere A1 (2 OCPU / 12 GB RAM)** running `docker-compose.prod.yml`. Do not create accounts or activate billing without participant approval.
+
+## Production Startup, HTTPS/WSS, Backup & Rollback
+
+- **Startup**: Copy `.env.prod.example` to `.env.prod` (never commit `.env.prod`), set strong `DB_PASSWORD` and base64 32-byte `JWT_SECRET`, and run `docker compose -f docker-compose.prod.yml --env-file .env.prod up -d --build`.
+- **HTTPS/WSS**: Place Caddy in front of `frontend` (`reverse_proxy frontend:8080`) for automatic TLS certificates and WebSocket upgrade support. Set `BIND_ADDR=127.0.0.1` when fronting with a host reverse proxy.
+- **ARM64 (Oracle A1)**: `postgres:17-alpine`, `eclipse-temurin:25-{jdk,jre}`, `node:22-alpine`, `nginxinc/nginx-unprivileged:1.27-alpine`, and `ghcr.io/ggml-org/llama.cpp:server` publish `linux/arm64` manifests (runtime build verification pending ARM64 host / active Docker daemon).
+- **Backup**: `docker compose -f docker-compose.prod.yml exec -T postgres pg_dump -U krikbuzz_app krikbuzz_live | gzip > backup.sql.gz`
+- **Recovery / Rollback**: Restore via `gunzip -c backup.sql.gz | docker compose -f docker-compose.prod.yml exec -T postgres psql -U krikbuzz_app krikbuzz_live`. Roll back application containers by checking out the prior verified Git commit and running `up -d --build backend frontend`.
