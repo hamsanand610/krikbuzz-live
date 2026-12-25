@@ -64,6 +64,7 @@ services:
       SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.prod}
       JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.prod (32+ bytes base64)}
       KRIKBUZZ_SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-true}
+      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-}
       AI_PROVIDER: llamacpp
       LLAMA_CPP_URL: http://llama-cpp:8091
       LLAMA_CPP_MODEL: ${LLAMA_CPP_MODEL:-Qwen2.5-0.5B-Instruct-Q4_K_M}

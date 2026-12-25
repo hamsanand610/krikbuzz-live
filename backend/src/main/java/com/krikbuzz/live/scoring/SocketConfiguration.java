@@ -1,6 +1,8 @@
 package com.krikbuzz.live.scoring;
 
+import java.util.Arrays;
 import java.util.Map;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.server.ServerHttpRequest;
@@ -18,16 +20,24 @@ class SocketConfiguration implements WebSocketConfigurer, HandshakeInterceptor {
     record Subscription(String id, long since, long watermark) {}
     private final MatchSocket socket;
     private final MatchLedger ledger;
+    private final String[] allowedOrigins;
 
-    SocketConfiguration(MatchSocket socket, MatchLedger ledger) {
+    SocketConfiguration(MatchSocket socket, MatchLedger ledger,
+                        @Value("${WS_ALLOWED_ORIGINS:}") String origins) {
         this.socket = socket;
         this.ledger = ledger;
+        this.allowedOrigins = origins == null || origins.isBlank()
+                ? new String[0]
+                : Arrays.stream(origins.split(",")).map(String::strip).filter(s -> !s.isEmpty()).toArray(String[]::new);
     }
 
     @Override
     public void registerWebSocketHandlers(WebSocketHandlerRegistry registry) {
-        // Spring's same-origin check also works behind the Host-preserving Vite proxy.
-        registry.addHandler(socket, "/ws").addInterceptors(this);
+        // Spring's same-origin check works on direct/Vite proxy; WS_ALLOWED_ORIGINS allowlists explicit non-default proxy ports/domains.
+        var reg = registry.addHandler(socket, "/ws").addInterceptors(this);
+        if (allowedOrigins.length > 0) {
+            reg.setAllowedOrigins(allowedOrigins);
+        }
     }
 
     @Override
