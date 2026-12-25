@@ -67,3 +67,7 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Shifted primary UI theme from all-green to Sports Orange (`#FF5400` / `#FF6B1A`) + Obsidian (`#0A0A0C` / `#131417` / `#1B1D22`) while preserving `stadium.webp` green ground photography.
 - Increased scoreboard (`Barlow Condensed` 800 split-weight) and heading typography scale, added contrasting Nixtio-style dark/orange KPI tiles in Player Profile, and added scoring-zone breakdown (Boundaries, Rotation 1–3s, Dot balls, Partnership) in Insights.
 - Balanced 2×2 Insights cards and 20-over strip on desktop, and refined mobile floating mini-strip / notification spacing.
+
+## 2026-12-25 · T09.3
+
+- Applied the user-directed Charcoal Black (`#171717`), Forest Green (`#06110C`), Crimson Red (`#A31C1B`), and Neon Green (`#66E7A5`) palette across both light and dark modes, with a diagonal crimson hero accent over `stadium.webp`.

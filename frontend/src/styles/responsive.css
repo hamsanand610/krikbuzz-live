@@ -126,8 +126,9 @@
   }
   .hero:before {
     background:
-      linear-gradient(90deg, #101114f5, #10111477 57%, transparent),
-      linear-gradient(0deg, #101114 2%, #101114d9 34%, #10111426 60%, #0a0a0c80),
+      linear-gradient(112deg, transparent 42%, #a31c1b55 47%, transparent 56%),
+      linear-gradient(90deg, #06110cf5, #17171777 57%, transparent),
+      linear-gradient(0deg, #06110c 2%, #171717d9 34%, #06110c26 60%, #17171780),
       url(/stadium.webp) 70% 0 / auto 76% no-repeat;
   }
   .meta {
@@ -159,8 +160,8 @@
   }
   .figures .stat-col {
     font-size: 14px;
-    background: #101114bf;
-    border: 1px solid #ffffff1a;
+    background: #06110ccf;
+    border: 1px solid #a31c1b44;
     border-radius: 8px;
     padding: 6px 10px;
   }

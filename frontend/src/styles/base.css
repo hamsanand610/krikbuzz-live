@@ -38,11 +38,11 @@ input:focus-visible,
 .scroll:focus-visible,
 .bars:focus-visible,
 .over-strip:focus-visible {
-  outline: 3px solid var(--orange);
+  outline: 3px solid var(--crimson);
   outline-offset: 2px;
 }
 button:hover {
-  color: var(--orangeText);
+  color: var(--crimsonText);
 }
 h1,
 h2,
@@ -85,7 +85,7 @@ td,
   font-weight: 800;
   text-transform: uppercase;
   letter-spacing: 1.2px;
-  color: var(--orangeText);
+  color: var(--crimsonText);
   margin-bottom: 2px;
 }
 .empty {
@@ -144,7 +144,7 @@ header .wrap {
   margin-right: 8px;
 }
 .brand span {
-  color: var(--orangeText);
+  color: var(--crimsonText);
   margin-left: 5px;
   position: relative;
 }
@@ -154,7 +154,7 @@ header .wrap {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--orange);
+  background: var(--crimson);
   margin-left: 4px;
   vertical-align: super;
 }
@@ -180,7 +180,7 @@ nav button[aria-current]:after {
   bottom: 0;
   width: 100%;
   height: 3px;
-  background: var(--orange);
+  background: var(--crimson);
   border-radius: 3px 3px 0 0;
 }
 header svg {
@@ -195,7 +195,7 @@ header svg {
   gap: 14px;
 }
 .status {
-  color: var(--orangeText);
+  color: var(--crimsonText);
   font-size: 13px;
   font-weight: 700;
   gap: 8px;
@@ -213,7 +213,7 @@ header svg {
   color: var(--green);
 }
 .status.live:before {
-  background: #139765;
+  background: var(--neon);
   box-shadow: 0 0 0 4px var(--soft);
 }
 .theme {
@@ -239,8 +239,8 @@ header svg {
 .more,
 .new,
 .notice {
-  background: var(--orange);
-  color: #140902;
+  background: var(--crimson);
+  color: #ffffff;
   padding: 0 22px;
   border-radius: 24px;
   font-weight: 800;
@@ -249,8 +249,8 @@ header svg {
 .more:hover,
 .new:hover,
 .notice:hover {
-  color: #140902;
-  filter: brightness(1.08);
+  color: #ffffff;
+  filter: brightness(1.14);
 }
 .hero {
   position: relative;
@@ -258,9 +258,9 @@ header svg {
   overflow: hidden;
   border-radius: 24px;
   padding: 24px 34px 18px;
-  background: var(--stadium);
+  background: var(--forest);
   color: white;
-  border: 1px solid #ff6b1a3d;
+  border: 1px solid #a31c1b66;
 }
 .hero:before {
   content: '';
@@ -268,8 +268,9 @@ header svg {
   inset: 0;
   z-index: -1;
   background:
-    linear-gradient(90deg, #101114 4%, #101114eb 30%, #10111488 58%, #1011141f 84%),
-    linear-gradient(0deg, #0d0e11f5, #101114a6 22%, transparent 56%),
+    linear-gradient(112deg, transparent 42%, #a31c1b66 47%, #a31c1b22 52%, transparent 58%),
+    linear-gradient(90deg, #06110c 4%, #171717ee 32%, #06110c99 58%, #06110c24 84%),
+    linear-gradient(0deg, #06110cfa, #171717a6 22%, transparent 56%),
     url(/stadium.webp) right 52% / 85% auto no-repeat;
 }
 .meta,
@@ -291,21 +292,21 @@ header svg {
   background: #ffffff99;
 }
 .meta .free-hit {
-  background: var(--orange);
-  color: #210e03;
+  background: var(--crimson);
+  color: #ffffff;
   padding: 3px 9px;
   border-radius: 6px;
   font-size: 11px;
 }
 .equation strong {
-  color: var(--lime);
+  color: var(--neon);
 }
 .meta .live {
   display: flex;
   align-items: center;
   gap: 7px;
-  background: var(--orange);
-  color: #140902;
+  background: var(--crimson);
+  color: #ffffff;
   padding: 4px 10px;
   border-radius: 7px;
 }
@@ -332,7 +333,7 @@ h1 {
   line-height: 0.94;
 }
 .score .wickets {
-  color: var(--orange);
+  color: var(--crimson);
   font-weight: 700;
 }
 .figures .stat-col {
@@ -434,21 +435,21 @@ td button {
 }
 .chip.six,
 .bars .six {
-  background: var(--orange);
-  color: #210e03;
-  border-color: var(--orange);
+  background: var(--crimson);
+  color: #ffffff;
+  border-color: var(--crimson);
 }
 .chip.four,
 .bars .four {
-  background: #087249;
-  color: white;
-  border-color: #169866;
+  background: var(--neon);
+  color: #06110c;
+  border-color: var(--neon);
 }
 .chip.wicket,
 .bars .wicket {
-  background: #c52b40;
-  color: white;
-  border-color: #e6485d;
+  background: #171717;
+  color: #ff7a78;
+  border-color: var(--crimson);
 }
 .recent button:hover .chip {
   outline: 2px solid white;
@@ -508,7 +509,7 @@ td button {
   border-radius: 8px;
 }
 .delivery.six {
-  background: var(--orangeSoft);
+  background: var(--crimsonSoft);
 }
 .delivery.wicket {
   background: var(--danger);
@@ -549,10 +550,10 @@ td small {
 }
 .active-batter,
 .active-row {
-  background: var(--orangeSoft);
+  background: var(--crimsonSoft);
 }
 .strike-dot {
-  color: var(--orangeText);
+  color: var(--crimsonText);
   font-weight: 800;
 }
 .labels {
@@ -613,18 +614,18 @@ td small {
   position: fixed;
   left: 50%;
   transform: translateX(-50%);
-  background: #131417f2;
+  background: #06110cf5;
   color: white;
   white-space: nowrap;
   padding: 6px 16px;
   border-radius: 40px;
   backdrop-filter: blur(10px);
-  box-shadow: 0 8px 24px #00000044;
-  border: 1px solid #ff6b1a59;
+  box-shadow: 0 8px 24px #00000066;
+  border: 1px solid #a31c1b88;
 }
 .mini:hover,
 .mini small {
-  color: var(--orange);
+  color: var(--neon);
 }
 .mini-score {
   font-family: 'Barlow Condensed', Impact, sans-serif;
@@ -646,7 +647,7 @@ td small {
 .loading {
   text-align: center;
   padding: 15px;
-  color: var(--orangeText);
+  color: var(--crimsonText);
 }
 .skeleton {
   display: grid;
@@ -730,8 +731,8 @@ td button {
 .green-bg {
   background: var(--green);
 }
-.orange-bg {
-  background: var(--orange);
+.crimson-bg {
+  background: var(--crimson);
 }
 .red-bg {
   background: var(--red);
@@ -753,8 +754,8 @@ td button {
   background: var(--secondary);
 }
 .over-strip button[aria-pressed='true'] {
-  background: var(--orange);
-  color: #210e03;
+  background: var(--crimson);
+  color: #ffffff;
   font-weight: 800;
 }
 .over-summary {
@@ -795,8 +796,8 @@ td button {
 .green {
   color: var(--green);
 }
-.orange {
-  color: var(--orangeText);
+.crimson {
+  color: var(--crimsonText);
 }
 .out {
   color: var(--red);
@@ -851,12 +852,12 @@ dialog::backdrop {
   font-size: 28px;
   font-weight: 800;
   color: white;
-  background: var(--stadium);
-  border: 2px solid var(--orange);
+  background: var(--forest);
+  border: 2px solid var(--crimson);
   flex-shrink: 0;
 }
 .avatar.ridge {
-  background: #1c3542;
+  background: #171717;
 }
 .profile-team {
   gap: 6px;
@@ -873,8 +874,8 @@ dialog::backdrop {
   margin-top: 4px;
   padding: 2px 10px;
   border-radius: 99px;
-  background: var(--orangeSoft);
-  color: var(--orangeText);
+  background: var(--crimsonSoft);
+  color: var(--crimsonText);
   font-size: 12px;
   font-weight: 700;
   text-transform: capitalize;
@@ -901,20 +902,20 @@ dialog::backdrop {
   gap: 2px;
 }
 .stat-tile.accent {
-  background: var(--orangeSoft);
-  border-color: var(--orange);
+  background: var(--crimsonSoft);
+  border-color: var(--crimson);
 }
 .stat-tile.solid-dark {
-  background: #141413;
-  border-color: #2b2d34;
-  color: #f8f8f6;
+  background: #171717;
+  border-color: #2b3630;
+  color: #f5f7f5;
 }
 .stat-tile.solid-dark span {
-  color: #b4b7bf;
+  color: #b7c4bc;
 }
 :root[data-theme='dark'] .stat-tile.solid-dark {
-  background: #22252c;
-  border-color: #363a45;
+  background: #171717;
+  border-color: #2b3630;
 }
 .stat-tile span {
   font-size: 12px;
@@ -980,10 +981,10 @@ form input {
     animation: score 0.35s;
   }
   .score.four {
-    --flash: #73ffae;
+    --flash: var(--neon);
   }
   .score.six {
-    --flash: var(--orange);
+    --flash: var(--crimson);
   }
   .score.wicket {
     --flash: #ff8793;

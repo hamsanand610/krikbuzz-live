@@ -287,7 +287,7 @@ export function Insights({ m }: { m: Match }) {
           <div className="chart-legend" aria-label="Chart legend">
             {m.innings.map((inn, i) => (
               <span key={inn.innings} className="legend-item">
-                <i className={i ? 'dot green-bg' : 'dot orange-bg'} aria-hidden="true" />
+                <i className={i ? 'dot green-bg' : 'dot crimson-bg'} aria-hidden="true" />
                 {m.teams[i]!.name}
               </span>
             ))}
@@ -316,20 +316,20 @@ export function Insights({ m }: { m: Match }) {
                 y1="15"
                 x2={50 + selected * 23}
                 y2="185"
-                stroke="var(--orange)"
+                stroke="var(--crimson)"
                 strokeWidth="1.5"
                 strokeDasharray="3 3"
-                opacity="0.65"
+                opacity="0.8"
               />
               {series.map((rows, n) => (
-                <g key={n} fill={n ? 'var(--green)' : 'var(--orange)'}>
+                <g key={n} fill={n ? 'var(--green)' : 'var(--crimson)'}>
                   {!bars && (
                     <polyline
                       points={
                         '38,185 ' +
                         rows.map((r, i) => 50 + i * 23 + ',' + (185 - (170 * r.total) / max)).join(' ')
                       }
-                      stroke={n ? 'var(--green)' : 'var(--orange)'}
+                      stroke={n ? 'var(--green)' : 'var(--crimson)'}
                       fill="none"
                       strokeWidth="3"
                       strokeLinejoin="round"
@@ -394,7 +394,7 @@ export function Insights({ m }: { m: Match }) {
                 const row = rows[selected]
                 return (
                   <div key={i} className="over-team-row">
-                    <b className={i ? 'green' : 'orange'}>{m.teams[i]!.name}</b>
+                    <b className={i ? 'green' : 'crimson'}>{m.teams[i]!.name}</b>
                     <span>
                       {row
                         ? plural(row[value], 'run') + ' · ' + plural(row.wickets, 'wicket')
