@@ -2,6 +2,7 @@ import { useState } from 'react'
 import {
   current,
   describe,
+  fallOfWickets,
   overs,
   player,
   plural,
@@ -143,6 +144,7 @@ export function Scorecard({ m, profile }: { m: Match; profile: (id: string) => v
   const team = m.teams.find((t) => t.id === f.team)!
   const bowling = m.bowling.filter((b) => b.innings === f.innings)
   const bat = m.batting.filter((b) => b.innings === f.innings)
+  const fow = fallOfWickets(m, f.innings)
   return (
     <section className="panel card">
       <div className="panelTitle">
@@ -215,6 +217,21 @@ export function Scorecard({ m, profile }: { m: Match; profile: (id: string) => v
           {f.runs}/{f.wickets}
         </b>
       </p>
+      {fow.length > 0 && (
+        <div className="fow-box">
+          <span className="eyebrow">Fall of wickets</span>
+          <div className="fow-list">
+            {fow.map((w) => (
+              <span key={w.wicket} className="fow-chip">
+                <b>
+                  {w.wicket}-{w.score}
+                </b>{' '}
+                {w.batter} ({w.over})
+              </span>
+            ))}
+          </div>
+        </div>
+      )}
       <div className="scroll" tabIndex={0}>
         <table>
           <thead>

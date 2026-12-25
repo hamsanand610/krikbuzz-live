@@ -1,5 +1,17 @@
-import { useEffect, useState } from 'react'
-import { badge, current, describe, player, plural, rate, timeline, tone, type Match } from './model'
+import { Fragment, useEffect, useState } from 'react'
+import { Bat3D } from './Icons'
+import {
+  badge,
+  current,
+  describe,
+  player,
+  plural,
+  rate,
+  timeline,
+  tone,
+  totals,
+  type Match,
+} from './model'
 import { Chip } from './Scoreboard'
 
 export function Feed({ m, select }: { m: Match; select: (seq: number) => void }) {
@@ -54,23 +66,37 @@ export function Feed({ m, select }: { m: Match; select: (seq: number) => void })
         </button>
       )}
       {!rows.length && <p className="empty">{key ? 'No key moments yet.' : 'Waiting for the first delivery.'}</p>}
-      {rows.slice(0, limit).map((b) => (
-        <button key={b.seq} className={'delivery ' + tone(b)} onClick={() => select(b.seq)}>
-          <code>{b.label}</code>
-          <Chip ball={b} />
-          <span>
-            <b>
-              {player(m, b.bowler)?.name} <em>to</em> {player(m, b.striker)?.name}
-            </b>
-            <small>
-              {current(m).complete && b.seq === m.lastSeq ? 'Match complete · ' : ''}
-              {b.innings === 2 && b.seq === chase ? 'Chase begins · ' : ''}
-              {describe(m, b)}
-            </small>
-          </span>
-          <span className="chev">›</span>
-        </button>
-      ))}
+      {rows.slice(0, limit).map((b) => {
+        const overStats = totals(rows, b.innings)[b.over - 1]
+        const showOverSummary = !key && b.legal && b.label.endsWith('.6') && overStats
+        return (
+          <Fragment key={b.seq}>
+            {showOverSummary && (
+              <div className="over-divider" aria-label={'End of over ' + b.over}>
+                <span>END OF OVER {b.over}</span>
+                <b>
+                  {plural(overStats.runs, 'run')} · {plural(overStats.wickets, 'wicket')}
+                </b>
+              </div>
+            )}
+            <button className={'delivery ' + tone(b)} onClick={() => select(b.seq)}>
+              <code>{b.label}</code>
+              <Chip ball={b} />
+              <span>
+                <b>
+                  {player(m, b.bowler)?.name} <em>to</em> {player(m, b.striker)?.name}
+                </b>
+                <small>
+                  {current(m).complete && b.seq === m.lastSeq ? 'Match complete · ' : ''}
+                  {b.innings === 2 && b.seq === chase ? 'Chase begins · ' : ''}
+                  {describe(m, b)}
+                </small>
+              </span>
+              <span className="chev">›</span>
+            </button>
+          </Fragment>
+        )
+      })}
       {rows.length > limit && (
         <button className="more" onClick={() => setLimit(limit + 20)}>
           Earlier deliveries ↓
@@ -92,6 +118,11 @@ export function Side({
   const f = current(m)
   const balls = m.history.slice(-12)
   const lastBall = m.lastSix.at(-1)
+  const recentInnings = timeline(m).filter((b) => b.innings === f.innings)
+  const lastOut = recentInnings.findIndex((b) => b.outcome.dismissal)
+  const stand = recentInnings.slice(0, lastOut === -1 ? recentInnings.length : lastOut)
+  const standRuns = stand.reduce((n, b) => n + b.runs, 0)
+  const standBalls = stand.filter((b) => b.legal).length
   return (
     <aside>
       {!f.complete && (
@@ -125,11 +156,7 @@ export function Side({
                   onClick={() => profile(id)}
                 >
                   <b className="batter-name">
-                    {onStrike && (
-                      <svg className="bat-ico" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M14 4l6 6-9 9-4-1-1-4 8-10zM6 18l-2 2" />
-                      </svg>
-                    )}
+                    {onStrike && <Bat3D size={16} />}
                     {player(m, id)?.name}
                     {onStrike && <strong className="strike-dot" aria-label="on strike"> *</strong>}
                   </b>
@@ -164,6 +191,12 @@ export function Side({
               <span>–</span>
             </button>
           )}
+          <div className="partnership-pill">
+            <span>Partnership</span>
+            <b>
+              {plural(standRuns, 'run')} ({plural(standBalls, 'ball')})
+            </b>
+          </div>
         </section>
       )}
       <section className="panel momentum">

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Ball3D, Stumps3D } from './Icons'
 import { badge, current, plural, rate, short, tone, type Match, type Ball } from './model'
 
 export function Crest({ id }: { id: string }) {
@@ -53,27 +54,25 @@ export function Scoreboard({
       <section className="hero" ref={ref} aria-label="Live score">
         <div className="meta">
           <span className="live">
-            {!f.complete && status === 'live' && (
-              <svg className="c-ball spinning" viewBox="0 0 24 24" aria-hidden="true">
-                <circle cx="12" cy="12" r="9" />
-                <path d="M7 5.5c3.5 4 3.5 9 0 13M17 5.5c-3.5 4-3.5 9 0 13" />
-              </svg>
-            )}
+            {!f.complete && status === 'live' && <Ball3D spinning size={15} />}
             {f.complete ? 'Final' : status === 'live' ? 'Live' : 'Paused'}
           </span>{' '}
           <span className="format-tag">T20</span> <i /> {f.innings === 1 ? '1st' : '2nd'} innings{' '}
           {f.freeHit && <strong className="free-hit">Free hit</strong>}
           {motion > 0 && last?.outcome.dismissal && (
             <span className="event-badge wicket-pop" aria-hidden="true">
-              <svg className="stumps-ico" viewBox="0 0 24 24">
-                <path d="M7 20V8M12 20V8M17 20V8M6 7l4-1M14 6l4 1" />
-              </svg>
+              <Stumps3D size={16} />
               Wicket
             </span>
           )}
           {motion > 0 && last?.outcome.bat === 6 && (
             <span className="event-badge six-pop" aria-hidden="true">
               Six!
+            </span>
+          )}
+          {motion > 0 && last?.outcome.bat === 4 && (
+            <span className="event-badge four-pop" aria-hidden="true">
+              Four!
             </span>
           )}
         </div>
@@ -133,14 +132,24 @@ export function Scoreboard({
           </div>
           <div className="recent" role="group" aria-label="Last six deliveries">
             <small>Last six</small>
-            {m.lastSix.map((b) => {
+            {m.lastSix.map((b, idx) => {
               const info =
                 'Delivery ' +
                 b.seq +
                 ', ' +
                 (b.outcome.dismissal || plural(b.runs, 'run') + ', ' + b.outcome.extra.toLowerCase())
+              const celebrate =
+                motion > 0 &&
+                idx === m.lastSix.length - 1 &&
+                (b.outcome.bat === 6 || b.outcome.bat === 4 || !!b.outcome.dismissal)
               return (
-                <button aria-label={info} key={b.seq} onClick={() => select(b.seq)} title={info}>
+                <button
+                  aria-label={info}
+                  className={celebrate ? 'recent-btn burst ' + tone(b) : 'recent-btn'}
+                  key={b.seq}
+                  onClick={() => select(b.seq)}
+                  title={info}
+                >
                   <Chip ball={b} />
                 </button>
               )

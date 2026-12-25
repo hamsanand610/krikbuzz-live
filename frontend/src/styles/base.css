@@ -672,6 +672,74 @@ td small {
   padding: 15px;
   color: var(--crimsonText);
 }
+.c-ball-3d,
+.bat-3d,
+.stumps-3d {
+  flex-shrink: 0;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
+}
+.recent-btn {
+  position: relative;
+}
+.over-divider {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 10px 0 4px;
+  padding: 7px 12px;
+  border-radius: 8px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+  font-size: 12px;
+  letter-spacing: 0.7px;
+}
+.over-divider span {
+  font-family: 'Chakra Petch', 'Space Grotesk Variable', sans-serif;
+  font-weight: 700;
+  color: var(--crimsonText);
+}
+.over-divider b {
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+}
+.partnership-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+  font-size: 13px;
+}
+.partnership-pill span {
+  color: var(--sub);
+  font-weight: 600;
+}
+.fow-box {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+}
+.fow-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 6px;
+}
+.fow-chip {
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--chromeBorder);
+}
+.fow-chip b {
+  color: var(--crimsonText);
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+}
 .skel-ball-row {
   display: flex;
   align-items: center;
@@ -1089,7 +1157,8 @@ form input {
   .notice {
     animation: score 0.25s;
   }
-  .c-ball.spinning {
+  .c-ball.spinning,
+  .c-ball-3d.spinning {
     animation: spinball 2.5s linear infinite;
   }
   @keyframes spinball {
@@ -1097,8 +1166,47 @@ form input {
       transform: rotate(360deg);
     }
   }
+  .recent-btn.burst:after {
+    content: '';
+    position: absolute;
+    inset: -5px;
+    border-radius: 50%;
+    border: 2px dashed var(--crimson);
+    pointer-events: none;
+    animation: crackerburst 0.55s ease-out forwards;
+  }
+  .recent-btn.burst.four:after {
+    border-color: var(--chrome);
+  }
+  @keyframes crackerburst {
+    0% {
+      transform: scale(0.65) rotate(0deg);
+      opacity: 1;
+    }
+    100% {
+      transform: scale(1.42) rotate(45deg);
+      opacity: 0;
+    }
+  }
+  .stumps-3d .bail-left {
+    animation: bailleft 0.48s ease-out;
+  }
+  .stumps-3d .bail-right {
+    animation: bailright 0.48s ease-out;
+  }
+  @keyframes bailleft {
+    from {
+      transform: translate(-3px, -4px) rotate(-18deg);
+    }
+  }
+  @keyframes bailright {
+    from {
+      transform: translate(3px, -5px) rotate(22deg);
+    }
+  }
   .six-hit,
-  .six-pop {
+  .six-pop,
+  .four-pop {
     animation: sixpulse 0.42s ease-out;
   }
   @keyframes sixpulse {

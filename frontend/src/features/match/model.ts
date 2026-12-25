@@ -57,26 +57,27 @@ export const badge = (b: Ball) =>
       ? String(b.runs || '•')
       : (b.runs > 1 ? b.runs : '') + extra(b)
 export function describe(m: Match, b: Ball) {
-  const who = player(m, b.striker)?.name
+  const who = player(m, b.striker)?.name ?? 'Batter'
+  const bowler = player(m, b.bowler)?.name ?? 'Bowler'
   const { dismissal, extra: kind, bat, additional } = b.outcome
-  if (dismissal) return who + ' out · ' + dismissal.toLowerCase()
+  if (dismissal) return 'OUT! ' + who + ' · ' + dismissal.toLowerCase() + ' off ' + bowler
   if (kind !== 'NONE')
     return (
       kind.toLowerCase().replaceAll('_', ' ') +
       ' · ' +
-      b.runs +
-      ' total' +
+      plural(b.runs, 'run') +
+      ' added' +
       (bat ? ' (' + bat + ' off bat)' : additional ? ' (' + additional + ' additional)' : '')
     )
   return !bat
-    ? 'Dot ball'
+    ? 'No run · tight dot ball from ' + bowler
     : bat === 6
-      ? 'Six runs'
+      ? 'SIX! ' + who + ' launches ' + bowler + ' for 6 runs'
       : bat === 4
-        ? 'Four runs'
+        ? 'FOUR! ' + who + ' finds the rope for 4 runs'
         : bat === 1
-          ? 'Single'
-          : bat + ' runs'
+          ? 'Single · ' + who + ' rotates the strike'
+          : plural(bat, 'run') + ' · ' + who + ' runs hard'
 }
 export function advance(m: Match, d: Delivery): Match {
   if (d.seq <= m.lastSeq) return m
@@ -147,6 +148,23 @@ export function timeline(m: Match) {
       label: Math.floor(prior / 6) + '.' + ((prior % 6) + 1),
     }
   })
+}
+export function fallOfWickets(m: Match, innings: number) {
+  const balls = timeline(m).filter((b) => b.innings === innings).reverse()
+  const fow: { wicket: number; score: number; batter: string; over: string }[] = []
+  let score = 0
+  for (const b of balls) {
+    score += b.runs
+    if (b.outcome.dismissal) {
+      fow.push({
+        wicket: fow.length + 1,
+        score,
+        batter: player(m, b.striker)?.name ?? 'Batter',
+        over: b.label,
+      })
+    }
+  }
+  return fow
 }
 export function totals(balls: ReturnType<typeof timeline>, innings: number) {
   const rows: { runs: number; total: number; wickets: number }[] = []
