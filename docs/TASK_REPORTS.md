@@ -107,3 +107,8 @@ The participant approved the reviewed context, architecture direction and single
 Implemented the M1–M3 fan interface using existing REST snapshots and ordered WebSocket updates. Added original local artwork, theme preference, compact score, player and innings statistics, interactive charts and catch-up feedback. Kept diagnostics separate. No new dependencies, backend changes, deployment or spend.
 
 Reviewed memory-only authentication, rendered text, stream cleanup, duplicate handling, keyboard navigation and reduced motion. Adjusted narrow scorecard spacing and checked the build and live layout again. See TEST_REPORT for coverage and remaining verification gaps. Four local desktop and mobile captures accompany the Git checkpoint outside the repository.
+
+
+## T09.1 · Premium visual refinement · 25 December 2026
+
+Implemented T09.1 on top of `b6ecf7f` without altering backend APIs or scoring logic. Bundled self-hosted Fontsource WOFF2 fonts, refined light/dark colour tokens and orange accents, upgraded scoreboard hierarchy, player profile cards, Insights legend/over-strip, and mobile momentum/mini-strip positioning. Verified `npm test` (12/12), `npm run build`, `npm audit --omit=dev` (0 vulnerabilities), and live localhost browser rendering across desktop (`1366x768`) and mobile (`390x844`) in light and dark modes.

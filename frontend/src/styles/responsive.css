@@ -1,3 +1,8 @@
+@media (max-width: 1280px) {
+  .score {
+    font-size: clamp(76px, 7vw, 102px);
+  }
+}
 @media (max-width: 1050px) {
   .wrap {
     width: 94%;
@@ -18,10 +23,10 @@
     gap: 0;
   }
   .hero {
-    padding: 24px;
+    padding: 22px;
   }
   .recent {
-    gap: 3px;
+    gap: 4px;
   }
   .hero:before {
     background-size: cover, cover, cover;
@@ -43,6 +48,10 @@
   .momentum {
     margin: 0;
   }
+  .bars button {
+    flex: 0 0 44px;
+    min-width: 44px;
+  }
   nav button svg {
     display: none;
   }
@@ -52,7 +61,7 @@
   .figures {
     gap: 16px;
   }
-  .figures > div {
+  .figures .stat-col {
     font-size: 16px;
   }
 }
@@ -64,7 +73,7 @@
     height: 61px;
   }
   main {
-    padding: 12px 0 calc(155px + env(safe-area-inset-bottom));
+    padding: 12px 0 calc(96px + env(safe-area-inset-bottom));
   }
   .brand {
     font-size: 20px;
@@ -91,6 +100,7 @@
     border-top: 1px solid var(--border);
     padding-bottom: env(safe-area-inset-bottom);
     gap: 0;
+    z-index: 6;
   }
   nav button {
     flex: 1;
@@ -98,7 +108,7 @@
     flex-direction: column;
     gap: 3px;
     font-size: 13px;
-    height: 65px;
+    height: 64px;
   }
   nav button svg {
     display: block;
@@ -108,10 +118,11 @@
     bottom: auto;
     top: 0;
     width: 46px;
+    border-radius: 0 0 3px 3px;
   }
   .hero {
     border-radius: 18px;
-    padding: 18px 16px 12px;
+    padding: 18px 16px 14px;
   }
   .hero:before {
     background:
@@ -129,7 +140,7 @@
   }
   h1 {
     font-size: clamp(19px, 5.6vw, 26px);
-    margin: 14px 0 5px;
+    margin: 12px 0 4px;
     gap: 7px;
     text-shadow: 0 1px 6px #022b20;
   }
@@ -138,25 +149,28 @@
     width: 32px;
   }
   .figures {
-    min-height: 78px;
-    gap: 12px;
+    min-height: 76px;
+    gap: 10px;
     flex-wrap: wrap;
     text-shadow: 0 1px 5px #03281a;
   }
   .score {
-    font-size: clamp(56px, 16vw, 76px);
+    font-size: clamp(56px, 15.5vw, 76px);
   }
-  .figures > div {
+  .figures .stat-col {
     font-size: 14px;
-    padding-left: 10px;
+    background: #042f25b3;
+    border: 0;
+    border-radius: 8px;
+    padding: 6px 10px;
   }
-  .figures span {
-    font-size: 13px;
+  .figures .stat-sub {
+    font-size: 12px;
   }
   .opponent {
     font-size: 14px;
     gap: 6px;
-    margin: 6px 0 13px;
+    margin: 6px 0 12px;
   }
   .opponent img {
     width: 22px;
@@ -169,23 +183,24 @@
     gap: 10px;
   }
   .equation {
-    font-size: clamp(18px, 5.4vw, 23px);
+    font-size: clamp(18px, 5.2vw, 23px);
   }
   .recent {
     justify-content: space-between;
     gap: 0;
+    min-height: 44px;
   }
   .recent small {
     display: none;
   }
   .chip {
-    width: 35px;
-    height: 35px;
+    width: 36px;
+    height: 36px;
     font-size: 14px;
   }
   .columns {
     margin-top: 12px;
-    scroll-margin-top: 72px;
+    scroll-margin-top: 118px;
   }
   aside {
     display: flex;
@@ -202,28 +217,29 @@
     margin-bottom: 10px;
   }
   .switch button {
-    min-height: 40px;
+    min-height: 42px;
     flex: 1;
   }
   .switch {
     width: 100%;
   }
   .delivery {
-    grid-template-columns: 35px 36px 1fr 9px;
+    grid-template-columns: 38px 36px 1fr 9px;
     gap: 9px;
-    padding: 12px 0;
+    padding: 12px 4px;
     font-size: 14px;
   }
   .delivery code {
     font-size: 13px;
   }
   .mini {
-    top: auto;
-    bottom: calc(72px + env(safe-area-inset-bottom));
+    top: 66px;
+    bottom: auto;
     gap: 8px;
-    padding: 6px 12px;
+    padding: 5px 14px;
     font-size: 14px;
-    max-width: 98%;
+    max-width: calc(100% - 20px);
+    z-index: 4;
   }
   .mini small {
     text-transform: capitalize;
@@ -231,7 +247,7 @@
   }
   .new,
   .notice {
-    top: 68px;
+    top: 116px;
   }
   table {
     min-width: 300px;
@@ -247,23 +263,18 @@
   td small {
     font-size: 12px;
   }
-  .plot button {
-    font-size: 11px;
+  .over-strip {
+    margin-left: 0;
   }
-  .figures {
-    gap: 8px;
-  }
-  .figures > div {
-    background: #042f25a6;
-    border: 0;
-    border-radius: 8px;
-    padding: 5px 8px;
-  }
-  .mini {
-    z-index: 4;
-  }
-  .recent {
+  .over-strip button {
+    flex: 0 0 44px;
+    min-width: 44px;
     min-height: 44px;
+    font-size: 13px;
+  }
+  .bars button {
+    flex: 0 0 44px;
+    min-width: 44px;
   }
   .plot text {
     font-size: 17px;
@@ -279,18 +290,6 @@
   }
 }
 @media (max-width: 480px) {
-  .figures > div:nth-child(3) {
-    display: flex;
-    gap: 6px;
-    align-items: center;
-    width: 100%;
-    padding: 0;
-    border: none;
-    background: transparent;
-  }
-  .figures > div:nth-child(3) span {
-    margin: 0 0 0 10px;
-  }
   .hero:before {
     background-position:
       center,
@@ -312,19 +311,26 @@
     padding-inline: 13px;
   }
   .score {
-    font-size: 52px;
+    font-size: 56px;
   }
-  .figures > div {
+  .figures .stat-col {
     font-size: 13px;
   }
   .mini {
     gap: 5px;
     font-size: 13px;
   }
-  .bars {
-    gap: 2px;
-  }
   .switch button {
     padding: 0 7px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  nav button {
+    height: 50px;
+    flex-direction: row;
+    gap: 6px;
+  }
+  main {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
   }
 }

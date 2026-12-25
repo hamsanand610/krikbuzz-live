@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { badge, current, rate, short, tone, type Match, type Ball } from './model'
+import { badge, current, plural, rate, short, tone, type Match, type Ball } from './model'
 
 export function Crest({ id }: { id: string }) {
   return (
@@ -46,36 +46,39 @@ export function Scoreboard({
   const result = winner
     ? m.teams.find((t) => t.id === winner)?.name +
       ' won by ' +
-      (marginRuns
-        ? marginRuns + (marginRuns === 1 ? ' run' : ' runs')
-        : marginWickets + (marginWickets === 1 ? ' wicket' : ' wickets'))
+      (marginRuns ? plural(marginRuns, 'run') : plural(marginWickets ?? 0, 'wicket'))
     : 'Match tied'
   return (
     <>
       <section className="hero" ref={ref} aria-label="Live score">
         <div className="meta">
           <span className="live">{f.complete ? 'Final' : status === 'live' ? 'Live' : 'Paused'}</span>{' '}
-          T20 <i /> {f.innings === 1 ? '1st' : '2nd'} innings {f.freeHit && <strong>Free hit</strong>}
+          <span className="format-tag">T20</span> <i /> {f.innings === 1 ? '1st' : '2nd'} innings{' '}
+          {f.freeHit && <strong className="free-hit">Free hit</strong>}
         </div>
         <h1>
           <Crest id={team.id} />
-          {team.name}
+          <span>{team.name}</span>
         </h1>
         <div className="figures">
           <strong key={motion} className={motion && last ? 'score change ' + tone(last) : 'score'}>
             {f.runs}/{f.wickets}
           </strong>
-          <div>
-            <b>{f.overs}</b> overs
-            <span>
+          <div className="stat-col">
+            <span className="stat-main">
+              <b>{f.overs}</b> overs
+            </span>
+            <span className="stat-sub">
               CRR <b>{rate(f.currentRate)}</b>
             </span>
           </div>
           {f.target !== null && (
-            <div>
-              Target <b>{f.target}</b>
+            <div className="stat-col">
+              <span className="stat-main">
+                Target <b>{f.target}</b>
+              </span>
               {!f.complete && (
-                <span>
+                <span className="stat-sub">
                   RRR <b>{rate(f.requiredRate)}</b>
                 </span>
               )}
@@ -83,10 +86,10 @@ export function Scoreboard({
           )}
         </div>
         <div className="opponent">
-          vs <Crest id={other.id} />
-          {other.name}{' '}
+          <span className="vs-label">vs</span> <Crest id={other.id} />
+          <span>{other.name}</span>
           {f.innings === 2 && (
-            <b>
+            <b className="first-inn">
               {first.runs}/{first.wickets}
             </b>
           )}
@@ -97,48 +100,42 @@ export function Scoreboard({
               result
             ) : f.innings === 2 ? (
               <>
-                <strong>{f.remainingRuns}</strong> needed from <strong>{f.remainingBalls}</strong> balls
+                <strong>{f.remainingRuns}</strong> needed from{' '}
+                <strong>{plural(f.remainingBalls ?? 0, 'ball')}</strong>
               </>
             ) : (
               <>
-                <strong>{f.remainingBalls}</strong> balls remaining
+                <strong>{plural(f.remainingBalls ?? 0, 'ball')}</strong> remaining
               </>
             )}
           </div>
           <div className="recent" role="group" aria-label="Last six deliveries">
             <small>Last six</small>
-            {m.lastSix.map((b) => (
-              <button
-                aria-label={
-                  'Delivery ' +
-                  b.seq +
-                  ', ' +
-                  (b.outcome.dismissal || b.runs + ' runs, ' + b.outcome.extra)
-                }
-                key={b.seq}
-                onClick={() => select(b.seq)}
-                title={
-                  'Delivery ' +
-                  b.seq +
-                  ' · ' +
-                  (b.outcome.dismissal || b.runs + ' runs, ' + b.outcome.extra)
-                }
-              >
-                <Chip ball={b} />
-              </button>
-            ))}
+            {m.lastSix.map((b) => {
+              const info =
+                'Delivery ' +
+                b.seq +
+                ', ' +
+                (b.outcome.dismissal || plural(b.runs, 'run') + ', ' + b.outcome.extra.toLowerCase())
+              return (
+                <button aria-label={info} key={b.seq} onClick={() => select(b.seq)} title={info}>
+                  <Chip ball={b} />
+                </button>
+              )
+            })}
           </div>
         </div>
       </section>
       {mini && (
-        <button className="mini" onClick={home}>
+        <button className="mini" onClick={home} aria-label="Back to live scoreboard">
           <Crest id={team.id} />
-          {short(team.name)}{' '}
-          <b>
+          <span className="mini-team">{short(team.name)}</span>
+          <b className="mini-score">
             {f.runs}/{f.wickets}
-          </b>{' '}
-          {f.overs} ov {last && <Chip ball={last} />}
-          <small>{status} ↑</small>
+          </b>
+          <span className="mini-ov">{f.overs} ov</span>
+          {last && <Chip ball={last} />}
+          <small>{status === 'live' ? 'Live' : status} ↑</small>
         </button>
       )}
     </>

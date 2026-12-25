@@ -54,3 +54,10 @@ This checkpoint contains no application code or release. See [task reports](TASK
 ## 2026-12-24 · T00 context
 
 Reviewed the provided brief and recorded the approved direction and one-task workflow. No development files were created during T00.
+
+## 2026-12-25 · T09.1
+
+- Self-hosted Barlow Condensed (700/800), Manrope Variable, and IBM Plex Mono (400–600) WOFF2 assets via Fontsource with `font-display: swap`.
+- Refined light (`#F5F6F2` / `#FFFFFF` / `#FF7024`) and dark (`#0D1513` / `#17211E` / `#202D28` / `#FF914D`) colour tokens, orange accents, and scoreboard typography.
+- Upgraded player profile modal with initials avatar, crest, role pill, and batting/bowling stat grids; fixed singular/plural labels.
+- Separated Insights chart legend from selected-over summary, added horizontal over-strip and 12-ball momentum scrolling, and docked the floating mini scoreboard below the sticky header on mobile to eliminate overlap.

@@ -10,4 +10,4 @@ The attached A/B/C study informed the hybrid. Reviewed the supplied Nixtio crick
 
 - frontend/public/stadium.webp is original generated cricket artwork made with OpenAI image generation for T09, encoded locally as WebP (299,462 bytes). It represents an imagined venue.
 - mark.svg, reef.svg and ridge.svg are original project vectors for the wordmark, favicon and fictional teams. No third-party photography or logos ship.
-- Fonts resolve from the device, with Impact, Segoe UI, Arial and Consolas fallbacks. No font files or remote font requests. No new packages or external asset services.
+- Fonts are self-hosted via `@fontsource/barlow-condensed` (700, 800), `@fontsource-variable/manrope` (200–800), and `@fontsource/ibm-plex-mono` (400–600) with `font-display: swap` and system fallbacks. No remote font requests.

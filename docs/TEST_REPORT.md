@@ -125,3 +125,13 @@ A separate packaged smoke run used remapped launcher ports 55439, 18086 and 1517
 Frontend tests passed 12/12, including extras, over grouping, cycle rollover, duplicates, replay gaps and mocked authentication. TypeScript and Vite production build passed (77.16 kB gzipped JS). Backend unchanged and its suite was not rerun.
 
 Local browser observed connected streaming, score changes, innings transition, chase, scorecard, player details, Insights, theme selection and sign-in/sign-up dialog navigation including Escape. Both themes loaded images without page overflow at widths 320, 360, 390, 430, 768, 820, 1024, 1280, 1366, 1440 and 1920 px. Main text token pairs exceeded 5.4:1. No formal accessibility certification, live credential submission or forced outage test. npm audit could not resolve registry.npmjs.org.
+
+## T09.1 · Premium visual refinement · 25 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Frontend unit tests | PASS | `npm test` passed 12/12 after final edit. |
+| TypeScript & production build | PASS | `npm run build` (`tsc --noEmit && vite build`) succeeded and bundled WOFF2 font assets into `dist/assets/`. |
+| Dependency advisories | PASS | `npm audit --omit=dev` reported 0 vulnerabilities. |
+| Font loading & live UI | PASS | Browser verification on `http://127.0.0.1:5173/` confirmed HTTP 200 WOFF2 font loads (`Manrope Variable`, `Barlow Condensed`, `IBM Plex Mono`), zero console/page errors, zero horizontal overflow at `1366x768` and `390x844`, light/dark theme persistence, separated Insights legend/over summary, player profile modal, sign-in modal, and non-overlapping mobile mini scoreboard. |
+| Auth live submission | NOT RUN | Sign-in/create-account modal rendering verified; live credential submission and forced network-drop browser test remain open. |

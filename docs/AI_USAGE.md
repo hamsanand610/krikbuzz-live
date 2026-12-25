@@ -15,3 +15,4 @@
 | T09 | Codex implemented responsive React views, vectors and tests. OpenAI generated the stadium asset | Inspected localhost and compared actual data with score displays. No AI commentary or community features enabled |
 
 The participant owns the submission and must understand every submitted line. Future entries should state the task, material assistance, review performed and unresolved limitations. Exclude credentials and private prompts.
+| T09.1 | Gemini (Hydrogen) continued from ChatGPT Codex baseline (`b6ecf7f`) to bundle Fontsource WOFF2 fonts, refine Option D light/dark tokens, upgrade scoreboard/profiles/insights, and fix mobile overlap and touch targets | Verified `npm test` (12/12), `npm run build`, `npm audit --omit=dev` (0 vulnerabilities), and live browser inspection across desktop/mobile light & dark themes; no backend or AI features modified |

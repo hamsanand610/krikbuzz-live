@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { base } from '../../shared/api/config'
 import { matchStream } from '../../shared/api/matchStream'
-import { advance, type Ball, type Match } from './model'
+import { advance, plural, type Ball, type Match } from './model'
 
 export function useMatch() {
   const [match, setMatch] = useState<Match>()
@@ -75,12 +75,11 @@ export function useMatch() {
           if (connected)
             setNotice(
               'Back online · ' +
-                summary.balls +
-                ' deliveries missed · ' +
-                summary.runs +
-                ' runs · ' +
-                summary.wickets +
-                ' wickets',
+                plural(summary.balls, 'delivery', 'deliveries') +
+                ' missed · ' +
+                plural(summary.runs, 'run') +
+                ' · ' +
+                plural(summary.wickets, 'wicket'),
             )
         },
       })

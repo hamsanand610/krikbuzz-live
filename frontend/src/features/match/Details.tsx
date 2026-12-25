@@ -1,25 +1,49 @@
 import { useState } from 'react'
-import { current, describe, overs, player, rate, short, timeline, totals, type Match } from './model'
+import {
+  current,
+  describe,
+  overs,
+  player,
+  plural,
+  rate,
+  short,
+  timeline,
+  totals,
+  type Match,
+} from './model'
 import { Chip, Crest } from './Scoreboard'
 
 export function Detail({ m, id }: { m: Match; id: string | number }) {
   if (typeof id === 'number') {
     const b = timeline(m).find((b) => b.seq === id)
+    const extras = b ? b.runs - b.outcome.bat : 0
     return b ? (
-      <>
-        <h2>
-          Innings {b.innings} · {b.label}
-        </h2>
-        <p>
-          <Chip ball={b} /> {describe(m, b)}
+      <div className="detail-card">
+        <div className="detail-head">
+          <Chip ball={b} />
+          <div>
+            <span className="eyebrow">Innings {b.innings} · Over {b.label}</span>
+            <h2>{describe(m, b)}</h2>
+          </div>
+        </div>
+        <p className="detail-matchup">
+          <strong>{player(m, b.bowler)?.name}</strong> to <strong>{player(m, b.striker)?.name}</strong>
         </p>
-        <p>
-          {player(m, b.bowler)?.name} to {player(m, b.striker)?.name}
-        </p>
-        <p>
-          {b.outcome.bat} off the bat · {b.runs - b.outcome.bat} extras
-        </p>
-      </>
+        <div className="stat-grid">
+          <div className="stat-tile">
+            <span>Total</span>
+            <b>{plural(b.runs, 'run')}</b>
+          </div>
+          <div className="stat-tile">
+            <span>Bat</span>
+            <b>{plural(b.outcome.bat, 'run')}</b>
+          </div>
+          <div className="stat-tile">
+            <span>Extras</span>
+            <b>{plural(extras, 'run')}</b>
+          </div>
+        </div>
+      </div>
     ) : (
       <p>Delivery outside the current match.</p>
     )
@@ -28,40 +52,88 @@ export function Detail({ m, id }: { m: Match; id: string | number }) {
     t = m.teams.find((t) => t.players.includes(p))!
   const a = m.batting.find((x) => x.player === id),
     o = m.bowling.find((x) => x.player === id)
+  const initials = short(p.name).slice(0, 2).toUpperCase()
   return (
-    <>
-      <Crest id={t.id} />
-      <h2>{p.name}</h2>
-      <p>
-        {t.name} · {p.role.toLowerCase().replace('_', ' ')}
-      </p>
-      <h3>Batting</h3>
-      <p>
-        {a
-          ? a.runs +
-            ' runs from ' +
-            a.balls +
-            ' balls · ' +
-            a.fours +
-            ' fours · ' +
-            a.sixes +
-            ' sixes · SR ' +
-            rate(a.strikeRate)
-          : 'Yet to face a ball'}
-      </p>
-      <h3>Bowling</h3>
-      <p>
-        {o
-          ? o.wickets +
-            ' wickets · ' +
-            o.conceded +
-            ' runs · ' +
-            overs(o.balls) +
-            ' overs · Eco ' +
-            rate(o.economy)
-          : 'Yet to bowl'}
-      </p>
-    </>
+    <div className="player-profile">
+      <div className="profile-banner">
+        <div className={'avatar ' + t.id} aria-hidden="true">
+          {initials}
+        </div>
+        <div className="profile-id">
+          <div className="profile-team">
+            <Crest id={t.id} />
+            <span>{t.name}</span>
+          </div>
+          <h2>{p.name}</h2>
+          <span className="role-pill">{p.role.toLowerCase().replace('_', ' ')}</span>
+        </div>
+      </div>
+
+      <div className="profile-section">
+        <h3>Batting · Current match</h3>
+        {a ? (
+          <>
+            <div className="stat-grid">
+              <div className="stat-tile accent">
+                <span>Runs</span>
+                <b>{a.runs}</b>
+              </div>
+              <div className="stat-tile">
+                <span>Balls</span>
+                <b>{a.balls}</b>
+              </div>
+              <div className="stat-tile">
+                <span>4s / 6s</span>
+                <b>
+                  {a.fours} / {a.sixes}
+                </b>
+              </div>
+              <div className="stat-tile">
+                <span>Strike rate</span>
+                <b>{rate(a.strikeRate)}</b>
+              </div>
+            </div>
+            <p className="profile-note">
+              {plural(a.runs, 'run')} from {plural(a.balls, 'ball')} ({plural(a.fours, 'four')},{' '}
+              {plural(a.sixes, 'six', 'sixes')})
+            </p>
+          </>
+        ) : (
+          <p className="empty">Yet to face a ball in this innings.</p>
+        )}
+      </div>
+
+      <div className="profile-section">
+        <h3>Bowling · Current match</h3>
+        {o ? (
+          <>
+            <div className="stat-grid">
+              <div className="stat-tile accent">
+                <span>Wickets</span>
+                <b>{o.wickets}</b>
+              </div>
+              <div className="stat-tile">
+                <span>Overs</span>
+                <b>{overs(o.balls)}</b>
+              </div>
+              <div className="stat-tile">
+                <span>Conceded</span>
+                <b>{o.conceded}</b>
+              </div>
+              <div className="stat-tile">
+                <span>Economy</span>
+                <b>{rate(o.economy)}</b>
+              </div>
+            </div>
+            <p className="profile-note">
+              {plural(o.wickets, 'wicket')} for {plural(o.conceded, 'run')} in {overs(o.balls)} overs
+            </p>
+          </>
+        ) : (
+          <p className="empty">Yet to bowl in this innings.</p>
+        )}
+      </div>
+    </div>
   )
 }
 
@@ -74,7 +146,10 @@ export function Scorecard({ m, profile }: { m: Match; profile: (id: string) => v
   return (
     <section className="panel card">
       <div className="panelTitle">
-        <h2>Scorecard</h2>
+        <div>
+          <span className="eyebrow">Full innings</span>
+          <h2>Scorecard</h2>
+        </div>
         <div className="switch">
           {m.innings.map((i, n) => (
             <button key={n} aria-pressed={f === i} onClick={() => setIndex(n)}>
@@ -100,15 +175,16 @@ export function Scorecard({ m, profile }: { m: Match; profile: (id: string) => v
               const a = bat.find((v) => v.player === p.id)
               const out = m.history.find((b) => b.striker === p.id && b.outcome.dismissal)
               const active = p.id === f.striker || p.id === f.nonStriker
+              const onStrike = p.id === f.striker
               const seen =
                 m.history.filter((b) => b.innings === f.innings && b.outcome.dismissal).length ===
                 f.wickets
               return (
-                <tr key={p.id}>
+                <tr key={p.id} className={onStrike ? 'active-row' : undefined}>
                   <td>
                     <button onClick={() => profile(p.id)}>
                       {p.name}
-                      {p.id === f.striker ? ' *' : ''}
+                      {onStrike && <strong className="strike-dot"> *</strong>}
                     </button>
                     <small>
                       {out
@@ -133,7 +209,7 @@ export function Scorecard({ m, profile }: { m: Match; profile: (id: string) => v
           </tbody>
         </table>
       </div>
-      <p>
+      <p className="card-total">
         Extras <b>{f.runs - bat.reduce((n, a) => n + a.runs, 0)}</b> · Total{' '}
         <b>
           {f.runs}/{f.wickets}
@@ -182,10 +258,16 @@ export function Insights({ m }: { m: Match }) {
   const full =
     balls.filter((b) => b.legal).length === m.innings.reduce((n, i) => n + i.legalBalls, 0) &&
     balls.reduce((n, b) => n + b.runs, 0) === m.innings.reduce((n, i) => n + i.runs, 0)
+  const boundaries = recent.filter((b) => b.outcome.bat >= 4).length
+  const sixes = recent.filter((b) => b.outcome.bat === 6).length
+  const dots = recent.filter((b) => !b.runs && !b.outcome.dismissal).length
   return (
     <section className="panel chart">
       <div className="panelTitle">
-        <h2>Run comparison</h2>
+        <div>
+          <span className="eyebrow">Match analytics</span>
+          <h2>Run comparison</h2>
+        </div>
         <div className="switch">
           {['Progression', 'Per over'].map((s, i) => (
             <button key={s} aria-pressed={bars === !!i} onClick={() => setBars(!!i)}>
@@ -195,11 +277,24 @@ export function Insights({ m }: { m: Match }) {
         </div>
       </div>
       {!full || !balls.length ? (
-        <p>
+        <p className="empty">
           {balls.length ? 'Waiting for complete innings history.' : 'Waiting for the first delivery.'}
         </p>
       ) : (
         <>
+          <div className="chart-legend" aria-label="Chart legend">
+            {m.innings.map((inn, i) => (
+              <span key={inn.innings} className="legend-item">
+                <i className={i ? 'dot orange-bg' : 'dot green-bg'} aria-hidden="true" />
+                {m.teams[i]!.name}
+              </span>
+            ))}
+            <span className="legend-item">
+              <i className="dot red-bg" aria-hidden="true" />
+              Wicket event
+            </span>
+          </div>
+
           <div className="plot">
             <svg
               viewBox="0 0 500 210"
@@ -214,31 +309,56 @@ export function Insights({ m }: { m: Match }) {
                   <path d={'M38 ' + (185 - 170 * v) + 'H500'} stroke="var(--border)" />
                 </g>
               ))}
+              <line
+                x1={50 + selected * 23}
+                y1="15"
+                x2={50 + selected * 23}
+                y2="185"
+                stroke="var(--orange)"
+                strokeWidth="1.5"
+                strokeDasharray="3 3"
+                opacity="0.65"
+              />
               {series.map((rows, n) => (
-                <g key={n} fill={n ? 'var(--orangeText)' : 'var(--green)'}>
+                <g key={n} fill={n ? 'var(--orange)' : 'var(--green)'}>
                   {!bars && (
                     <polyline
                       points={
                         '38,185 ' +
                         rows.map((r, i) => 50 + i * 23 + ',' + (185 - (170 * r.total) / max)).join(' ')
                       }
-                      stroke={n ? 'var(--orangeText)' : 'var(--green)'}
+                      stroke={n ? 'var(--orange)' : 'var(--green)'}
                       fill="none"
                       strokeWidth="3"
+                      strokeLinejoin="round"
                     />
                   )}
                   {rows.map((r, i) => {
                     const x = 50 + i * 23,
                       y = 185 - (170 * r[value]) / max
+                    const isSelected = i === selected
                     return (
                       <g key={i}>
                         {bars ? (
-                          <rect x={x - 8 + n * 9} y={y} width="8" height={185 - y} />
+                          <rect
+                            x={x - 8 + n * 9}
+                            y={y}
+                            width="8"
+                            height={Math.max(2, 185 - y)}
+                            rx="2"
+                            opacity={isSelected ? 1 : 0.72}
+                          />
                         ) : (
-                          <circle cx={x} cy={y} r="3" />
+                          <circle
+                            cx={x}
+                            cy={y}
+                            r={isSelected ? 5 : 3}
+                            stroke={isSelected ? 'var(--surface)' : 'none'}
+                            strokeWidth="2"
+                          />
                         )}
                         {r.wickets > 0 && (
-                          <circle cx={x + (bars ? n * 9 - 4 : 0)} cy={y - 6} r="4" fill="var(--red)" />
+                          <circle cx={x + (bars ? n * 9 - 4 : 0)} cy={y - 7} r="4" fill="var(--red)" />
                         )}
                       </g>
                     )
@@ -246,13 +366,12 @@ export function Insights({ m }: { m: Match }) {
                 </g>
               ))}
             </svg>
-            <div>
+            <div className="over-strip" role="group" aria-label="Select over">
               {Array.from({ length: m.overs }, (_, i) => (
                 <button
                   key={i}
                   disabled={!series[0]?.[i] && !series[1]?.[i]}
                   onFocus={() => setOver(i)}
-                  onPointerEnter={() => setOver(i)}
                   onClick={() => setOver(i)}
                   aria-pressed={selected === i}
                   aria-label={'Over ' + (i + 1)}
@@ -262,28 +381,50 @@ export function Insights({ m }: { m: Match }) {
               ))}
             </div>
           </div>
-          <p>
-            Over {selected + 1} · <span className="out">● Wicket</span>
-          </p>
-          {series.map((rows, i) => (
-            <p key={i}>
-              <b className={i ? 'orange' : 'green'}>{m.teams[i]!.name}</b> ·{' '}
-              {rows[selected]
-                ? rows[selected]![value] + ' runs · ' + rows[selected]!.wickets + ' wickets this over'
-                : '–'}
-            </p>
-          ))}
-          <h3>Current innings</h3>
-          <p>
-            {recent.filter((b) => b.outcome.bat >= 4).length} boundaries ·{' '}
-            {recent.filter((b) => !b.runs && !b.outcome.dismissal).length} dots
-          </p>
-          {!f.complete && (
-            <p>
-              Partnership · {stand.reduce((n, b) => n + b.runs, 0)} from{' '}
-              {stand.filter((b) => b.legal).length} balls
-            </p>
-          )}
+
+          <div className="over-summary" aria-live="polite">
+            <div className="over-summary-head">
+              <strong>Over {selected + 1}</strong>
+              <span>{bars ? 'Runs in over' : 'Cumulative total'}</span>
+            </div>
+            <div className="over-teams">
+              {series.map((rows, i) => {
+                const row = rows[selected]
+                return (
+                  <div key={i} className="over-team-row">
+                    <b className={i ? 'orange' : 'green'}>{m.teams[i]!.name}</b>
+                    <span>
+                      {row
+                        ? plural(row[value], 'run') + ' · ' + plural(row.wickets, 'wicket')
+                        : 'Yet to bat'}
+                    </span>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+
+          <div className="insights-cards">
+            <div className="stat-tile">
+              <span>Current innings boundaries</span>
+              <b>
+                {plural(boundaries, 'boundary', 'boundaries')} ({plural(sixes, 'six', 'sixes')})
+              </b>
+            </div>
+            <div className="stat-tile">
+              <span>Dot balls</span>
+              <b>{plural(dots, 'dot')}</b>
+            </div>
+            {!f.complete && (
+              <div className="stat-tile accent">
+                <span>Current partnership</span>
+                <b>
+                  {plural(stand.reduce((n, b) => n + b.runs, 0), 'run')} (
+                  {plural(stand.filter((b) => b.legal).length, 'ball')})
+                </b>
+              </div>
+            )}
+          </div>
         </>
       )}
     </section>

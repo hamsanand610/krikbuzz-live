@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { badge, current, describe, player, rate, timeline, tone, type Match } from './model'
+import { badge, current, describe, player, plural, rate, timeline, tone, type Match } from './model'
 import { Chip } from './Scoreboard'
 
 export function Feed({ m, select }: { m: Match; select: (seq: number) => void }) {
@@ -23,7 +23,10 @@ export function Feed({ m, select }: { m: Match; select: (seq: number) => void })
   return (
     <section className="panel feed">
       <div className="panelTitle">
-        <h2>Delivery updates</h2>
+        <div>
+          <span className="eyebrow">Live commentary</span>
+          <h2>Delivery updates</h2>
+        </div>
         <div className="switch">
           {['Ball-by-ball', 'Key moments'].map((s, i) => (
             <button
@@ -47,12 +50,12 @@ export function Feed({ m, select }: { m: Match; select: (seq: number) => void })
             window.scrollTo(0, 300)
           }}
         >
-          ↑ {m.lastSeq - paused} new deliveries
+          ↑ {plural(m.lastSeq - paused, 'new delivery', 'new deliveries')}
         </button>
       )}
-      {!rows.length && <p>{key ? 'No key moments yet.' : 'Waiting for the first delivery.'}</p>}
+      {!rows.length && <p className="empty">{key ? 'No key moments yet.' : 'Waiting for the first delivery.'}</p>}
       {rows.slice(0, limit).map((b) => (
-        <button key={b.seq} className="delivery" onClick={() => select(b.seq)}>
+        <button key={b.seq} className={'delivery ' + tone(b)} onClick={() => select(b.seq)}>
           <code>{b.label}</code>
           <Chip ball={b} />
           <span>
@@ -92,7 +95,12 @@ export function Side({
     <aside>
       {!f.complete && (
         <section className="panel crease">
-          <h2>At the crease</h2>
+          <div className="panelTitle">
+            <div>
+              <span className="eyebrow">Match pulse</span>
+              <h2>At the crease</h2>
+            </div>
+          </div>
           <div className="line labels">
             <span>Batting</span>
             <span>R</span>
@@ -101,12 +109,17 @@ export function Side({
           </div>
           {[f.striker, f.nonStriker].map((id) => {
             const a = m.batting.find((p) => p.player === id)
+            const onStrike = id === f.striker
             return (
               id && (
-                <button className="line" key={id} onClick={() => profile(id)}>
+                <button
+                  className={onStrike ? 'line active-batter' : 'line'}
+                  key={id}
+                  onClick={() => profile(id)}
+                >
                   <b>
                     {player(m, id)?.name}
-                    {id === f.striker && <strong aria-label="on strike"> *</strong>}
+                    {onStrike && <strong className="strike-dot" aria-label="on strike"> *</strong>}
                   </b>
                   <b>{a?.runs ?? 0}</b>
                   <span>{a?.balls ?? 0}</span>
@@ -143,19 +156,22 @@ export function Side({
       )}
       <section className="panel momentum">
         <div className="panelTitle">
-          <h2>Momentum</h2>
-          <small>Last {balls.length} balls</small>
+          <div>
+            <span className="eyebrow">Recent form</span>
+            <h2>Momentum</h2>
+          </div>
+          <small>Last {plural(balls.length, 'ball')}</small>
         </div>
-        <div className="bars">
+        <div className="bars" role="group" aria-label="Last twelve deliveries">
           {balls.map((b) => (
             <button
               key={b.seq}
-              aria-label={'Delivery ' + b.seq + ' ' + describe(m, b)}
+              aria-label={'Delivery ' + b.seq + ' · ' + describe(m, b)}
               title={describe(m, b)}
               onClick={() => select(b.seq)}
             >
               <i className={tone(b)} style={{ height: 10 + 6 * b.runs }} />
-              {badge(b)}
+              <span>{badge(b)}</span>
             </button>
           ))}
         </div>

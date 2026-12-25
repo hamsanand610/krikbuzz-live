@@ -37,6 +37,7 @@ export const short = (name: string) =>
     .split(' ')
     .map((word) => word[0])
     .join('')
+export const plural = (n: number, one: string, many = one + 's') => n + ' ' + (n === 1 ? one : many)
 export const rate = (n: number | null | undefined) => n?.toFixed(2) ?? '–'
 export const player = (m: Match, id: string | null) =>
   m.teams.flatMap((t) => t.players).find((p) => p.id === id)

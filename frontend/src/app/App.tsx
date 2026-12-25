@@ -89,7 +89,7 @@ function Centre() {
       <Header status={status} tab={tab} go={go} />
       <main className="wrap">
         {!m ? (
-          <section className="panel loading" role="status">
+          <section className="panel loading" role="status" aria-label="Loading live match">
             {status === 'unavailable' ? (
               <>
                 Match unavailable.{' '}
@@ -98,7 +98,12 @@ function Centre() {
                 </button>
               </>
             ) : (
-              'Loading live match…'
+              <div className="skeleton" aria-hidden="true">
+                <div className="skel-hero" />
+                <div className="skel-row" />
+                <div className="skel-row short" />
+                <span className="sr-only">Loading live match…</span>
+              </div>
             )}
           </section>
         ) : (
