@@ -50,12 +50,14 @@ public class SecurityConfiguration {
         return http
                 .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class)
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**", "/api/matches/{id}/simulate",
-                        "/api/matches/{id}/predictions"))
+                        "/api/matches/{id}/predictions", "/api/matches/{id}/chat"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/ws", "/api/health", "/api/matches",
-                                "/api/matches/{id}/balls", "/api/matches/{id}/leaderboard").permitAll()
+                                "/api/matches/{id}/balls", "/api/matches/{id}/leaderboard",
+                                "/api/matches/{id}/chat").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/logout", "/api/matches/{id}/predictions")
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout",
+                                "/api/matches/{id}/predictions", "/api/matches/{id}/chat")
                         .hasAnyRole("FAN", "ADMIN")
                         .requestMatchers(HttpMethod.GET, "/api/matches/{id}/predictions/mine")
                         .hasAnyRole("FAN", "ADMIN")

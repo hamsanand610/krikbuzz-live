@@ -1,4 +1,6 @@
 import { Fragment, useEffect, useState } from 'react'
+import type { ChatEvent } from '../../shared/api/matchStream'
+import { ChatPanel } from '../chat/ChatPanel'
 import { PredictionsPanel } from '../predictions/PredictionsPanel'
 import { Bat3D } from './Icons'
 import {
@@ -109,10 +111,12 @@ export function Feed({ m, select }: { m: Match; select: (seq: number) => void })
 
 export function Side({
   m,
+  chat,
   select,
   profile,
 }: {
   m: Match
+  chat: ChatEvent[]
   select: (seq: number) => void
   profile: (id: string) => void
 }) {
@@ -223,6 +227,7 @@ export function Side({
         </div>
       </section>
       <PredictionsPanel m={m} />
+      <ChatPanel matchId={m.id} messages={chat} />
     </aside>
   )
 }

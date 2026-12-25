@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { base } from '../../shared/api/config'
-import { matchStream } from '../../shared/api/matchStream'
+import { matchStream, type ChatEvent } from '../../shared/api/matchStream'
 import { advance, plural, type Ball, type Match } from './model'
 
 export function useMatch() {
   const [match, setMatch] = useState<Match>()
+  const [chat, setChat] = useState<ChatEvent[]>([])
   const [status, setStatus] = useState('connecting')
   const [notice, setNotice] = useState('')
   const [motion, setMotion] = useState(0)
@@ -71,6 +72,10 @@ export function useMatch() {
             if (d.ball.legal && d.innings[d.ball.innings - 1]!.legalBalls % 6 === 0) void reconcile()
           }
         },
+        onChat(msg) {
+          if (signal.aborted) return
+          setChat((prev) => (prev.some((x) => x.id === msg.id) ? prev : [...prev, msg].slice(-50)))
+        },
         onRecovered(summary) {
           if (connected)
             setNotice(
@@ -94,6 +99,12 @@ export function useMatch() {
         history: [...prior, ...state.history.filter((b) => b.seq > first.lastSeq)].slice(-384),
       }
       setMatch(state)
+      try {
+        const chatRes = (await get('/matches/demo/chat')) as { messages: ChatEvent[] }
+        if (!signal.aborted) setChat(chatRes.messages.slice(-50))
+      } catch {
+        /* Chat history is optional if unavailable during initial load. */
+      }
     }
     void start().catch(() => {
       if (!signal.aborted) {
@@ -108,6 +119,7 @@ export function useMatch() {
   }, [retry])
   return {
     match,
+    chat,
     status,
     notice,
     motion,

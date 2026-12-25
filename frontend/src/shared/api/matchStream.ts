@@ -40,6 +40,15 @@ export interface Delivery {
   }
 }
 
+export interface ChatEvent {
+  type: 'chat'
+  id: string
+  matchId: string
+  name: string
+  text: string
+  createdAt: number
+}
+
 type Status = 'connecting' | 'recovering' | 'live' | 'retrying' | 'closed'
 interface Recovery {
   since: number
@@ -52,6 +61,7 @@ interface Options {
   matchId: string
   since: number
   onBall: (delivery: Delivery) => void
+  onChat?: (message: ChatEvent) => void
   onStatus: (status: Status) => void
   onRecovered?: (summary: Recovery) => void
   open?: (path: string) => WebSocket
@@ -116,6 +126,10 @@ export function matchStream(options: Options) {
           onStatus('live')
           if (missed.balls) onRecovered?.({ ...missed })
           missed = summary()
+          return
+        }
+        if (data.type === 'chat' && data.matchId === matchId) {
+          options.onChat?.(data as ChatEvent)
           return
         }
         if (

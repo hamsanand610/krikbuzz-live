@@ -6,10 +6,13 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
+import org.springframework.transaction.event.TransactionPhase;
+import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.socket.*;
 import org.springframework.web.socket.handler.TextWebSocketHandler;
 import org.springframework.web.socket.adapter.NativeWebSocketSession;
@@ -50,6 +53,16 @@ final class MatchSocket extends TextWebSocketHandler {
         }
     }
 
+    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
+    void chatCommitted(CommittedChat event) {
+        for (var fan : fans.values()) {
+            if (fan.sub.id().equals(event.matchId())) {
+                fan.chatQueue.offer(event.payload());
+                fan.wake.offer(true);
+            }
+        }
+    }
+
     @Override
     protected void handlePongMessage(WebSocketSession session, PongMessage message) {
         var fan = fans.get(session.getId());
@@ -82,6 +95,7 @@ final class MatchSocket extends TextWebSocketHandler {
         final WebSocketSession session;
         final SocketConfiguration.Subscription sub;
         final ArrayBlockingQueue<Boolean> wake = new ArrayBlockingQueue<>(1);
+        final ConcurrentLinkedQueue<Object> chatQueue = new ConcurrentLinkedQueue<>();
         volatile long lastPong = System.nanoTime();
         long lastPing = lastPong;
         long cursor;
@@ -154,7 +168,13 @@ final class MatchSocket extends TextWebSocketHandler {
                         if (!session.isOpen()) return;
                         advance(delivery);
                     }
-                    if (page.isEmpty()) wake.poll(2, TimeUnit.SECONDS);
+                    if (ready) {
+                        Object chatMsg;
+                        while (session.isOpen() && (chatMsg = chatQueue.poll()) != null) {
+                            send(chatMsg);
+                        }
+                    }
+                    if (page.isEmpty() && chatQueue.isEmpty()) wake.poll(2, TimeUnit.SECONDS);
                 }
             } catch (InterruptedException interrupted) {
                 Thread.currentThread().interrupt();

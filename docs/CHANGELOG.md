@@ -101,3 +101,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 
 - Added Flyway `V5__predictions.sql`, `Predictions.java`, and `PredictionController.java` implementing `POST /api/matches/{id}/predictions` (`0-5`, `6-10`, `11+`, locked once over starts, 1 per fan per over), automatic post-over scoring (`10` exact, `3` adjacent), `GET /api/matches/{id}/predictions/mine`, and `GET /api/matches/{id}/leaderboard`.
 - Added `PredictionsPanel.tsx` in the Match Centre sidebar with bucket buttons, user picks, and live leaderboard.
+
+## 2026-12-25 · M5 Fan Chat, Rate Limiting & Moderation
+
+- Added Flyway `V6__chat.sql`, `CommittedChat.java`, `ChatModeration.java` (policy filter + optional Gemini classifier), `ChatService.java` (5 msgs / 10s rate limiter, HTTP 422 moderation rejection), and `ChatController.java` (`GET/POST /api/matches/{id}/chat`).
+- Extended `MatchSocket.java` and `matchStream.ts` to broadcast approved chat messages over `/ws` after ball replay without affecting `ball` sequence ordering.
+- Added `ChatPanel.tsx` in the Match Centre sidebar.

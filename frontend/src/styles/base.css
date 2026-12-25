@@ -990,6 +990,48 @@ td small {
 .lb-pts {
   font-family: 'IBM Plex Mono', monospace;
 }
+.chat-panel {
+  margin-top: 18px;
+}
+.chat-feed {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding-right: 4px;
+  margin-bottom: 10px;
+}
+.chat-item {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+  font-size: 13px;
+  display: grid;
+  gap: 2px;
+}
+.chat-item b {
+  font-size: 12px;
+  color: var(--crimsonText);
+}
+.chat-form {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.chat-form input {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  font-size: 14px;
+}
+.chat-form button {
+  width: auto;
+  margin: 0;
+  min-height: 44px;
+  padding: 0 18px;
+}
 .skel-ball-row {
   display: flex;
   align-items: center;

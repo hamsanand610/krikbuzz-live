@@ -81,7 +81,7 @@ const Header = memo(function Header({
 })
 
 function Centre() {
-  const { match: m, status, notice, dismiss, retry, motion } = useMatch()
+  const { match: m, chat, status, notice, dismiss, retry, motion } = useMatch()
   const [tab, setTab] = useState(0),
     [detail, select] = useState<number | string>()
   const [go] = useState(() => (n: number) => {
@@ -143,7 +143,7 @@ function Centre() {
               ) : (
                 <SeriesHub m={m} goLive={() => go(0)} profile={select} />
               )}
-              <Side m={m} select={select} profile={select} />
+              <Side m={m} chat={chat} select={select} profile={select} />
             </div>
             {detail !== undefined && (
               <Dialog
