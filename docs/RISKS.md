@@ -35,3 +35,7 @@ The in-process login limit resets on restart and clients behind Vite share an ad
 ## T09 client limits
 
 A very long cycle with many illegal balls can exceed 384 deliveries. Incomplete history hides aggregate charts. Tab memory holds the authenticated session and score cursor. Reloading fetches a fresh snapshot and requires sign-in again.
+
+## Fan interactions
+
+AI approval requires a supported, eligible free model and private server configuration. Without it chat posting fails closed. The limiter is local to one backend process. History recovery covers the latest 50 messages. Reassess multi-instance limits before scaling. Legacy award reconciliation reads affected cycles on startup and may need batching at larger volumes.

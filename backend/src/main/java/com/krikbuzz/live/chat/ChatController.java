@@ -45,6 +45,10 @@ class ChatController {
     @ResponseStatus(HttpStatus.TOO_MANY_REQUESTS)
     Map<String, String> rateLimited() { return Map.of("error", "rate_limited"); }
 
+    @ExceptionHandler(ChatModeration.Unavailable.class)
+    @ResponseStatus(HttpStatus.SERVICE_UNAVAILABLE)
+    Map<String, String> unavailable() { return Map.of("error", "moderation_unavailable"); }
+
     @ExceptionHandler(ChatService.Moderated.class)
     @ResponseStatus(HttpStatus.UNPROCESSABLE_ENTITY)
     Map<String, String> moderated() { return Map.of("error", "moderation_rejected"); }

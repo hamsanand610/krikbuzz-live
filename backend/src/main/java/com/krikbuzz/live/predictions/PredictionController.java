@@ -36,13 +36,13 @@ class PredictionController {
     @GetMapping("/predictions/mine")
     MyPredictionsResponse mine(@PathVariable String id, @AuthenticationPrincipal Accounts.Identity identity) {
         int cycle = ledger.latestCycle(id);
-        return new MyPredictionsResponse(id, cycle, predictions.mine(id, identity.user().id()));
+        return new MyPredictionsResponse(id, cycle, predictions.mine(id, identity.user().id(), cycle));
     }
 
     @GetMapping("/leaderboard")
     LeaderboardResponse leaderboard(@PathVariable String id) {
         int cycle = ledger.latestCycle(id);
-        return new LeaderboardResponse(id, cycle, predictions.leaderboard(id));
+        return new LeaderboardResponse(id, cycle, predictions.leaderboard(id, cycle));
     }
 
     @ExceptionHandler(MatchLedger.UnknownMatch.class)

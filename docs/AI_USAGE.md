@@ -16,3 +16,7 @@
 
 The participant owns the submission and must understand every submitted line. Future entries should state the task, material assistance, review performed and unresolved limitations. Exclude credentials and private prompts.
 | T09.1 | Gemini (Hydrogen) continued from ChatGPT Codex baseline (`b6ecf7f`) to bundle Fontsource WOFF2 fonts, refine Option D light/dark tokens, upgrade scoreboard/profiles/insights, and fix mobile overlap and touch targets | Verified `npm test` (12/12), `npm run build`, `npm audit --omit=dev` (0 vulnerabilities), and live browser inspection across desktop/mobile light & dark themes; no backend or AI features modified |
+
+## M1–M5 review
+
+Codex reviewed transactions, moderation, socket fan-out and client recovery and added regression tests. The chat integration fixture overrides approval for one fixed test message. It does not verify any external model.

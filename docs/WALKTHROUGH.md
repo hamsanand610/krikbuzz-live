@@ -73,3 +73,11 @@ Prepare a reconnect during an over, a grounded answer and an unsupported questio
 **How does a new score reach the screen?** Start from the snapshot cursor. The socket sends the next delivery and official innings frames. The UI projects player changes, then checks the server snapshot after each over.
 
 **Why do two deliveries share an over label?** Wides and no-balls do not consume legal balls. Sequence numbers identify individual events.
+
+## M1–M5 audit
+
+**Why can a completed innings leave a pick unscored?** An unplayed over has no deliveries. A played over with zero runs has at least one delivery. Only the latter is scored.
+
+**Why does an unavailable classifier stop posting?** A local filter can reject obvious abuse but cannot prove AI approval. A 503 leaves the message out of storage and the stream.
+
+**How do live balls stay responsive?** Each fan has a separate writer and a bounded chat queue. The writer checks persisted balls before sending more chat.

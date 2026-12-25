@@ -5,7 +5,7 @@ import com.krikbuzz.live.scoring.MatchLedger;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -26,39 +26,49 @@ public class ChatService {
     private final MatchLedger ledger;
     private final ChatModeration moderation;
     private final ApplicationEventPublisher events;
-    private final Map<UUID, Deque<Long>> windows = new ConcurrentHashMap<>();
+    private final Map<UUID, Deque<Long>> windows = new HashMap<>();
+    private final TransactionTemplate writes;
 
     public ChatService(JdbcTemplate db, MatchLedger ledger, ChatModeration moderation,
-                       ApplicationEventPublisher events) {
+                       ApplicationEventPublisher events, TransactionTemplate writes) {
+        this.writes = writes;
         this.db = db;
         this.ledger = ledger;
         this.moderation = moderation;
         this.events = events;
     }
 
-    boolean checkRateLimit(UUID accountId, long nowNanos) {
-        if (windows.size() > 4096 && !windows.containsKey(accountId)) windows.clear();
-        Deque<Long> q = windows.computeIfAbsent(accountId, k -> new ArrayDeque<>());
-        synchronized (q) {
-            while (!q.isEmpty() && nowNanos - q.peekFirst() >= WINDOW_NANOS) q.pollFirst();
-            if (q.size() >= MAX_PER_WINDOW) return false;
-            q.addLast(nowNanos);
-            return true;
+    synchronized boolean checkRateLimit(UUID accountId, long nowNanos) {
+        if (!windows.containsKey(accountId) && windows.size() >= 4096) {
+            windows.values().removeIf(q -> nowNanos - q.getLast() >= WINDOW_NANOS);
+            if (windows.size() >= 4096) return false;
         }
+        Deque<Long> q = windows.computeIfAbsent(accountId, k -> new ArrayDeque<>());
+        while (!q.isEmpty() && nowNanos - q.peekFirst() >= WINDOW_NANOS) q.pollFirst();
+        if (q.size() >= MAX_PER_WINDOW) return false;
+        q.addLast(nowNanos);
+        return true;
     }
 
-    @Transactional
+    private synchronized boolean reserve(UUID accountId) {
+        return checkRateLimit(accountId, System.nanoTime());
+    }
+
     public ChatMessage post(String matchId, UUID accountId, String displayName, String rawText) {
         if (rawText == null) throw new InvalidMessage();
         String text = rawText.strip();
         if (text.isEmpty() || text.length() > 500) throw new InvalidMessage();
         ledger.latestCycle(matchId);
 
-        if (!checkRateLimit(accountId, System.nanoTime())) throw new RateLimited();
+        if (!reserve(accountId)) throw new RateLimited();
         if (!moderation.isAllowed(text)) throw new Moderated();
 
+        return writes.execute(status -> save(matchId, accountId, displayName, text));
+    }
+
+    private ChatMessage save(String matchId, UUID accountId, String displayName, String text) {
         UUID id = UUID.randomUUID();
-        Instant now = Instant.now();
+        Instant now = Instant.ofEpochMilli(System.currentTimeMillis());
         db.update("""
                 INSERT INTO chat_messages(id, match_id, account_id, display_name, text, created_at)
                 VALUES (?,?,?,?,?,?)
@@ -76,7 +86,7 @@ public class ChatService {
                 SELECT id, match_id, display_name, text, created_at
                 FROM chat_messages
                 WHERE match_id=?
-                ORDER BY created_at DESC
+                ORDER BY created_at DESC, id DESC
                 LIMIT 50
                 """, (r, i) -> new ChatMessage(
                 "chat",

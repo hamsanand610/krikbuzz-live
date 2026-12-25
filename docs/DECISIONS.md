@@ -22,3 +22,7 @@
 | D18 | Project current-cycle data from the snapshot plus ordered socket messages | Avoid reloading the ledger per ball | Keep 384 deliveries and reconcile at over boundaries and reconnects. Reject stale snapshots |
 
 D01–D04 record approved design direction. Implementation and provider choices remain pending. Record any change with its task, evidence and trade-off.
+
+## M1–M5 review
+
+Lock the match row before checking the current cycle and over. Settle points synchronously in the same transaction as the closing ball. On startup, reconcile legacy pending and zero-run records against played overs. Chat uses a separate short transaction after moderation. Each socket prioritises delivery pages, sends at most one chat per empty page and reconnects on overflow.

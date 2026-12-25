@@ -135,3 +135,15 @@ Local browser observed connected streaming, score changes, innings transition, c
 | Dependency advisories | PASS | `npm audit --omit=dev` reported 0 vulnerabilities. |
 | Font loading & live UI | PASS | Browser verification on `http://127.0.0.1:5173/` confirmed HTTP 200 WOFF2 font loads (`Manrope Variable`, `Barlow Condensed`, `IBM Plex Mono`), zero console/page errors, zero horizontal overflow at `1366x768` and `390x844`, light/dark theme persistence, separated Insights legend/over summary, player profile modal, sign-in modal, and non-overlapping mobile mini scoreboard. |
 | Auth live submission | NOT RUN | Sign-in/create-account modal rendering verified; live credential submission and forced network-drop browser test remain open. |
+
+## M1–M5 regression audit from 26ab8bd
+
+Isolated PostgreSQL 17.12 on 127.0.0.1:55439, disposable role and database per T05, fresh schemas, JDK 25 and Maven Wrapper offline clean verify. All 31 tests passed, zero skipped, including 17 PostgreSQL integration tests. Frontend npm test passed 13/13 and npm run build passed with type checking.
+
+- M1 full Spring MockMvc with PostgreSQL verified signup, login, expiry, logout, session revocation, BCrypt, role restrictions and admin simulation. Real HTTP signup and logout also exercised with chat.
+- M2 exact health response, match list, ordered REST replay, extras, wickets, overs, rates, rollover and restored state passed. Spring Boot and Vite started against isolated storage. The direct and proxied health checks passed.
+- M3 real sockets measured database insertion to receipt. SocketIntegrationTest recorded 500 samples across 50 clients with one additional non-reading peer, p95 172 ms, p99 234 ms and max 236 ms. Ordered replay after restart, concurrent writes and cleanup passed. Separately, node scripts/test-websocket.mjs 8080 measured the running simulator with 50 clients across ten deliveries, p95 76 ms, p99 77 ms and max 93 ms. No missing, duplicate or out-of-order deliveries observed. Local samples only.
+- M4 concurrent duplicate prevention, locking from the opening wide, committed awards before ranking reads, partial and unplayed overs, innings and cycle transitions and legacy recovery passed.
+- M5 two authenticated HTTP senders and two public WebSockets verified persisted chat alongside balls, 422 for abuse, 503 for missing provider, 429 on the sixth message and no rejected text stored or received. Only approval of a fixed message was stubbed. Unit tests covered strictly parsed fixtures, timeout, quota failure, per-user expiry and reconnect merges.
+
+BLOCKED: the persistent launcher reported port 55432 occupied. Browser access to the isolated Vite instance timed out, so mobile, desktop and two-browser chat were not verified. No live AI credentials or confirmed free model. Fresh npm audit failed with registry DNS ENOTFOUND, and no Maven advisory scanner was available. No dependencies changed.

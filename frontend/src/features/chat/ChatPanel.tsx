@@ -32,6 +32,8 @@ export function ChatPanel({ matchId, messages }: { matchId: string; messages: Ch
         setText('')
       } else if (res.status === 422) {
         setError('Message blocked by moderation policy.')
+      } else if (res.status === 503) {
+        setError('Moderation unavailable. Message not sent.')
       } else if (res.status === 429) {
         setError('Slow down — max 5 messages per 10 seconds.')
       } else {

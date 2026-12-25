@@ -12,7 +12,7 @@
     "typecheck": "tsc --noEmit",
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test src/features/health/checkHealth.test.mjs src/shared/api/matchStream.test.mjs src/shared/api/auth.test.mjs src/features/match/model.test.mjs"
+    "test": "node --experimental-strip-types --test src/features/health/checkHealth.test.mjs src/shared/api/matchStream.test.mjs src/shared/api/auth.test.mjs src/features/match/model.test.mjs src/features/chat/history.test.mjs"
   },
   "dependencies": {
     "@fontsource-variable/manrope": "6.0.0",

@@ -226,7 +226,7 @@ export function Side({
           ))}
         </div>
       </section>
-      <PredictionsPanel m={m} />
+      <PredictionsPanel key={m.cycle} m={m} />
       <ChatPanel matchId={m.id} messages={chat} />
     </aside>
   )

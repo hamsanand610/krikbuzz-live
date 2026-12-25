@@ -107,3 +107,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added Flyway `V6__chat.sql`, `CommittedChat.java`, `ChatModeration.java` (policy filter + optional Gemini classifier), `ChatService.java` (5 msgs / 10s rate limiter, HTTP 422 moderation rejection), and `ChatController.java` (`GET/POST /api/matches/{id}/chat`).
 - Extended `MatchSocket.java` and `matchStream.ts` to broadcast approved chat messages over `/ws` after ball replay without affecting `ball` sequence ordering.
 - Added `ChatPanel.tsx` in the Match Centre sidebar.
+
+## M1–M5 regression fixes
+
+- Coupled over settlement to delivery commit, excluded unplayed overs and removed writes from ranking reads.
+- Required explicit model approval, isolated moderation from storage, bounded socket queues and retained active users' rate windows.
+- Merged live chat with reconnect history without replacing newer messages. Preserved existing styling.

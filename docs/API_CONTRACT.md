@@ -42,3 +42,9 @@ Each ball carries type, seq, matchId, recordedAt (database insertion time in epo
 ## Open design work
 
 The exact user fields, score payloads, unspecified response bodies, error formats beyond stated rules and additional event types remain undecided. Document extensions separately and add only necessary, compatible endpoints. Never replace a required name or shape.
+
+## Local M4 and M5 extensions
+
+Overs are one-based. The first delivery, including a wide or no-ball, closes that over. Duplicate or late submissions return 409. GET /api/matches/:id/predictions/mine requires a session. Null points mean pending or unplayed. Only scored entries count toward the current cycle leaderboard, ordered by points, exact hits, fewer scored picks, name and account ID.
+
+Public GET /api/matches/:id/chat returns the latest 50 messages in chronological order. A valid session is required to POST. Success returns 201 and a chat frame after commit. A rejected message returns 422, the sixth attempt within ten seconds returns 429, and missing or inconclusive moderation returns 503. Reconnect clients merge history by ID after ready.

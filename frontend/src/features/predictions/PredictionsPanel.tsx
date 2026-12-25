@@ -47,7 +47,8 @@ export function PredictionsPanel({ m }: { m: Match }) {
   }
 
   async function refreshMine() {
-    if (!auth.user) {
+    const owner = auth.user
+    if (!owner) {
       setMine([])
       return
     }
@@ -55,7 +56,7 @@ export function PredictionsPanel({ m }: { m: Match }) {
       const res = await auth.request('/api/matches/' + m.id + '/predictions/mine')
       if (res.ok) {
         const data = (await res.json()) as { predictions: MyPrediction[] }
-        setMine(data.predictions)
+        if (owner === auth.user) setMine(data.predictions)
       }
     } catch {
       /* ignore transient fetch failure */
@@ -65,6 +66,8 @@ export function PredictionsPanel({ m }: { m: Match }) {
   useEffect(() => {
     const stop = auth.subscribe((u) => {
       setUser(u)
+      setMine([])
+      setMsg('')
       void refreshMine()
     })
     return () => {
@@ -151,7 +154,9 @@ export function PredictionsPanel({ m }: { m: Match }) {
               <span>
                 Inn {p.innings} · Ov {p.over} ({p.bucket})
               </span>
-              <b>{p.points === null ? 'Pending' : '+' + p.points + ' pts'}</b>
+              <b>{p.points !== null
+                ? '+' + p.points + ' pts'
+                : m.innings[p.innings - 1]?.complete ? 'Not played' : 'Pending'}</b>
             </div>
           ))}
         </div>
@@ -160,7 +165,7 @@ export function PredictionsPanel({ m }: { m: Match }) {
       <div className="leaderboard-box">
         <span className="eyebrow">Live leaderboard</span>
         {!board.length ? (
-          <p className="empty">No predictions yet this cycle.</p>
+          <p className="empty">No scored predictions yet this cycle.</p>
         ) : (
           <ol className="lb-list">
             {board.slice(0, 5).map((entry) => (

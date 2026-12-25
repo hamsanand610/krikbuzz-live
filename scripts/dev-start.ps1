@@ -6,7 +6,7 @@ $lock = Lock-Launcher
 $started = [Collections.Generic.List[string]]::new()
 $saved = @{}
 try {
-  foreach ($item in Get-ChildItem Env: | Where-Object Name -Match '^(PG|SPRING_|JWT_SECRET|AI_API_KEY|VITE_API_BASE_URL)') {
+  foreach ($item in Get-ChildItem Env: | Where-Object Name -Match '^(PG|SPRING_|JWT_SECRET|GEMINI_API_KEY|AI_API_KEY|VITE_API_BASE_URL)') {
     $saved[$item.Name] = $item.Value
     [Environment]::SetEnvironmentVariable($item.Name, $null)
   }
@@ -69,8 +69,9 @@ try {
     Invoke-WithPassword 'SPRING_DATASOURCE_PASSWORD' {
       try {
         $env:JWT_SECRET = $saved['JWT_SECRET']
+        $env:GEMINI_API_KEY = $saved['GEMINI_API_KEY']
         Invoke-WithSigningKey { Start-Owned backend $java $runtime $options 8080 }
-      } finally { $env:JWT_SECRET = $null }
+      } finally { $env:JWT_SECRET = $null; $env:GEMINI_API_KEY = $null }
     }
   }
   Wait-Ready backend { Test-Web 8080 }

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { base } from '../../shared/api/config'
 import { matchStream, type ChatEvent } from '../../shared/api/matchStream'
+import { mergeChat } from '../chat/history'
 import { advance, plural, type Ball, type Match } from './model'
 
 export function useMatch() {
@@ -43,6 +44,14 @@ export function useMatch() {
         syncing = false
       }
     }
+    async function syncChat() {
+      try {
+        const { messages } = (await get('/matches/demo/chat')) as { messages: ChatEvent[] }
+        if (!signal.aborted) setChat((prev) => mergeChat(prev, messages))
+      } catch {
+        /* Retain received messages until the next connection. */
+      }
+    }
     async function start() {
       setStatus('connecting')
       const first = await snapshot()
@@ -57,6 +66,7 @@ export function useMatch() {
           live = value === 'live'
           setStatus(value)
           if (live) {
+            void syncChat()
             if (connected) void reconcile()
             queueMicrotask(() => {
               connected = true
@@ -74,7 +84,7 @@ export function useMatch() {
         },
         onChat(msg) {
           if (signal.aborted) return
-          setChat((prev) => (prev.some((x) => x.id === msg.id) ? prev : [...prev, msg].slice(-50)))
+          setChat((prev) => mergeChat(prev, [msg]))
         },
         onRecovered(summary) {
           if (connected)
@@ -99,12 +109,6 @@ export function useMatch() {
         history: [...prior, ...state.history.filter((b) => b.seq > first.lastSeq)].slice(-384),
       }
       setMatch(state)
-      try {
-        const chatRes = (await get('/matches/demo/chat')) as { messages: ChatEvent[] }
-        if (!signal.aborted) setChat(chatRes.messages.slice(-50))
-      } catch {
-        /* Chat history is optional if unavailable during initial load. */
-      }
     }
     void start().catch(() => {
       if (!signal.aborted) {

@@ -6,6 +6,7 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
+import org.springframework.context.ApplicationEventPublisher;
 import java.util.random.RandomGenerator;
 import java.util.function.Function;
 
@@ -26,7 +27,14 @@ public class MatchLedger {
 
     private final JdbcTemplate db;
 
-    public MatchLedger(JdbcTemplate db) { this.db = db; }
+    private final ApplicationEventPublisher events;
+
+    public record OverEnded(String matchId, int cycle, int innings, int over, int runs) {}
+
+    public MatchLedger(JdbcTemplate db, ApplicationEventPublisher events) {
+        this.db = db;
+        this.events = events;
+    }
 
     private Ball readBall(ResultSet row, int index) throws SQLException {
         String out = row.getString("dismissal");
@@ -220,14 +228,15 @@ public class MatchLedger {
         int cycle = latest(id);
         int overs = db.queryForObject("SELECT overs FROM matches WHERE id=?", Integer.class, id);
         var teams = teams(id, cycle);
-        Score score = replay(teams, overs, history(id, cycle));
+        var balls = history(id, cycle);
+        Score score = replay(teams, overs, balls);
         if (score.current().complete()) {
             nextCycle(id, ++cycle);
             score = new Score(teams, overs);
         }
         var before = score.current();
         Outcome outcome = choose.apply(before);
-        score.play(outcome);
+        var after = score.play(outcome);
         long seq = Math.incrementExact(last);
         db.update("""
                 INSERT INTO deliveries(match_id,seq,event_id,cycle,innings_no,striker,partner,bowler,
@@ -237,6 +246,17 @@ public class MatchLedger {
                 before.bowler(), outcome.bat(), outcome.extra().name(), outcome.additional(),
                 outcome.dismissal() == null ? null : outcome.dismissal().name());
         db.update("UPDATE matches SET last_seq=? WHERE id=?", seq, id);
+        if (after.complete() || (outcome.legal() && after.legalBalls() % 6 == 0)) {
+            int over = before.legalBalls() / 6 + 1;
+            int runs = outcome.total();
+            int legal = 0;
+            for (var prior : balls) {
+                if (prior.cycle() != cycle || prior.innings() != before.innings()) continue;
+                if (legal / 6 + 1 == over) runs += prior.runs();
+                if (prior.legal()) legal++;
+            }
+            events.publishEvent(new OverEnded(id, cycle, before.innings(), over, runs));
+        }
         return new Ball(seq, cycle, before.innings(), before.striker(), before.nonStriker(),
                 before.bowler(), outcome, outcome.total(), outcome.legal());
     }

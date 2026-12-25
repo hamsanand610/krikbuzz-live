@@ -112,3 +112,28 @@ Reviewed memory-only authentication, rendered text, stream cleanup, duplicate ha
 ## T09.1 · Premium visual refinement · 25 December 2026
 
 Implemented T09.1 on top of `b6ecf7f` without altering backend APIs or scoring logic. Bundled self-hosted Fontsource WOFF2 fonts, refined light/dark colour tokens and orange accents, upgraded scoreboard hierarchy, player profile cards, Insights legend/over-strip, and mobile momentum/mini-strip positioning. Verified `npm test` (12/12), `npm run build`, `npm audit --omit=dev` (0 vulnerabilities), and live localhost browser rendering across desktop (`1366x768`) and mobile (`390x844`) in light and dark modes.
+
+## M1–M5 correctness audit
+
+- Task ID: M1–M5 review from 26ab8bd
+- Objective: verify the approved local match centre and repair scoring and chat.
+- Scope: existing modules only. No M6 work or deployment.
+- Affected requirements: M1 through M5.
+- Files changed: backend chat, predictions, MatchLedger, MatchSocket and tests, frontend feed, fan panels, history and tests, package test command, launcher, socket probe, environment example and engineering records.
+- Requirements audit: M1–M4 passed locally. M5 external approval pending.
+- Security review: checked server roles, input handling, header-only provider key, error handling and frontend bundle. Advisory checks blocked.
+- Code quality review: removed write-on-read behaviour and unbounded queues. No added dependencies.
+- Architecture review: synchronous transactional over settlement and separate post-moderation writes.
+- API contract review: original methods and payloads retained. Documented failure responses.
+- Automated testing: 31 backend and 13 frontend tests passed.
+- Regression testing: isolated PostgreSQL, Flyway, HTTP, restart, sockets and builds passed.
+- Performance review: 50 clients, 93 ms maximum on running simulator. Separate integration run peaked at 236 ms.
+- UI and accessibility review: styling unchanged. Browser timeout prevented visual and accessibility checks.
+- Cost review: INR 0, no external inference or billing.
+- Documentation review: updated matrix, decisions, risks, API, test report and walkthrough.
+- Git review: local checkpoint with no-reply author. Proposed message “Fix atomic over awards and fail closed on unverified fan chat”.
+- Findings and fixes: locked submissions, excluded unplayed overs, restored missed awards, bounded chat fan-out and merged reconnect history.
+- Residual risks: provider eligibility and genuine model responses, browser regression and fresh dependency advisories remain unverified.
+- Verification evidence: see TEST_REPORT, M1–M5 regression audit.
+- Walkthrough preparation: see three fan interaction questions in WALKTHROUGH.
+- Final task status: PARTIAL

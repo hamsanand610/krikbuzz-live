@@ -1,6 +1,10 @@
 package com.krikbuzz.live.scoring;
 
 import java.net.URI;
+import com.krikbuzz.live.chat.ChatModeration;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import static org.mockito.Mockito.doAnswer;
 import java.net.http.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -19,7 +23,7 @@ import tools.jackson.databind.ObjectMapper;
 import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-        properties = "krikbuzz.simulator.enabled=false")
+        properties = {"krikbuzz.simulator.enabled=false", "GEMINI_API_KEY="})
 @EnabledIfEnvironmentVariable(named = "KRIKBUZZ_TEST_PG", matches = "true")
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
 class SocketIntegrationTest {
@@ -34,6 +38,7 @@ class SocketIntegrationTest {
         config.add("spring.datasource.password", () -> System.getenv("KRIKBUZZ_TEST_PASSWORD"));
     }
 
+    @MockitoSpyBean ChatModeration moderation;
     @LocalServerPort int port;
     @Autowired MatchSocket hub;
     @Autowired MatchLedger ledger;
@@ -65,6 +70,7 @@ class SocketIntegrationTest {
         final List<Long> sequences = new CopyOnWriteArrayList<>();
         final List<Long> delays = new CopyOnWriteArrayList<>();
         final StringBuilder parts = new StringBuilder();
+        final List<String> chats = new CopyOnWriteArrayList<>();
         volatile boolean ready;
         volatile JsonNode last;
         volatile int closed;
@@ -84,6 +90,7 @@ class SocketIntegrationTest {
                 var row = json.readTree(parts.toString());
                 parts.setLength(0);
                 if ("ready".equals(row.get("type").asString())) ready = true;
+                else if ("chat".equals(row.get("type").asString())) chats.add(row.get("text").asString());
                 else {
                     assertEquals("ball", row.get("type").asString());
                     last = row;
@@ -182,5 +189,62 @@ class SocketIntegrationTest {
             assertEquals(ledger.matches().getFirst().innings().getFirst().runs(),
                     fan.last.get("innings").get(0).get("runs").asInt());
         }
+    }
+
+    private String post(String path, String token, Map<String, Object> input, int expected) throws Exception {
+        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + "/api/" + path))
+                .timeout(java.time.Duration.ofSeconds(8))
+                .header("Content-Type", "application/json");
+        if (token != null) request.header("Authorization", "Bearer " + token);
+        var response = client.send(request.POST(HttpRequest.BodyPublishers.ofString(
+                json.writeValueAsString(input))).build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(expected, response.statusCode());
+        return response.body();
+    }
+
+    private String signup(String name) throws Exception {
+        return json.readTree(post("auth/signup", null, Map.of("email", name + "@example.org",
+                "name", name, "password", UUID.randomUUID().toString()), 200)).get("token").asString();
+    }
+
+    @Test @Order(4)
+    void chatAlongsideScoringWithStubbedApprovals() throws Exception {
+        var health = client.send(HttpRequest.newBuilder(URI.create(
+                "http://127.0.0.1:" + port + "/api/health")).GET().build(), HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, health.statusCode());
+        assertEquals("{\"status\":\"ok\"}", health.body());
+        var a = signup("alpha");
+        var b = signup("bravo");
+        String chat = "matches/demo/chat";
+        long start = ledger.cursor("demo");
+        var left = new Fan(start);
+        var right = new Fan(start);
+        await(() -> left.ready && right.ready);
+        post(chat, null, Map.of("text", "Hello"), 403);
+        post(chat, b, Map.of("text", "You idiot"), 422);
+        post(chat, b, Map.of("text", "Missing provider"), 503);
+        // Stub only the allow decision. Use actual Spring security, database and socket writers.
+        doAnswer(invocation -> {
+            assertFalse(TransactionSynchronizationManager.isActualTransactionActive());
+            return true;
+        }).when(moderation).isAllowed("Good bowling");
+        var pick = Map.<String, Object>of("innings", 2, "over", 20, "bucket", "0-5");
+        post("matches/demo/predictions", a, pick, 201);
+        post("matches/demo/predictions", a, pick, 409);
+        for (int i = 0; i < 5; i++) {
+            post(chat, a, Map.of("text", "Good bowling"), 201);
+            if (i == 2) tick();
+        }
+        post(chat, a, Map.of("text", "Good bowling"), 429);
+        post(chat, b, Map.of("text", "Good bowling"), 201);
+        tick();
+        for (var fan : List.of(left, right)) {
+            await(() -> fan.chats.size() >= 6 && fan.sequences.size() >= 2);
+            assertEquals(Collections.nCopies(6, "Good bowling"), fan.chats);
+            assertEquals(List.of(start + 1, start + 2), fan.sequences);
+        }
+        assertEquals(Collections.nCopies(6, "Good bowling"), db.queryForList("SELECT text FROM chat_messages", String.class));
+        post("auth/logout", a, Map.of(), 204);
+        post(chat, a, Map.of("text", "Good bowling"), 401);
     }
 }

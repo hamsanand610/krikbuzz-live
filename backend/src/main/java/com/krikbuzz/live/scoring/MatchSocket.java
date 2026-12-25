@@ -6,7 +6,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 import org.springframework.context.event.EventListener;
@@ -57,7 +56,7 @@ final class MatchSocket extends TextWebSocketHandler {
     void chatCommitted(CommittedChat event) {
         for (var fan : fans.values()) {
             if (fan.sub.id().equals(event.matchId())) {
-                fan.chatQueue.offer(event.payload());
+                if (!fan.chatQueue.offer(event.payload())) fan.overflow = true;
                 fan.wake.offer(true);
             }
         }
@@ -95,7 +94,8 @@ final class MatchSocket extends TextWebSocketHandler {
         final WebSocketSession session;
         final SocketConfiguration.Subscription sub;
         final ArrayBlockingQueue<Boolean> wake = new ArrayBlockingQueue<>(1);
-        final ConcurrentLinkedQueue<Object> chatQueue = new ConcurrentLinkedQueue<>();
+        final ArrayBlockingQueue<Object> chatQueue = new ArrayBlockingQueue<>(50);
+        volatile boolean overflow;
         volatile long lastPong = System.nanoTime();
         long lastPing = lastPong;
         long cursor;
@@ -150,7 +150,7 @@ final class MatchSocket extends TextWebSocketHandler {
                 if (session instanceof NativeWebSocketSession nativeSocket) {
                     var connection = nativeSocket.getNativeSession(jakarta.websocket.Session.class);
                     if (connection != null) {
-                        connection.getUserProperties().put("org.apache.tomcat.websocket.BLOCKING_SEND_TIMEOUT", 3000L);
+                        connection.getUserProperties().put("org.apache.tomcat.websocket.BLOCKING_SEND_TIMEOUT", 750L);
                         connection.setMaxIdleTimeout(60000);
                     }
                 }
@@ -168,9 +168,13 @@ final class MatchSocket extends TextWebSocketHandler {
                         if (!session.isOpen()) return;
                         advance(delivery);
                     }
-                    if (ready) {
+                    if (overflow) {
+                        close(CloseStatus.SERVICE_OVERLOAD);
+                        return;
+                    }
+                    if (ready && page.isEmpty()) {
                         Object chatMsg;
-                        while (session.isOpen() && (chatMsg = chatQueue.poll()) != null) {
+                        if (session.isOpen() && (chatMsg = chatQueue.poll()) != null) {
                             send(chatMsg);
                         }
                     }

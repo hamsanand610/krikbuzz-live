@@ -1,14 +1,14 @@
 package com.krikbuzz.live.predictions;
 
-import com.krikbuzz.live.scoring.CommittedDelivery;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
 import com.krikbuzz.live.scoring.MatchLedger;
 import java.util.*;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionPhase;
-import org.springframework.transaction.event.TransactionalEventListener;
+import org.springframework.context.event.EventListener;
+import org.springframework.transaction.annotation.Propagation;
 
 @Service
 public class Predictions {
@@ -52,7 +52,7 @@ public class Predictions {
     public Prediction submit(String matchId, UUID accountId, int innings, int over, String bucket) {
         bucketIndex(bucket);
         if (innings < 1 || innings > 2 || over < 1) throw new InvalidPrediction();
-        int cycle = ledger.latestCycle(matchId);
+        int cycle = lockCycle(matchId);
         var state = ledger.cycleState(matchId, cycle);
         if (over > state.overs()) throw new InvalidPrediction();
 
@@ -86,59 +86,70 @@ public class Predictions {
         return new Prediction(id, matchId, cycle, innings, over, bucket, null, null);
     }
 
+    // Serialize against both manual appends and the simulator's durable claim.
+    private int lockCycle(String matchId) {
+        if (db.queryForList("SELECT id FROM matches WHERE id=? FOR UPDATE", String.class, matchId).isEmpty()) {
+            throw new MatchLedger.UnknownMatch();
+        }
+        return ledger.latestCycle(matchId);
+    }
+
+    @EventListener
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void settle(MatchLedger.OverEnded end) {
+        award(end.matchId(), end.cycle(), end.innings(), end.over(), end.runs());
+    }
+
+    // Recover legacy pending awards and undo zero-run awards for overs never played.
+    @EventListener(ApplicationReadyEvent.class)
     @Transactional
-    public void scoreCompletedOvers(String matchId, int cycle) {
+    public void recover() {
+        var cycles = db.query("""
+                SELECT DISTINCT match_id, cycle FROM predictions
+                WHERE points IS NULL OR actual_runs=0 ORDER BY match_id, cycle
+                """, (r, i) -> Map.entry(r.getString(1), r.getInt(2)));
+        for (var cycle : cycles) {
+            lockCycle(cycle.getKey());
+            settlePending(cycle.getKey(), cycle.getValue());
+        }
+    }
+
+    private void settlePending(String matchId, int cycle) {
+        record Over(int innings, int number) {}
         var pending = db.query("""
                 SELECT DISTINCT innings_no, over_no FROM predictions
-                WHERE match_id=? AND cycle=? AND points IS NULL
-                """, (r, i) -> new int[] { r.getInt(1), r.getInt(2) }, matchId, cycle);
+                WHERE match_id=? AND cycle=? AND (points IS NULL OR actual_runs=0)
+                """, (r, i) -> new Over(r.getInt(1), r.getInt(2)), matchId, cycle);
         if (pending.isEmpty()) return;
-
         var state = ledger.cycleState(matchId, cycle);
-        var balls = ledger.cycleHistory(matchId, cycle);
-
-        Map<Integer, Integer> runsByKey = new HashMap<>();
-        Map<Integer, Integer> legalByInnings = new HashMap<>();
-        for (var b : balls) {
-            int inn = b.innings();
-            int priorLegal = legalByInnings.getOrDefault(inn, 0);
-            int overNo = (priorLegal / 6) + 1;
-            int key = inn * 100 + overNo;
-            runsByKey.merge(key, b.runs(), Integer::sum);
-            if (b.legal()) legalByInnings.put(inn, priorLegal + 1);
+        Map<Over, Integer> totals = new HashMap<>();
+        int[] legal = new int[3];
+        for (var ball : ledger.cycleHistory(matchId, cycle)) {
+            int innings = ball.innings();
+            totals.merge(new Over(innings, legal[innings] / 6 + 1), ball.runs(), Integer::sum);
+            if (ball.legal()) legal[innings]++;
         }
-
-        for (int[] target : pending) {
-            int inn = target[0];
-            int overNo = target[1];
-            var frame = state.frames().size() >= inn ? state.frames().get(inn - 1) : null;
-            if (frame == null) continue;
-            boolean overDone = frame.complete() || frame.legalBalls() >= overNo * 6;
-            if (!overDone) continue;
-
-            int actualRuns = runsByKey.getOrDefault(inn * 100 + overNo, 0);
-            var rows = db.query("""
-                    SELECT id, bucket FROM predictions
-                    WHERE match_id=? AND cycle=? AND innings_no=? AND over_no=? AND points IS NULL
-                    """, (r, i) -> Map.entry(UUID.fromString(r.getString(1)), r.getString(2)),
-                    matchId, cycle, inn, overNo);
-            for (var row : rows) {
-                int pts = scorePoints(row.getValue(), actualRuns);
-                db.update("UPDATE predictions SET actual_runs=?, points=? WHERE id=?",
-                        actualRuns, pts, row.getKey());
-            }
+        for (var over : pending) {
+            if (state.frames().size() < over.innings()) continue;
+            var frame = state.frames().get(over.innings() - 1);
+            if (!frame.complete() && frame.legalBalls() < over.number() * 6) continue;
+            award(matchId, cycle, over.innings(), over.number(), totals.get(over));
         }
     }
 
-    @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void onDelivery(CommittedDelivery event) {
-        scoreCompletedOvers(event.matchId(), event.ball().cycle());
+    private void award(String matchId, int cycle, int innings, int over, Integer runs) {
+        for (String bucket : BUCKETS) {
+            Integer points = runs == null ? null : scorePoints(bucket, runs);
+            db.update("""
+                    UPDATE predictions SET actual_runs=?, points=?
+                    WHERE match_id=? AND cycle=? AND innings_no=? AND over_no=? AND bucket=?
+                    AND (actual_runs, points) IS DISTINCT FROM (?, ?)
+                    """, runs, points, matchId, cycle, innings, over, bucket, runs, points);
+        }
     }
 
-    @Transactional
-    public List<LeaderboardEntry> leaderboard(String matchId) {
-        int cycle = ledger.latestCycle(matchId);
-        scoreCompletedOvers(matchId, cycle);
+    @Transactional(readOnly = true)
+    public List<LeaderboardEntry> leaderboard(String matchId, int cycle) {
         var rows = db.query("""
                 SELECT a.display_name,
                        COALESCE(SUM(p.points), 0) AS total_points,
@@ -146,9 +157,9 @@ public class Predictions {
                        COUNT(*) FILTER (WHERE p.points = 10) AS exact_hits
                 FROM predictions p
                 JOIN accounts a ON a.id = p.account_id
-                WHERE p.match_id=? AND p.cycle=?
+                WHERE p.match_id=? AND p.cycle=? AND p.points IS NOT NULL
                 GROUP BY a.id, a.display_name
-                ORDER BY total_points DESC, exact_hits DESC, total_predictions ASC, a.display_name ASC
+                ORDER BY total_points DESC, exact_hits DESC, total_predictions ASC, a.display_name ASC, a.id
                 LIMIT 50
                 """, (r, i) -> new Object[] {
                 r.getString(1), r.getInt(2), r.getInt(3), r.getInt(4)
@@ -161,10 +172,8 @@ public class Predictions {
         return result;
     }
 
-    @Transactional
-    public List<Prediction> mine(String matchId, UUID accountId) {
-        int cycle = ledger.latestCycle(matchId);
-        scoreCompletedOvers(matchId, cycle);
+    @Transactional(readOnly = true)
+    public List<Prediction> mine(String matchId, UUID accountId, int cycle) {
         return db.query("""
                 SELECT id, match_id, cycle, innings_no, over_no, bucket, actual_runs, points
                 FROM predictions
