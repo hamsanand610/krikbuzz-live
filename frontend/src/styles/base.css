@@ -1049,6 +1049,74 @@ td small {
   min-height: 44px;
   padding: 0 18px;
 }
+.ask-panel {
+  margin-top: 18px;
+}
+.ask-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.ask-chip {
+  min-height: 32px;
+  padding: 4px 10px;
+  border-radius: 99px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+}
+.ask-chip:hover:not(:disabled) {
+  border-color: var(--crimson);
+  color: var(--crimsonText);
+}
+.ask-history {
+  display: grid;
+  gap: 8px;
+  max-height: 220px;
+  overflow-y: auto;
+  margin-bottom: 10px;
+}
+.ask-turn {
+  display: grid;
+  gap: 4px;
+}
+.ask-q {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--crimsonText);
+}
+.ask-a {
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+  font-size: 13px;
+}
+.ask-a p {
+  margin: 0 0 4px;
+}
+.ask-a small {
+  font-size: 11px;
+}
+.ask-typing {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.typing-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.typing-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--crimson);
+}
 .skel-ball-row {
   display: flex;
   align-items: center;

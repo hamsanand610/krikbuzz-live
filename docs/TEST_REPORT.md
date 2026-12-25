@@ -215,3 +215,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Provider outage & recovery | PASS | `Stop-Owned llama` -> `OUTAGE_BALLS=3` -> restarted `llama-server` -> `RECOVERED_COUNT=3`. |
 | 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 44 ms`, `p99: 87 ms`, `max: 97 ms`. |
 | Frontend & advisories | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS, `npm audit --omit=dev` 0 vulnerabilities. |
+
+## M6b Ask the Match · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| AI runtime & dev-status | PASS | `dev-status.ps1`: PostgreSQL 55432 `True`, Llama.cpp 8091 `True`, Backend 8080 `True`, Frontend 5173 `True`. |
+| 50-question Ask the Match suite | PASS | `test-ask50.mjs`: `32/35` supported answered (`3` transient busy/unavailable), `10/10` unsupported refused, `5/5` prompt-injection refused, **0 invented numbers**. |
+| 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 33 ms`, `p99: 39 ms`, `max: 47 ms`. |
+| Backend & frontend tests | PASS | Backend unit tests (`AskServiceTest`, `CommentaryServiceTest`, `ChatModerationTest`, `PredictionsTest`, `ScoreTest`, `HealthContractTest`) passed in `dev-start.ps1` (14 PG integration tests skipped without `KRIKBUZZ_TEST_PG=true`); frontend `npm test` 13/13 PASS, `vite build` 473ms PASS, `npm audit --omit=dev` 0 vulnerabilities. |

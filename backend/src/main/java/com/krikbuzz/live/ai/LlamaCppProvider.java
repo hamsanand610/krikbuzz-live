@@ -83,4 +83,33 @@ public class LlamaCppProvider implements AiProvider {
         String content = root.path("choices").path(0).path("message").path("content").asText("");
         return content.replaceAll("\\s+", " ").replaceAll("^\"|\"$", "").strip();
     }
+
+    @Override
+    public String answerQuestion(String question, String verifiedFacts) throws Exception {
+        if (!enabled) throw new IllegalStateException("LlamaCpp provider disabled");
+        String system = "Answer the cricket question in 1-2 short sentences using ONLY the provided Verified Facts. "
+                + "Preserve every number and name exactly. Never invent any statistics or outside facts.";
+        String user = "Verified Facts: " + verifiedFacts + "\nQuestion: " + question;
+        String body = json.writeValueAsString(Map.of(
+                "messages", List.of(
+                        Map.of("role", "system", "content", system),
+                        Map.of("role", "user", "content", user)),
+                "temperature", 0.1,
+                "repeat_penalty", 1.1,
+                "stop", List.of("\n\n"),
+                "max_tokens", 72));
+        var req = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/v1/chat/completions"))
+                .timeout(Duration.ofSeconds(5))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        var res = http.send(req, HttpResponse.BodyHandlers.ofString());
+        if (res.statusCode() != 200) {
+            throw new IllegalStateException("llama-server HTTP " + res.statusCode());
+        }
+        JsonNode root = json.readTree(res.body());
+        String content = root.path("choices").path(0).path("message").path("content").asText("");
+        return content.replaceAll("\\s+", " ").replaceAll("^\"|\"$", "").strip();
+    }
 }

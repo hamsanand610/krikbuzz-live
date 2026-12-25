@@ -3,7 +3,10 @@ package com.krikbuzz.live.scoring;
 import java.math.BigDecimal;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 import org.springframework.context.ApplicationEventPublisher;
@@ -87,6 +90,18 @@ public class MatchLedger {
 
     public record InningsInfo(int innings, int legalBalls, boolean complete) {}
     public record CycleState(int overs, List<InningsInfo> frames) {}
+    public record PlayerStat(String id, String name, String role, String teamName, int innings,
+                             int batRuns, int batBalls, int fours, int sixes, BigDecimal strikeRate,
+                             int bowlWickets, int bowlConceded, int bowlBalls, BigDecimal economy) {}
+    public record InningsDetail(int innings, String teamName, int runs, int wickets, int legalBalls,
+                                String overs, int remainingBalls, Integer target, Integer remainingRuns,
+                                BigDecimal currentRate, BigDecimal requiredRate,
+                                String strikerName, String nonStrikerName, String bowlerName, boolean complete) {}
+    public record BallSummary(long seq, int innings, String overLabel, String bowlerName, String strikerName,
+                              int runs, int bat, String extra, String dismissal) {}
+    public record AskContext(String matchId, int cycle, int overs, String resultText,
+                             List<InningsDetail> innings, List<PlayerStat> players,
+                             List<BallSummary> history) {}
 
     public int latestCycle(String id) {
         if (!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT FROM matches WHERE id=?)",
@@ -145,6 +160,74 @@ public class MatchLedger {
 
     private int latest(String id) {
         return db.queryForObject("SELECT max(cycle) FROM match_cycles WHERE match_id=?", Integer.class, id);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public AskContext askContext(String id) {
+        var match = matches().stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow(UnknownMatch::new);
+        Map<String, String> playerNames = new HashMap<>();
+        Map<String, String> playerRoles = new HashMap<>();
+        Map<String, String> playerTeams = new HashMap<>();
+        Map<String, String> teamNames = new HashMap<>();
+        for (var t : match.teams()) {
+            teamNames.put(t.id(), t.name());
+            for (var p : t.players()) {
+                playerNames.put(p.id(), p.name());
+                playerRoles.put(p.id(), p.role());
+                playerTeams.put(p.id(), t.name());
+            }
+        }
+        var frames = match.innings().stream().map(f -> new InningsDetail(
+                f.innings(), teamNames.getOrDefault(f.team(), f.team()), f.runs(), f.wickets(),
+                f.legalBalls(), f.overs(), f.remainingBalls(), f.target(), f.remainingRuns(),
+                f.currentRate(), f.requiredRate(),
+                playerNames.get(f.striker()), playerNames.get(f.nonStriker()), playerNames.get(f.bowler()),
+                f.complete())).toList();
+
+        List<PlayerStat> stats = new ArrayList<>();
+        for (var f : match.innings()) {
+            for (var t : match.teams()) {
+                for (var p : t.players()) {
+                    var b = match.batting().stream()
+                            .filter(x -> x.innings() == f.innings() && x.player().equals(p.id()))
+                            .findFirst().orElse(null);
+                    var o = match.bowling().stream()
+                            .filter(x -> x.innings() == f.innings() && x.player().equals(p.id()))
+                            .findFirst().orElse(null);
+                    if (b != null || o != null) {
+                        stats.add(new PlayerStat(p.id(), p.name(), p.role(), t.name(), f.innings(),
+                                b == null ? 0 : b.runs(), b == null ? 0 : b.balls(),
+                                b == null ? 0 : b.fours(), b == null ? 0 : b.sixes(),
+                                b == null ? null : b.strikeRate(),
+                                o == null ? 0 : o.wickets(), o == null ? 0 : o.conceded(),
+                                o == null ? 0 : o.balls(), o == null ? null : o.economy()));
+                    }
+                }
+            }
+        }
+
+        var balls = history(id, match.cycle());
+        Map<Integer, Integer> legalCount = new HashMap<>();
+        List<BallSummary> summaries = new ArrayList<>(balls.size());
+        for (var b : balls) {
+            int prior = legalCount.getOrDefault(b.innings(), 0);
+            String label = (prior / 6) + "." + ((prior % 6) + 1);
+            if (b.legal()) legalCount.put(b.innings(), prior + 1);
+            summaries.add(new BallSummary(b.seq(), b.innings(), label,
+                    playerNames.getOrDefault(b.bowler(), b.bowler()),
+                    playerNames.getOrDefault(b.striker(), b.striker()),
+                    b.runs(), b.outcome().bat(), b.outcome().extra().name(),
+                    b.outcome().dismissal() == null ? null : b.outcome().dismissal().name()));
+        }
+
+        String resText = null;
+        var res = match.result();
+        if ("COMPLETE".equals(res.state())) {
+            if (res.winner() == null) resText = "Match tied";
+            else if (res.marginRuns() != null) resText = teamNames.get(res.winner()) + " won by " + res.marginRuns() + " runs";
+            else if (res.marginWickets() != null) resText = teamNames.get(res.winner()) + " won by " + res.marginWickets() + " wickets";
+        }
+        return new AskContext(id, match.cycle(), match.overs(), resText, frames, stats, summaries);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

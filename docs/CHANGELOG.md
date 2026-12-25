@@ -136,3 +136,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Switched `CommentaryWorker.onDelivery` from `@TransactionalEventListener` to `@EventListener` (fixing post-transaction event skips) and added `Semaphore(1, true)` + live-priority repair pausing + `lastQueueWaitMs`/`lastInferenceMs` metrics.
 - Removed unsupported physical action verbs (`drives`, `punches`, `defends`, `leaves`, `oversteps`, etc.) from `CommentaryGrammar.java` and shortened `LlamaCppProvider` prompt.
 - Ordered `CommentaryRepository.pending` by `next_retry_at ASC, seq DESC` for fair retry scheduling.
+
+## 2026-12-26 · M6b Ask the Match & Runtime Status
+
+- Implemented `AskService.java` (deterministic Java intent resolution & fact calculation, prompt-injection guard, rate limiting 10 req/10s, LLM phrasing via `AiProvider.answerQuestion`, and strict numerical validation) and `AskController.java` (`POST /api/matches/{id}/ask`).
+- Added `AskPanel.tsx` in the Match Centre sidebar with suggested question chips, conversational history, typing indicator, and verified-snapshot labels.
+- Added `Llama.cpp on 8091` health reporting to `scripts/dev-status.ps1`.

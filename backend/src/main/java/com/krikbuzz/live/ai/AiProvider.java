@@ -19,4 +19,6 @@ public interface AiProvider {
     boolean isAvailable();
 
     String generateCommentary(CommentaryPrompt prompt, int attempt) throws Exception;
+
+    String answerQuestion(String question, String verifiedFacts) throws Exception;
 }

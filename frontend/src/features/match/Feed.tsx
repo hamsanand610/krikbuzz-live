@@ -1,6 +1,7 @@
 import type { CommentaryMap } from './useMatch'
 import { Fragment, useEffect, useState } from 'react'
 import type { ChatEvent } from '../../shared/api/matchStream'
+import { AskPanel } from '../ask/AskPanel'
 import { ChatPanel } from '../chat/ChatPanel'
 import { PredictionsPanel } from '../predictions/PredictionsPanel'
 import { Bat3D } from './Icons'
@@ -240,6 +241,7 @@ export function Side({
           ))}
         </div>
       </section>
+      <AskPanel m={m} />
       <PredictionsPanel key={m.cycle} m={m} />
       <ChatPanel matchId={m.id} messages={chat} />
     </aside>
