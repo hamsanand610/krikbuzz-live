@@ -100,3 +100,16 @@ To repeat, use a disposable PostgreSQL 17 server on loopback port 55439 with dat
 A separate viewer-free run of the packaged backend on loopback recorded four deliveries averaging 2.505 seconds between inserts. After signalling shutdown and restarting the JVM against the same database, count and maximum sequence both reached ten. The active runtime JAR rejected exclusive access while Maven output remained available.
 
 The full launcher smoke test used a disposable cluster on 55439, the isolated verified artifact, backend 18086 and Vite 15173 with remapped proxy. A special character in the absolute log path initially broke logging. After switching to a relative log filename, start, restart and stop passed, including JDBC, Flyway, cursor progress, health and proxied health. The user's active stack was untouched. Full-cycle wall-clock soak and live load remain unmeasured.
+
+## T07
+
+25 December 2026, changes on 971d209. Localhost only. Measured milliseconds from PostgreSQL recorded_at at insert through receipt of a complete WebSocket message on the same computer. Nearest-rank percentiles across 50 clients and ten deliveries per run. Each run checked contiguous per-client sequences. No missing, duplicate or misordered messages observed.
+
+| Final run | Samples | p95 | p99 | Maximum |
+| --- | ---: | ---: | ---: | ---: |
+| Packaged Spring Boot, normal 2.5 s simulator, Node 22 clients | 500 | 87 | 89 | 90 |
+| Spring Boot integration test, accelerated timer and one additional non-consuming client | 500 | 89 | 116 | 123 |
+
+Repeat the T05 isolated PostgreSQL procedure with offline Maven verify. The final 18/18 backend checks passed, including the seven prior database checks and three real-socket tests. Initial fan-out timed out on the first ball. Sharing one connection for nested roster queries resolved the contention. An intermediate targeted run measured 184/234/248 ms. Tests exercise rejected origins and invalid subscriptions, a 64-sender cap, cleanup to zero, Spring server recreation against retained rows, eight reconnects across innings and cycles with concurrent commits, and scoreboard recovery. The non-consuming client withheld demand. This did not prove sustained TCP buffer saturation.
+
+Run `node scripts/test-websocket.mjs 8080` against the running local backend to repeat the packaged test. The isolated run used port 18086. Frontend npm test passed 8/8 including gap, duplicate, stale socket, failed application and summary checks. npm run build passed. No public load or browser UI test.

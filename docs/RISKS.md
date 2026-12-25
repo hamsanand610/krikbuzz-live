@@ -23,3 +23,7 @@ HTTP replay currently materialises all missed rows. Before prolonged looping, me
 ## T06 timing
 
 The database clock prevents duplicate slots. Long pauses or outages can delay delivery. Monitor actual intervals and history growth before public use. Future event listeners must enqueue work promptly to protect the scheduler.
+
+## T07 fan-out
+
+Each active socket reads independently. Roster loading shares one database connection per reader. Recheck database load and proxy upgrade settings before increasing the 64-session limit. Local samples do not establish internet latency or long-term throughput.

@@ -55,3 +55,9 @@ Prepare a reconnect during an over, a grounded answer and an unsupported questio
 **Why can two timers produce only one ball?** Each needs the same due match row. One locks it and moves its deadline. A concurrent timer skips the lock or sees the new deadline.
 
 **What if the server stops after commit but before notification?** The cursor and ball are already durable. Replay recovers the missed sequence. The next timer resumes from the stored deadline.
+
+## T07
+
+**What if a new ball arrives during replay?** The sender keeps reading after its cursor until it catches up. Every ball uses the same ordered path.
+
+**Can a slow phone stall the match?** Each connection has its own writer. The simulator only signals new work. A disconnected phone can resume from its last applied sequence.

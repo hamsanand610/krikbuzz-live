@@ -84,3 +84,12 @@ The participant approved the reviewed context, architecture direction and single
 - Testing, regressions and performance: [21 checks and isolated restart](TEST_REPORT.md#t06) passed. Extended load remains unmeasured. UI accessibility N/A, no interface changes. INR 0.
 - Findings and fixes: Maven previously wrote to the running JAR before rename failed. Earlier logs show some graceful stops but do not establish why one JVM hung. Separate runtime copy, explicit local JVM exit after context close, lock checks and relative logging address these risks. Shutdown timeouts still fail safely.
 - Documentation and Git: updated matrix, decisions, risks, setup, AI usage and [walkthrough](WALKTHROUGH.md). Local checkpoint planned as `feat: continuously simulate demo deliveries and restart local services safely`.
+
+## T07 - Complete locally
+
+- Objective and scope: M3 native read-only sockets, ordered replay, TypeScript recovery, Vite proxy and real connection tests. Existing REST contracts retained.
+- Architecture and code: MatchSocket serialises sends per client. SocketConfiguration validates subscriptions. MatchLedger pages committed history and rebuilds scores. matchStream applies contiguous deliveries. No simulator network calls.
+- Security: reviewed origin, cursor bounds, input handling, heartbeat, capacity and disconnect cleanup. No new dependencies. npm audit blocked by registry DNS.
+- Regression and performance: [26 tests, both builds and localhost results](TEST_REPORT.md#t07). Fixed roster query contention. Longer saturation and production latency remain untested.
+- UI and accessibility: N/A, service only. INR 0. No deployment.
+- Documentation and Git: updated API, architecture, decisions, risks, status, matrix, AI log and [walkthrough](WALKTHROUGH.md). Local checkpoint planned as `feat: stream ordered cricket deliveries with native WebSocket recovery`.

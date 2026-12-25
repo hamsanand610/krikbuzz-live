@@ -29,6 +29,10 @@ Start replay at zero or resume from lastSeq. Missing, malformed or negative curs
 
 Connect to `/ws?matchId=<id>&since=<seq>`. Each delivery contains the fields shown in `{"type":"ball","seq":1}` plus relevant delivery and score data. The number 1 is illustrative. Replay every missed delivery after the cursor before live ones. Preserve order and sequence continuity across cycles. A native client must work without Socket.IO, STOMP or SockJS.
 
+T07 accepts one matchId (1-64 ASCII letters, digits, underscores or hyphens) and a nonnegative decimal since through the latest committed sequence. The server rejects unknown matches and invalid cursors during upgrade. No client application messages are accepted.
+
+Each ball carries type, seq, matchId, recordedAt (database insertion time in epoch milliseconds), ball (REST replay structure), innings and result after that delivery. A separate `{"type":"ready","seq":42}` control frame marks the end of the handshake snapshot, even when no replay was needed. The next delivery follows that sequence. Native ping and pong frames are handled by the transport.
+
 ## Open design work
 
 The exact user fields, score payloads, unspecified response bodies, error formats beyond stated rules and additional event types remain undecided. Document extensions separately and add only necessary, compatible endpoints. Never replace a required name or shape.

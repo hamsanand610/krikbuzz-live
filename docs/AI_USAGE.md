@@ -10,5 +10,6 @@
 | T04.2 | Codex prepared a verified PostgreSQL restore, launchers, local shutdown handling and policy records | Verified persistence and HTTP internally. Interactive browser and fresh audit unavailable |
 | T05 | Codex implemented SQL, scoring, read APIs and tests | Checked PostgreSQL concurrency, recovery and contracts locally. No live simulator |
 | T06 | Codex implemented scheduling and local restart | Verified isolated PostgreSQL contention, rollover and JVM restart |
+| T07 | Codex implemented native sockets, recovery and tests | Found concurrent roster connection contention and retested on loopback |
 
 The participant owns the submission and must understand every submitted line. Future entries should state the task, material assistance, review performed and unresolved limitations. Exclude credentials and private prompts.

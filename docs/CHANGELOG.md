@@ -1,5 +1,9 @@
 # Change history
 
+## 2026-12-25 - T07
+
+Added native match sockets, ordered replay, a TypeScript recovery service and localhost performance checks.
+
 ## 2026-12-25 - T06
 
 Added continuous demo scoring, committed delivery notifications and a lock-aware local restart command.

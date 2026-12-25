@@ -45,6 +45,36 @@ public class MatchLedger {
                 this::readBall, id, since);
     }
 
+    record StoredBall(Ball ball, long recordedAt) {}
+
+    long cursor(String id) {
+        return db.queryForObject("SELECT coalesce((SELECT last_seq FROM matches WHERE id=?), -1)",
+                Long.class, id);
+    }
+
+    // Rebuild only the partial cycle at the reconnect cursor. Never hold a connection during sends.
+    long cycleStart(String id, long since) {
+        if (since == 0) return 0;
+        return db.queryForObject("""
+                SELECT min(seq)-1 FROM deliveries WHERE match_id=? AND cycle=(
+                    SELECT cycle FROM deliveries WHERE match_id=? AND seq=?)
+                """, Long.class, id, id, since);
+    }
+
+    // Roster queries share one connection even when all fans enter a new cycle together.
+    @Transactional(readOnly = true)
+    public Score newScore(String id, int cycle) {
+        return new Score(teams(id, cycle), db.queryForObject(
+                "SELECT overs FROM matches WHERE id=?", Integer.class, id));
+    }
+
+    List<StoredBall> page(String id, long cursor) {
+        return db.query("""
+                SELECT * FROM deliveries WHERE match_id=? AND seq>? ORDER BY seq LIMIT 32
+                """, (row, index) -> new StoredBall(readBall(row, index),
+                row.getTimestamp("recorded_at").getTime()), id, cursor);
+    }
+
     static class UnknownMatch extends RuntimeException {}
 
     private List<Score.Team> teams(String id, int cycle) {

@@ -15,7 +15,7 @@ public class SecurityConfiguration {
     SecurityFilterChain apiSecurity(HttpSecurity http) throws Exception {
         return http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/api/health", "/api/matches", "/api/matches/{id}/balls").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/ws", "/api/health", "/api/matches", "/api/matches/{id}/balls").permitAll()
                         .anyRequest().denyAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .exceptionHandling(errors -> errors

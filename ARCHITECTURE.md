@@ -23,7 +23,7 @@ flowchart TD
     Worker -->|Store verified result| DB
 ```
 
-The dispatcher is application code. A database commit alone does not send a WebSocket message. A post-commit signal can wake the dispatcher. A durable cursor or outbox and recovery scan would close the gap if the process exits between commit and publication. Decide the mechanism in T05–T08.
+After commit, the simulator offers each matching sender a wakeup. The sender reads the persistent log. An idle scan every two seconds also catches commits without a signal.
 
 ## Boundaries and state
 
@@ -58,15 +58,18 @@ sequenceDiagram
     participant H as Match hub
     participant D as PostgreSQL
     C->>H: Subscribe with last applied sequence S
-    H->>H: Register session and buffer live events
-    H->>D: Read committed high-water mark H
+    H->>D: Validate S against committed watermark H
+    H->>H: Register one serial sender
     D-->>H: Ordered rows after S through H
     H-->>C: Replay in sequence order
-    H->>H: Drop overlaps and drain queued rows in order
+    H-->>C: Ready at H
+    H->>D: Continue reading after the last sent sequence
     H-->>C: Continue on the same serial sender
 ```
 
-Register before reading the high-water mark so a delivery arriving during replay cannot fall between modes. Serialize the switch to live mode with enqueue operations. Ignore already applied sequences. On a gap, recover from durable history before advancing the client cursor. Bound queues, disconnect slow clients safely and resume from their last applied sequence. Page internal reads without truncating the required replay.
+The watermark labels recovery. The sender always follows the same durable cursor, including commits between handshake and registration. It rebuilds the cursor cycle privately, then sends only higher sequences in pages of 32. Each virtual thread releases its database connection before network writes. The bounded queue holds one wakeup per fan. Coalescing signals preserves deliveries because the next query reads every intervening row. A fresh cycle resets the score projection while the cursor continues.
+
+The TypeScript matchStream service advances only after the synchronous consumer applies a ball. A gap or application error reconnects at the previous cursor. The service ignores duplicates, retries with jitter up to 30 seconds, and reports recovered runs, wickets and delivery count. Persist the cursor together with the rendered snapshot if restoring across page loads.
 
 ## T05 scoring
 
