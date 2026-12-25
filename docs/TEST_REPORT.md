@@ -151,3 +151,30 @@ BLOCKED: the persistent launcher reported port 55432 occupied. Browser access to
 ### Persistent localhost recheck
 
 After the participant restart, the browser reached 127.0.0.1:5173 and the proxied health endpoint returned {"status":"ok"}. The live cursor advanced from 11406 to 11413. At 320, 390, 768 and 1366 px the match, predictor and chat panels rendered without horizontal page overflow. No browser console errors were recorded. The launcher JAR matched the tested build by SHA-256. Shell service probes remained isolated. Live model approval and two authenticated browser sessions remain unverified. npm audit still reported registry DNS failure.
+
+## T03 AI Feasibility & M5 Live Check · 25 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Env configuration | CHECKED | `GEMINI_API_KEY` unset (`False`), `GEMINI_MODEL` unset (`False`). |
+| Free AI provider quotas | REVIEWED | Continuous 2.5s simulator = 24 RPM / 34,560 RPD. Gemini free tier (~10–15 RPM, ~20–500 RPD), Groq free tier (~10 RPM, ~100 RPD), and OpenRouter free tier (~20 RPM, ~50–200 RPD) cannot sustain 34,560 RPD; requires viewer-gated/on-demand/cached `AiProvider` abstraction. |
+| Local AI feasibility | NOT SUITABLE | ~7.24 GiB RAM host running PostgreSQL 17 + Spring Boot + Vite + browser cannot host 7B+ local models or sustain 24 RPM on 4-core CPU; free cloud tiers (512 MB–1 GB RAM) cannot run local LLMs. |
+| M5 live chat & moderation | BLOCKED (fail-closed) | Two-account signup succeeded; `POST /api/matches/demo/chat` failed closed with `{"error":"moderation_unavailable"}` because no `GEMINI_API_KEY` is configured. |
+| Dependency advisories | PASS | `npm audit --omit=dev` reported `0 vulnerabilities`. |
+| Git secret scan | PASS | `git grep` across 20 commits (`0a686fa`..`ad92113`) found zero API keys or private keys. |
+
+## T03.1 Local AI Benchmark (`llama.cpp` b13712 on Ryzen 3 7320U, 4C/8T, 7,413 MB RAM) · 25 December 2026
+
+| Metric | `Qwen2.5-0.5B-Instruct` (`Q4_K_M`, 468.6 MB) | `SmolLM2-360M-Instruct` (`Q8_0`, 368.5 MB) |
+| --- | ---: | ---: |
+| Startup | 2,508 ms | 919 ms |
+| Peak RAM (`WorkingSet64`) | 505.1 MB | 451.2 MB |
+| Prompt / Gen Speed | 63.2 / 38.3 tok/s | 81.9 / 42.8 tok/s |
+| P50 / P95 / Max Latency | 557 / 792 / 934 ms | 424 / 670 / 782 ms |
+| Sustained Throughput | 107.8 deliveries/min (100 in 55.68 s) | 141.0 deliveries/min (100 in 42.55 s) |
+| Commentary Accuracy | 100/100 | 99/100 |
+| Q&A Accuracy | 2/4 | 2/4 |
+| Moderation (EN/TA/Tanglish) | 4/8 (4 FP, 0 FN) | 5/8 (1 FP, 2 FN) |
+| Java API Impact (`/api/matches`) | 9 ms before -> 9 ms during | 13 ms before -> 11 ms during |
+
+Both models exceed the 24 deliveries/min simulator rate on local CPU with zero impact on `/api/matches`, but sub-1B models lack reliable Q&A refusal (2/4) and multilingual moderation precision (4/8–5/8). Minimum always-on host RAM for Java + Postgres + `llama.cpp`: ≥2 GB RAM.

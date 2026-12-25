@@ -7,7 +7,7 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T00 | Master context and architecture | Complete |
 | T01 | GitHub repository and initial documentation | Closed · initial publication and permanent workspace verified |
 | T02 | Development environment audit | Reviewed · fresh downloads restricted |
-| T03 | Free hosting and AI feasibility | Pending |
+| T03 | Free hosting and AI feasibility | Reviewed · AI provider key pending |
 | T04 | Frontend and backend initialisation | Verified locally |
 | T04.2 | Local launchers and persistent PostgreSQL | Approved after participant browser check |
 | T05 | Cricket schema, scoring engine and match GETs | Verified locally |
