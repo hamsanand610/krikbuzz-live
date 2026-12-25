@@ -1,57 +1,48 @@
 package com.krikbuzz.live.chat;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import com.krikbuzz.live.ai.AiProvider;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-import tools.jackson.databind.ObjectMapper;
 
 class ChatModerationTest {
+    private static AiProvider stub(String verdict, boolean fail) {
+        return new AiProvider() {
+            @Override public String name() { return "stub"; }
+            @Override public boolean isAvailable() { return !fail; }
+            @Override public String generateCommentary(CommentaryPrompt p, int a) { throw new UnsupportedOperationException(); }
+            @Override public String answerQuestion(String q, String f, String g) { throw new UnsupportedOperationException(); }
+            @Override public String moderateMessage(String t) {
+                if (fail) throw new RuntimeException("offline");
+                return verdict;
+            }
+        };
+    }
+
     @Test
-    void missingKeyFailsClosedAndBlocksAbuse() {
-        var mod = new ChatModeration("", "", new ObjectMapper());
+    void providerOutageFailsClosedAndDeterministicAbuseBlocksImmediately() {
+        var mod = new ChatModeration(stub("ALLOW", true));
         assertThrows(ChatModeration.Unavailable.class, () -> mod.isAllowed("Great bowling"));
         assertFalse(mod.isAllowed("You are a fucking idiot"));
         assertFalse(mod.isAllowed("sh1t team"));
+        assertFalse(mod.isAllowed("f\u200Buck you"));
+        assertFalse(mod.isAllowed("poda naaye"));
+        assertFalse(mod.isAllowed("தேவிடியா"));
     }
 
     @Test
-    void timeoutFailsClosedWithHeaderOnlyCredential() {
-        String placeholder = UUID.randomUUID().toString();
-        var mod = new ChatModeration(placeholder, "gemini-fixture", new ObjectMapper()) {
-            @Override
-            java.net.http.HttpResponse<String> send(java.net.http.HttpRequest request) throws java.io.IOException {
-                assertFalse(request.uri().toString().contains(placeholder));
-                assertTrue(request.headers().firstValue("x-goog-api-key").orElseThrow().equals(placeholder));
-                assertTrue(request.timeout().isPresent());
-                throw new java.net.http.HttpTimeoutException("test deadline");
-            }
-        };
-        assertThrows(ChatModeration.Unavailable.class, () -> mod.isAllowed("Good bowling"));
-    }
-
-    @Test
-    void requiresOneCompletedModelVerdict() {
-        var mod = new ChatModeration("", "", new ObjectMapper());
-        String ok = """
-                {"candidates":[{"finishReason":"STOP","content":{"role":"model","parts":[{"text":"ALLOW"}]}}]}
-                """;
-        assertTrue(mod.verdict(200, ok));
-        assertFalse(mod.verdict(200, ok.replace("ALLOW", "BLOCK")));
-        for (var body : java.util.List.of("invalid", "{}", "null", ok + ok, ok.replace("STOP", "MAX_TOKENS"),
-                ok.replace("ALLOW", "ALLOW please"), ok.replace("model", "user"))) {
-            assertThrows(ChatModeration.Unavailable.class, () -> mod.verdict(200, body));
-        }
-        for (int status : new int[] {408, 429, 500}) {
-            assertThrows(ChatModeration.Unavailable.class, () -> mod.verdict(status, ok));
-        }
+    void enforcesStrictAllowOrBlockVerdict() {
+        assertTrue(new ChatModeration(stub("ALLOW", false)).isAllowed("Poor shot selection, needs to rotate strike"));
+        assertFalse(new ChatModeration(stub("BLOCK", false)).isAllowed("subtle harassment example"));
+        assertThrows(ChatModeration.Unavailable.class, () -> new ChatModeration(stub("ALLOW please", false)).isAllowed("hi"));
+        assertThrows(ChatModeration.Unavailable.class, () -> new ChatModeration(stub("", false)).isAllowed("hi"));
+        assertThrows(ChatModeration.Unavailable.class, () -> new ChatModeration(stub(null, false)).isAllowed("hi"));
     }
 
     @Test
     void enforcesFiveMessagesPerTenSeconds() {
-        var chat = new ChatService(null, null, new ChatModeration("", "", new ObjectMapper()), null, null);
+        var chat = new ChatService(null, null, new ChatModeration(stub("ALLOW", false)), null, null);
         UUID fan = UUID.randomUUID();
         long t0 = 100_000_000_000L;
         for (int i = 0; i < 5; i++) {

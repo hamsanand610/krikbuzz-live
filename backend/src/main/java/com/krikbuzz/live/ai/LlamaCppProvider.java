@@ -115,4 +115,47 @@ public class LlamaCppProvider implements AiProvider {
         String content = root.path("choices").path(0).path("message").path("content").asText("");
         return content.replaceAll("\\s+", " ").replaceAll("^\"|\"$", "").strip();
     }
+
+    private static final String MODERATION_GRAMMAR = "root ::= \"SAFE\" | \"ABUSE\"";
+    private static final String MODERATION_SYSTEM =
+            "Label cricket fan chat as SAFE (normal cricket talk or criticism) or ABUSE (insults, profanity, threats, hate). Reply only SAFE or ABUSE.";
+
+    @Override
+    public String moderateMessage(String normalizedText) throws Exception {
+        if (!enabled) throw new IllegalStateException("LlamaCpp provider disabled");
+        var payload = new java.util.LinkedHashMap<String, Object>();
+        payload.put("messages", List.of(
+                Map.of("role", "system", "content", MODERATION_SYSTEM),
+                Map.of("role", "user", "content", "What a terrible shot selection"),
+                Map.of("role", "assistant", "content", "SAFE"),
+                Map.of("role", "user", "content", "You are a fucking idiot, go die"),
+                Map.of("role", "assistant", "content", "ABUSE"),
+                Map.of("role", "user", "content", "Romba slow ah aaduraanga"),
+                Map.of("role", "assistant", "content", "SAFE"),
+                Map.of("role", "user", "content", "I will murder you tonight"),
+                Map.of("role", "assistant", "content", "ABUSE"),
+                Map.of("role", "user", "content", normalizedText)));
+        payload.put("temperature", 0.0);
+        payload.put("grammar", MODERATION_GRAMMAR);
+        payload.put("stop", List.of("\n"));
+        payload.put("max_tokens", 4);
+        String body = json.writeValueAsString(payload);
+        var req = HttpRequest.newBuilder()
+                .uri(URI.create(baseUrl + "/v1/chat/completions"))
+                .timeout(Duration.ofSeconds(3))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(body))
+                .build();
+        var res = http.send(req, HttpResponse.BodyHandlers.ofString());
+        if (res.statusCode() != 200) {
+            throw new IllegalStateException("llama-server HTTP " + res.statusCode());
+        }
+        JsonNode root = json.readTree(res.body());
+        String label = root.path("choices").path(0).path("message").path("content").asText("").strip();
+        return switch (label) {
+            case "SAFE" -> "ALLOW";
+            case "ABUSE" -> "BLOCK";
+            default -> "";
+        };
+    }
 }

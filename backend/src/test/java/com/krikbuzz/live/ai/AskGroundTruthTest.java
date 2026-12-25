@@ -340,6 +340,33 @@ class AskGroundTruthTest {
     }
 
     @Test
+    void teamScopeFiltersBothTeamsAcrossBothInnings() {
+        var ctx = richContext();
+        // Coral Reef Comets batted in innings 1: 0 sixes, 1 four, 3 extras, score 92/3.
+        // Silver Ridge Kites batted in innings 2: 3 sixes, 2 fours, 2 extras, score 64/2.
+        assertEquals("Team sixes for Coral Reef Comets: 0.",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "How many sixes did Coral Reef Comets hit?"), "").coreFact());
+        assertEquals("Team sixes for Silver Ridge Kites: 3.",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "How many sixes did Silver Ridge Kites hit?"), "").coreFact());
+        assertEquals("Team fours for Coral Reef Comets: 1.",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "How many fours did the Comets hit?"), "").coreFact());
+        assertEquals("Team fours for Silver Ridge Kites: 2.",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "How many fours did the Kites hit?"), "").coreFact());
+        assertEquals("Coral Reef Comets are 92/3 in 10.0 overs (innings 1).",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "What is Coral Reef Comets score?"), "").coreFact());
+        assertEquals("Silver Ridge Kites are 64/2 in 6.0 overs (innings 2).",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "What is Silver Ridge Kites score?"), "").coreFact());
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "Who is the top scorer for Coral Reef Comets?"), "")
+                .coreFact().contains("Kavi Rao"));
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "Who is the top scorer for Silver Ridge Kites?"), "")
+                .coreFact().contains("Ravi Orin"));
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "What is Coral Reef Comets run rate?"), "")
+                .coreFact().contains("9.20"));
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "What is Silver Ridge Kites run rate?"), "")
+                .coreFact().contains("10.67"));
+    }
+
+    @Test
     void invalidInputAndRateLimitAreEnforced() {
         var ledger = org.mockito.Mockito.mock(MatchLedger.class);
         var provider = org.mockito.Mockito.mock(AiProvider.class);

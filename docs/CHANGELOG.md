@@ -149,3 +149,10 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Updated `AiProvider.answerQuestion` and `LlamaCppProvider.answerQuestion` to pass the generated GBNF grammar to `/v1/chat/completions` (`temperature: 0.25`, `max_tokens: 96`, 4 s timeout).
 - Rebuilt `AskService.java` with typed `MatchScope`, `InningsScope`, `Intent`, `RequestedStat`, `QuestionPlan`, and `ResolvedFact`: named player resolution runs before aggregate team stats, specific extras (`WIDE`, `NO_BALL`, `BYE`, `LEG_BYE`) are counted separately, unsupported historical/external/future questions are refused, semantic validation checks core fact/negation/numbers/required tokens, and provider outages return an honest `[Verified match data] ` fallback.
 - Updated `AskServiceTest.java` and added `AskGroundTruthTest.java` (105 automated cases covering the three confirmed M6b defects, player-vs-team stats, extras, ties, zero values, ambiguity, unsupported queries, prompt injection, semantic validation, and outage fallback).
+
+## 2026-12-26 · M5 Final AI Moderation & M6b Team-Scope Fix
+
+- Fixed `AskService.java` to resolve `matchedTeamName` dynamically from `ctx.innings()` and apply team-specific scoping across boundaries, extras, score, run rate, top scorer, and top bowler (using `"in this match"` when no team is named). Added `teamScopeFiltersBothTeamsAcrossBothInnings()` in `AskGroundTruthTest.java`.
+- Added `AiProvider.moderateMessage` and `LlamaCppProvider.moderateMessage` using a few-shot `SAFE`/`ABUSE` GBNF grammar mapped strictly to `ALLOW`/`BLOCK` (eliminating the zero-shot 51% `BLOCK` bias measured in benchmarking).
+- Updated `ChatModeration.java` to run a layered pipeline: Unicode NFKC + zero-width stripping, deterministic EN/Tamil/Tanglish abuse filtering, genuine local `llama.cpp` classification, bounded concurrency, and fail-closed `503 Unavailable` on outage/malformed output.
+- Updated `ChatModerationTest.java` and stubbed `Unavailable` in `SocketIntegrationTest.java` for deterministic testing even when `llama-server` is running locally.

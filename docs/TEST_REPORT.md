@@ -235,3 +235,15 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Live commentary & AI runtime | PASS | `dev-status.ps1`: all 4 services `True`. `/commentary/status`: `totalDeliveries: 13502`, `ready: 1458`, `pending: 12019`, `failed: 25`, `missing: 0`, `liveQueueDepth: 0`, `lastQueueWaitMs: 1 ms`, `lastInferenceMs: 2004 ms`. |
 | 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 46 ms`, `p99: 53 ms`, `max: 54 ms`. |
 | Frontend & security audit | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS, `vite build` 748 ms PASS, `npm audit --omit=dev` 0 vulnerabilities. |
+
+## M5 Final AI Moderation & M6b Team-Scope Fix · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| M6b team-scope fix | PASS | `AskService` resolves team names dynamically from `ctx.innings()` and applies `matchedTeamName` across boundaries, extras, score, run rate, top scorer, and top bowler. `AskGroundTruthTest.teamScopeFiltersBothTeamsAcrossBothInnings()` passed (106/106). |
+| M5 100-example EN/Tamil/Tanglish benchmark | MEASURED | Live `Qwen2.5-0.5B-Instruct-Q4_K_M` (`SAFE`/`ABUSE` few-shot GBNF): LLM-only **69.0%** (`TP: 21, TN: 48, FP: 2, FN: 29`). Layered pipeline (Unicode NFKC + deterministic EN/TA/Tanglish + LLM): **94.0%** (`TP: 46, TN: 48, FP: 2, FN: 4`). Earlier zero-shot `ALLOW/BLOCK` prompt measured **51.0%** (`FP: 49`) and was replaced. |
+| Live two-user authenticated chat | PASS | Two separate accounts signed up, exchanged approved EN & Tanglish messages over `/ws` (`201`, both received, persisted), abuse rejected (`422`, not persisted/broadcast), rate limit enforced (`429`). |
+| Live commentary & AI runtime | PASS | `dev-status.ps1`: all 4 services `True`. `/commentary/status`: `totalDeliveries: 14124`, `ready: 2282`, `pending: 11817`, `failed: 25`, `missing: 0`. |
+| 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 33 ms`, `p99: 40 ms`, `max: 44 ms`. |
+| Backend unit + PG17 integration suite | PASS | `KRIKBUZZ_TEST_PG=true` on isolated PG17 (`55439`): **139/139 passed** (`Failures: 0, Errors: 0, Skipped: 0`). |
+| Frontend & security audit | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS. |

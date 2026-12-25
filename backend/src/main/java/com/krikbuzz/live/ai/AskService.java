@@ -142,11 +142,29 @@ public class AskService {
         else if (q.contains("run")) stat = RequestedStat.RUNS;
 
         String matchedTeam = null;
-        if (ctx.innings().stream().anyMatch(i -> i.teamName().equalsIgnoreCase("Coral Reef Comets"))
-                && (q.contains("coral reef") || q.contains("comets"))) {
-            matchedTeam = "Coral Reef Comets";
-        } else if (q.contains("silver ridge") || q.contains("kites")) {
-            matchedTeam = "Silver Ridge Kites";
+        var seenTeams = new LinkedHashSet<String>();
+        for (var inn : ctx.innings()) {
+            String tn = inn.teamName();
+            if (q.contains(tn.toLowerCase(Locale.ROOT))) {
+                seenTeams.add(tn);
+            }
+        }
+        if (seenTeams.size() == 1) {
+            matchedTeam = seenTeams.iterator().next();
+        } else if (seenTeams.isEmpty()) {
+            // Match distinctive team tokens (e.g., "comets", "kites", "coral reef", "silver ridge").
+            for (var inn : ctx.innings()) {
+                String tn = inn.teamName();
+                for (String token : tn.toLowerCase(Locale.ROOT).split("\\s+")) {
+                    if (token.length() >= 4 && Pattern.compile("\\b" + Pattern.quote(token) + "\\b").matcher(q).find()) {
+                        seenTeams.add(tn);
+                        break;
+                    }
+                }
+            }
+            if (seenTeams.size() == 1) {
+                matchedTeam = seenTeams.iterator().next();
+            }
         }
 
         // Resolve named players BEFORE aggregate team statistics!
@@ -243,18 +261,42 @@ public class AskService {
         String snap = "Innings " + cur.innings() + " · " + cur.overs() + " ov";
         String q = rawQuestion.toLowerCase(Locale.ROOT);
 
+        var teamInningsNums = plan.matchedTeamName() == null ? Set.<Integer>of()
+                : ctx.innings().stream()
+                        .filter(i -> i.teamName().equalsIgnoreCase(plan.matchedTeamName()))
+                        .map(MatchLedger.InningsDetail::innings)
+                        .collect(java.util.stream.Collectors.toSet());
+        var teamInnings = plan.matchedTeamName() == null ? null
+                : ctx.innings().stream()
+                        .filter(i -> i.teamName().equalsIgnoreCase(plan.matchedTeamName()))
+                        .findFirst()
+                        .orElse(null);
+
         List<MatchLedger.BallSummary> scopedBalls = switch (plan.inningsScope()) {
             case FIRST -> ctx.history().stream().filter(b -> b.innings() == 1).toList();
             case SECOND -> ctx.history().stream().filter(b -> b.innings() == 2).toList();
             case MATCH_TOTAL -> ctx.history();
             case CURRENT -> ctx.history().stream().filter(b -> b.innings() == cur.innings()).toList();
         };
-        String scopeLabel = switch (plan.inningsScope()) {
-            case FIRST -> "in innings 1";
-            case SECOND -> "in innings 2";
-            case MATCH_TOTAL -> "in this match";
-            case CURRENT -> "in innings " + cur.innings();
-        };
+        if (plan.matchedTeamName() != null) {
+            scopedBalls = scopedBalls.stream()
+                    .filter(b -> teamInningsNums.contains(b.innings()))
+                    .toList();
+            if (scopedBalls.isEmpty() && plan.inningsScope() == InningsScope.CURRENT) {
+                // When the named team batted in the other innings, scope to that team's batting innings.
+                scopedBalls = ctx.history().stream()
+                        .filter(b -> teamInningsNums.contains(b.innings()))
+                        .toList();
+            }
+        }
+        String scopeLabel = plan.matchedTeamName() != null
+                ? "for " + plan.matchedTeamName()
+                : switch (plan.inningsScope()) {
+                    case FIRST -> "in innings 1";
+                    case SECOND -> "in innings 2";
+                    case MATCH_TOTAL -> "in this match";
+                    case CURRENT -> "in innings " + cur.innings();
+                };
 
         if (plan.inningsScope() == InningsScope.SECOND && ctx.innings().size() < 2) {
             return new ResolvedFact("Innings 2 has not started yet.", snap, Set.of("innings 2"), false, false);
@@ -356,13 +398,17 @@ public class AskService {
                 yield new ResolvedFact(text, snap, Set.of(), false, false);
             }
             case TOP_SCORER -> {
-                var batters = ctx.players().stream().filter(p -> p.batBalls() > 0 || p.batRuns() > 0).toList();
-                if (batters.isEmpty()) yield new ResolvedFact("No batting runs have been recorded yet in this match.", snap, Set.of(), false, true);
+                String leaderScope = plan.matchedTeamName() != null ? "for " + plan.matchedTeamName() : "in this match";
+                var batters = ctx.players().stream()
+                        .filter(p -> p.batBalls() > 0 || p.batRuns() > 0)
+                        .filter(p -> plan.matchedTeamName() == null || p.teamName().equalsIgnoreCase(plan.matchedTeamName()))
+                        .toList();
+                if (batters.isEmpty()) yield new ResolvedFact("No batting runs have been recorded yet " + leaderScope + ".", snap, Set.of(), false, true);
                 int max = batters.stream().mapToInt(MatchLedger.PlayerStat::batRuns).max().orElse(0);
                 var leaders = batters.stream().filter(p -> p.batRuns() == max).toList();
                 if (leaders.size() > 1) {
                     var names = leaders.stream().map(p -> p.name() + " (" + p.batRuns() + " runs off " + p.batBalls() + " balls)").toList();
-                    yield new ResolvedFact("Tied top scorers at " + max + " runs: " + String.join(", ", names) + ".", snap, Set.of(), true, false);
+                    yield new ResolvedFact("Tied top scorers " + (plan.matchedTeamName() != null ? "for " + plan.matchedTeamName() + " " : "") + "at " + max + " runs: " + String.join(", ", names) + ".", snap, Set.of(), true, false);
                 }
                 var top = leaders.getFirst();
                 yield new ResolvedFact(top.name() + " (" + top.teamName() + ") is the top scorer with " + top.batRuns()
@@ -370,13 +416,17 @@ public class AskService {
                         snap, Set.of(top.name().toLowerCase(Locale.ROOT)), true, false);
             }
             case TOP_BOWLER -> {
-                var bowlers = ctx.players().stream().filter(p -> p.bowlWickets() > 0).toList();
-                if (bowlers.isEmpty()) yield new ResolvedFact("No wickets have been taken yet in this match.", snap, Set.of(), false, true);
+                String leaderScope = plan.matchedTeamName() != null ? "for " + plan.matchedTeamName() : "in this match";
+                var bowlers = ctx.players().stream()
+                        .filter(p -> p.bowlWickets() > 0)
+                        .filter(p -> plan.matchedTeamName() == null || p.teamName().equalsIgnoreCase(plan.matchedTeamName()))
+                        .toList();
+                if (bowlers.isEmpty()) yield new ResolvedFact("No wickets have been taken yet " + leaderScope + ".", snap, Set.of(), false, true);
                 int maxW = bowlers.stream().mapToInt(MatchLedger.PlayerStat::bowlWickets).max().orElse(0);
                 var leaders = bowlers.stream().filter(p -> p.bowlWickets() == maxW).toList();
                 if (leaders.size() > 1) {
                     var names = leaders.stream().map(p -> p.name() + " (" + p.bowlWickets() + "/" + p.bowlConceded() + ")").toList();
-                    yield new ResolvedFact("Tied highest wicket takers with " + maxW + " wickets: " + String.join(", ", names) + ".", snap, Set.of(), true, false);
+                    yield new ResolvedFact("Tied highest wicket takers " + (plan.matchedTeamName() != null ? "for " + plan.matchedTeamName() + " " : "") + "with " + maxW + " wickets: " + String.join(", ", names) + ".", snap, Set.of(), true, false);
                 }
                 var top = leaders.getFirst();
                 yield new ResolvedFact(top.name() + " (" + top.teamName() + ") is the highest wicket taker with " + top.bowlWickets()
@@ -387,10 +437,11 @@ public class AskService {
                     ? new ResolvedFact("Innings " + cur.innings() + " is complete (" + cur.teamName() + " " + cur.runs() + "/" + cur.wickets() + ").", snap, Set.of(), false, false)
                     : new ResolvedFact("Batting: " + cur.strikerName() + " (on strike) and " + cur.nonStrikerName() + ". Bowling: " + cur.bowlerName() + ".", snap, Set.of(), false, false);
             case RUN_RATE -> {
-                String crr = cur.currentRate() == null ? "0.00" : cur.currentRate().toPlainString();
-                String text = cur.requiredRate() != null
-                        ? cur.teamName() + " current run rate is " + crr + " and required run rate is " + cur.requiredRate().toPlainString() + "."
-                        : cur.teamName() + " current run rate is " + crr + " (no required run rate in innings 1).";
+                var rrInn = teamInnings != null ? teamInnings : cur;
+                String crr = rrInn.currentRate() == null ? "0.00" : rrInn.currentRate().toPlainString();
+                String text = rrInn.requiredRate() != null
+                        ? rrInn.teamName() + " current run rate is " + crr + " and required run rate is " + rrInn.requiredRate().toPlainString() + "."
+                        : rrInn.teamName() + " current run rate is " + crr + (rrInn.innings() == 1 ? " (no required run rate in innings 1)." : ".");
                 yield new ResolvedFact(text, snap, Set.of(), false, false);
             }
             case TARGET_REMAINING -> cur.target() == null
@@ -430,9 +481,12 @@ public class AskService {
                             ? ctx.resultText() + "."
                             : "Match in progress (" + cur.teamName() + " " + cur.runs() + "/" + cur.wickets() + " in " + cur.overs() + " overs); no final result yet.",
                     snap, Set.of(), false, false);
-            case SCORE -> new ResolvedFact(
-                    cur.teamName() + " are " + cur.runs() + "/" + cur.wickets() + " in " + cur.overs() + " overs (innings " + cur.innings() + ").",
-                    snap, Set.of(), false, false);
+            case SCORE -> {
+                var sInn = teamInnings != null ? teamInnings : cur;
+                yield new ResolvedFact(
+                        sInn.teamName() + " are " + sInn.runs() + "/" + sInn.wickets() + " in " + sInn.overs() + " overs (innings " + sInn.innings() + ").",
+                        snap, Set.of(), false, false);
+            }
             default -> null;
         };
     }

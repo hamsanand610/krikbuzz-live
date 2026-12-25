@@ -21,4 +21,8 @@ public interface AiProvider {
     String generateCommentary(CommentaryPrompt prompt, int attempt) throws Exception;
 
     String answerQuestion(String question, String verifiedFacts, String grammar) throws Exception;
+
+    default String moderateMessage(String normalizedText) throws Exception {
+        throw new UnsupportedOperationException("Moderation not supported by " + name());
+    }
 }

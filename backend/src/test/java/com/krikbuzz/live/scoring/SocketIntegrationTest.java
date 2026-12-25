@@ -5,6 +5,7 @@ import com.krikbuzz.live.chat.ChatModeration;
 import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 import static org.mockito.Mockito.doAnswer;
+import static org.mockito.Mockito.doThrow;
 import java.net.http.*;
 import java.util.*;
 import java.util.concurrent.*;
@@ -222,6 +223,7 @@ class SocketIntegrationTest {
         await(() -> left.ready && right.ready);
         post(chat, null, Map.of("text", "Hello"), 403);
         post(chat, b, Map.of("text", "You idiot"), 422);
+        doThrow(new ChatModeration.Unavailable()).when(moderation).isAllowed("Missing provider");
         post(chat, b, Map.of("text", "Missing provider"), 503);
         // Stub only the allow decision. Use actual Spring security, database and socket writers.
         doAnswer(invocation -> {
