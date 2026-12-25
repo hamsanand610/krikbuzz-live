@@ -1,5 +1,9 @@
 # Change history
 
+## 2026-12-25 - T09
+
+Replaced the diagnostic homepage with the live match centre. Added scorecards, player details, interactive charts, account dialogs, connection recovery and system-aware themes.
+
 ## 2026-12-25 - T08
 
 Added persistent accounts, Bearer authentication, revocable sessions, admin provisioning, protected simulation and a frontend authentication service.

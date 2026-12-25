@@ -67,3 +67,9 @@ Prepare a reconnect during an over, a grounded answer and an unsupported questio
 **Why store a session when using JWT?** A valid signature alone cannot tell us that the user logged out. The session row lets us revoke access immediately.
 
 **Can someone sign up as admin?** Signup rejects extra fields and the database defaults to FAN. A local operator must verify and promote a specific account UUID.
+
+## T09
+
+**How does a new score reach the screen?** Start from the snapshot cursor. The socket sends the next delivery and official innings frames. The UI projects player changes, then checks the server snapshot after each over.
+
+**Why do two deliveries share an over label?** Wides and no-balls do not consume legal balls. Sequence numbers identify individual events.

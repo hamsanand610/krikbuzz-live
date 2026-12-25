@@ -101,3 +101,9 @@ The participant approved the reviewed context, architecture direction and single
 - Architecture and performance: server-controlled roles and expiring session rows. The local limiter shares quotas behind a proxy. See [risks](RISKS.md).
 - Verification: [30 tests, two builds, launcher and admin smoke checks](TEST_REPORT.md#t08). No UI change. INR 0 and no deployment.
 - Git and documentation: updated API, matrix, setup, security and [walkthrough](WALKTHROUGH.md). Local checkpoint planned as `feat: authenticate accounts and enforce revocable bearer sessions and admin roles`.
+
+## T09 responsive match centre
+
+Implemented the M1–M3 fan interface using existing REST snapshots and ordered WebSocket updates. Added original local artwork, theme preference, compact score, player and innings statistics, interactive charts and catch-up feedback. Kept diagnostics separate. No new dependencies, backend changes, deployment or spend.
+
+Reviewed memory-only authentication, rendered text, stream cleanup, duplicate handling, keyboard navigation and reduced motion. Adjusted narrow scorecard spacing and checked the build and live layout again. See TEST_REPORT for coverage and remaining verification gaps. Four local desktop and mobile captures accompany the Git checkpoint outside the repository.

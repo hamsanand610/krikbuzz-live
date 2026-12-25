@@ -14,8 +14,7 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T06 | Continuous cricket simulator and development restart | Verified in isolation |
 | T07 | Native WebSocket and network recovery | Locally tested, public verification pending |
 | T08 | Secure authentication and authorisation | Verified locally |
-| T10 | UI research and design system | Pending |
-| T11 | Responsive scoreboard and match feed | Pending |
+| T09 | Match centre, themes, scorecard, charts and account UI | Implemented locally. See verification limits |
 | T12 | Free fan interactions and leaderboard | Pending |
 | T13 | Fan chat and moderation | Pending |
 | T14 | AI commentary | Pending |

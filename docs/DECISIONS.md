@@ -19,5 +19,6 @@
 | D15 | Run a separate local JAR | Repackaging a running JAR can damage it | Check locks and wait for JVM exit before replacing the runtime copy |
 | D16 | Single ordered PostgreSQL cursor per socket | Avoid replay and broadcast races | Bounded memory and isolated senders at the cost of per-client reads |
 | D17 | Short-lived signed JWTs with PostgreSQL session allowlist | Immediate logout and role enforcement | One database lookup per authenticated request |
+| D18 | Project current-cycle data from the snapshot plus ordered socket messages | Avoid reloading the ledger per ball | Keep 384 deliveries and reconcile at over boundaries and reconnects. Reject stale snapshots |
 
 D01–D04 record approved design direction. Implementation and provider choices remain pending. Record any change with its task, evidence and trade-off.

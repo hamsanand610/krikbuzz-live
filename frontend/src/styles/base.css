@@ -1,52 +1,678 @@
-:root {
-  font-family: system-ui, sans-serif;
-  color-scheme: dark;
-  --accent: #e2ff43;
-  --muted: #acd2be;
-  color: #f6f3e8;
-  background: #082523;
+@import './theme.css';
+* {
+  box-sizing: border-box;
 }
-
-* { box-sizing: border-box; }
-body { margin: 0; }
-main { max-width: 36rem; margin: auto; padding: clamp(1rem, 5vw, 2rem); }
-
+body {
+  margin: 0;
+  font:
+    15px/1.45 Manrope,
+    'Segoe UI',
+    Arial,
+    sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+button,
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+button {
+  cursor: pointer;
+  border: 0;
+  background: none;
+  padding: 0;
+  min-height: 44px;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+.theme:focus-within,
+.scroll:focus-visible {
+  outline: 3px solid var(--orange);
+  outline-offset: 2px;
+}
+button:hover {
+  color: var(--green);
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.7px;
+}
+h3,
+p {
+  margin: 16px 0;
+}
+small {
+  font-size: 13px;
+  color: var(--sub);
+}
+code,
+.line span,
+td {
+  font-family: 'IBM Plex Mono', Consolas, monospace;
+}
+.wrap {
+  width: min(1180px, 92%);
+  margin: auto;
+}
+main {
+  padding: 24px 0 120px;
+}
 header {
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  border-bottom: 1px solid var(--border);
+}
+header .wrap,
+nav,
+nav button,
+.brand,
+.tools,
+.status,
+.theme,
+.meta,
+h1,
+.figures,
+.opponent,
+.recent,
+.heroFoot,
+.panelTitle,
+.mini,
+.switch {
   display: flex;
   align-items: center;
-  gap: .75rem;
-  font-size: 1.25rem;
+}
+header .wrap {
+  height: 72px;
+  justify-content: space-between;
+}
+.brand {
+  font-size: 25px;
+  font-weight: 850;
+  letter-spacing: -1.3px;
+}
+.brand img {
+  width: 37px;
+  margin-right: 8px;
+}
+.brand span {
+  color: var(--green);
+  margin-left: 5px;
+}
+nav {
+  gap: 30px;
+  height: 100%;
+}
+nav button {
+  height: 100%;
+  gap: 8px;
+  position: relative;
+  font-weight: 600;
+  color: var(--sub);
+  font-size: 15px;
+}
+nav button[aria-current] {
+  color: var(--green);
   font-weight: 750;
 }
-
-svg { color: var(--accent); }
-
-section {
-  margin-top: 12vh;
-  background: #103c35;
-  border-top: .25rem solid var(--accent);
-  padding: clamp(1.25rem, 6vw, 2.5rem);
-  border-radius: .75rem;
+nav button[aria-current]:after {
+  position: absolute;
+  content: '';
+  bottom: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--green);
+  border-radius: 3px;
 }
-
-h1 { margin: 0 0 .5rem; letter-spacing: -.04em; font-size: clamp(2rem, 7vw, 3rem); }
-code { color: var(--muted); overflow-wrap: anywhere; }
-p { margin: 2rem 0; line-height: 1.5; }
-[data-state="ready"] { color: #a6e8cc; }
-[data-state="failed"] { color: #ffb6a7; }
-
-button {
-  border: 0;
-  border-radius: .5rem;
-  min-height: 3rem;
-  padding: .75rem 1.25rem;
-  font: inherit;
-  font-weight: 700;
-  background: var(--accent);
-  color: #082523;
+header svg {
+  width: 19px;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.9;
+  fill: none;
+  stroke-linejoin: round;
+}
+.tools {
+  gap: 15px;
+}
+.status {
+  color: var(--orangeText);
+  font-size: 13px;
+  font-weight: 600;
+  gap: 9px;
+  text-transform: capitalize;
+}
+.status:before,
+.live:before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.status.live {
+  color: var(--green);
+}
+.status.live:before {
+  background: #139765;
+  box-shadow: 0 0 0 4px var(--soft);
+}
+.theme {
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  position: relative;
+  border-radius: 50%;
+  background: var(--raised);
+}
+.theme select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  opacity: 0;
   cursor: pointer;
 }
-
-button:disabled { background: var(--muted); cursor: wait; }
-button:enabled:hover { background: #f6f3e8; }
-button:focus-visible { outline: 3px solid white; outline-offset: 4px; }
+.theme svg {
+  width: 23px;
+}
+.sign,
+.more,
+.new,
+.notice {
+  background: var(--green);
+  color: var(--surface);
+  padding: 0 23px;
+  border-radius: 24px;
+  font-weight: 700;
+}
+.sign:hover,
+.more:hover,
+.new:hover,
+.notice:hover {
+  color: var(--surface);
+  filter: brightness(1.1);
+}
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: 24px;
+  padding: 28px 36px 19px;
+  background: #043425;
+  color: white;
+}
+.hero:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #033a2a 2%, #033a2aed 24%, #033a2a69 50%, transparent 74%),
+    linear-gradient(0deg, #012e23fa, #023427ad 18%, transparent 50%),
+    url(/stadium.webp) right 56% / 88% auto no-repeat;
+}
+.meta,
+.recent small,
+.labels {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 1.35px;
+  font-weight: 750;
+}
+.meta {
+  gap: 12px;
+  color: #eff9ed;
+}
+.meta i {
+  height: 4px;
+  width: 4px;
+  border-radius: 50%;
+  background: white;
+}
+.meta strong,
+.equation strong {
+  color: var(--lime);
+}
+.meta .live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--lime);
+  color: #073d2d;
+  padding: 5px 11px;
+  border-radius: 7px;
+}
+h1 {
+  font-size: clamp(24px, 2.4vw, 34px);
+  letter-spacing: -1px;
+  gap: 12px;
+  margin: 16px 0 4px;
+}
+.crest {
+  object-fit: contain;
+}
+.figures {
+  gap: 24px;
+  min-height: 108px;
+}
+.score {
+  font-synthesis: none;
+  font-family: 'Barlow Condensed', Impact, 'Arial Narrow', sans-serif;
+  font-weight: 500;
+  font-size: clamp(76px, 7.7vw, 106px);
+  letter-spacing: -2px;
+  line-height: 1.08;
+}
+.figures > div {
+  border-left: 1px solid #ffffff59;
+  padding-left: 22px;
+  font-size: 18px;
+}
+.figures span {
+  display: block;
+  margin-top: 4px;
+  color: #e0ebe4;
+  font-size: 15px;
+}
+.figures b {
+  color: white;
+}
+.opponent {
+  gap: 8px;
+  font-size: 17px;
+  font-weight: 600;
+  margin: 6px 0 20px;
+  color: #f1f6ed;
+}
+.opponent img,
+.mini img {
+  height: 29px;
+  width: 27px;
+}
+.heroFoot {
+  border-top: 1px solid #ffffff52;
+  padding-top: 15px;
+  justify-content: space-between;
+}
+.equation {
+  font-size: clamp(20px, 2vw, 28px);
+  font-weight: 650;
+  letter-spacing: -0.6px;
+}
+.recent {
+  gap: 8px;
+}
+.recent small {
+  color: white;
+  margin-right: 8px;
+}
+.recent button {
+  min-width: 44px;
+}
+.recent .chip:not(.six, .four, .wicket) {
+  background: #143c32ce;
+}
+.delivery:focus-visible,
+.line:focus-visible,
+td button {
+  scroll-margin: 165px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .delivery:first-of-type {
+    animation: newball 0.25s;
+  }
+}
+@keyframes newball {
+  from {
+    opacity: 0.65;
+    transform: translateY(-3px);
+  }
+}
+.chip {
+  display: inline-grid;
+  place-items: center;
+  font:
+    800 16px/1 'Segoe UI',
+    sans-serif;
+  border-radius: 50%;
+  height: 40px;
+  width: 40px;
+  background: var(--secondary);
+  color: var(--ink);
+}
+.recent .chip {
+  color: white;
+  background: #ffffff28;
+  border: 1px solid #ffffff50;
+}
+.chip.six,
+.bars .six {
+  background: var(--orange);
+  color: #261505;
+}
+.chip.four,
+.bars .four {
+  background: #087249;
+  color: white;
+}
+.chip.wicket,
+.bars .wicket {
+  background: #c52b40;
+  color: white;
+}
+.recent button:hover .chip {
+  outline: 2px solid white;
+}
+.columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(345px, 1fr);
+  gap: 22px;
+  margin-top: 22px;
+  align-items: start;
+  scroll-margin-top: 145px;
+}
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 19px;
+  padding: 20px 24px;
+  min-width: 0;
+}
+.panelTitle {
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.switch {
+  background: var(--secondary);
+  border-radius: 12px;
+  padding: 4px;
+}
+.switch button {
+  font-weight: 650;
+  min-height: 34px;
+  font-size: 14px;
+  color: var(--sub);
+  padding: 0 14px;
+  border-radius: 9px;
+}
+.switch button[aria-pressed='true'] {
+  color: var(--green);
+  background: var(--surface);
+  box-shadow: 0 1px 4px #091e1518;
+}
+.delivery,
+.line {
+  display: grid;
+  width: 100%;
+  align-items: center;
+}
+.delivery {
+  grid-template-columns: 48px 42px 1fr 12px;
+  text-align: left;
+  border-top: 1px solid var(--border);
+  gap: 15px;
+  padding: 14px 0;
+}
+.delivery:hover,
+.line:hover,
+tr:hover {
+  background: var(--raised);
+}
+.delivery code {
+  color: var(--sub);
+  font-weight: 600;
+}
+.delivery em {
+  color: var(--sub);
+  font-style: normal;
+  font-weight: 400;
+}
+.delivery small,
+td small {
+  display: block;
+  margin-top: 2px;
+}
+.chev {
+  color: var(--sub);
+  font-size: 24px;
+}
+.line {
+  grid-template-columns: 1fr 11% 11% 21%;
+  text-align: right;
+  gap: 4px;
+  font-size: 14px;
+}
+.line > *:first-child {
+  text-align: left;
+}
+.line strong {
+  color: var(--orangeText);
+}
+.labels {
+  margin-top: 14px;
+  padding: 7px 0;
+  font-size: 12px;
+  letter-spacing: 1px;
+  border-block: 1px solid var(--border);
+  color: var(--sub);
+}
+.labels span {
+  font-family: inherit;
+}
+.momentum {
+  margin-top: 18px;
+}
+.bars {
+  display: flex;
+  gap: 5px;
+  align-items: end;
+}
+.bars button {
+  flex: 1;
+  font-size: 12px;
+  font-weight: 650;
+  max-width: 40px;
+}
+.bars i {
+  display: block;
+  background: var(--sub);
+  border-radius: 4px;
+  margin: 0 auto 6px;
+  width: 90%;
+}
+.mini,
+.notice,
+.new {
+  position: sticky;
+  z-index: 3;
+  top: 80px;
+  margin: auto;
+  gap: 12px;
+  justify-content: center;
+}
+.mini {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  background: #053a2bf5;
+  color: white;
+  white-space: nowrap;
+  padding: 6px 18px;
+  border-radius: 40px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 6px 24px #001b1429;
+}
+.mini:hover,
+.mini small {
+  color: var(--lime);
+}
+.mini .chip {
+  width: 32px;
+  height: 32px;
+  font-size: 13px;
+}
+.new,
+.notice {
+  display: block;
+  top: 140px;
+}
+.warning,
+.loading {
+  text-align: center;
+  padding: 15px;
+  color: var(--orangeText);
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+  min-width: 430px;
+  text-align: right;
+}
+th,
+td {
+  padding: 9px 6px;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  background: var(--raised);
+}
+td:first-child,
+th:first-child {
+  text-align: left;
+  font-family: inherit;
+}
+td button {
+  font-weight: 650;
+  min-height: 36px;
+}
+.scroll {
+  overflow: auto;
+}
+.chart svg {
+  display: block;
+  width: 100%;
+}
+.chart text {
+  fill: var(--sub);
+  font-size: 13px;
+}
+.plot > div {
+  display: flex;
+  margin-left: 7.6%;
+}
+.plot button {
+  flex: 1;
+  font-size: 13px;
+}
+.plot button[aria-pressed='true'] {
+  background: var(--green);
+  color: var(--surface);
+  border-radius: 6px;
+}
+.green {
+  color: var(--green);
+}
+.orange {
+  color: var(--orangeText);
+}
+.out {
+  color: var(--red);
+}
+dialog {
+  color: var(--ink);
+  border: none;
+  border-radius: 22px;
+  background: var(--surface);
+  width: min(430px, 94%);
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop {
+  background: #021b15ac;
+}
+.body {
+  padding: 28px;
+}
+.close {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  background: var(--surface);
+  border-radius: 50%;
+  width: 44px;
+  font-size: 26px;
+}
+.picture {
+  background: url(/stadium.webp) center 50% / cover;
+  height: 115px;
+  margin: -28px -28px 20px;
+}
+form label,
+form button {
+  display: block;
+  font-weight: 600;
+  margin-top: 14px;
+}
+form button {
+  width: 100%;
+  color: var(--green);
+}
+form input {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  border-radius: 9px;
+  background: var(--raised);
+  border: 1px solid var(--border);
+  margin: 6px 0;
+  font-size: 16px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body,
+  .panel,
+  header,
+  button,
+  dialog {
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .change {
+    animation: score 0.35s;
+  }
+  .score.four {
+    --flash: #73ffae;
+  }
+  .score.six {
+    --flash: var(--orange);
+  }
+  .score.wicket {
+    --flash: #ff8793;
+  }
+  @keyframes score {
+    from {
+      transform: translateY(4px);
+      color: var(--flash, var(--lime));
+    }
+  }
+  .notice {
+    animation: score 0.25s;
+  }
+}

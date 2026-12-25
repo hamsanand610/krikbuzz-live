@@ -1,6 +1,6 @@
 # Requirements traceability
 
-T04.2 localhost was confirmed by the participant. T05 through T07 provide local M2 and M3 evidence. Live acceptance remains pending.
+T04.2 localhost was confirmed by the participant. T05 through T09 provide local M1-M3 evidence. [T09](TEST_REPORT.md#t09-live-match-centre) connects the match UI, sign-in, statistics and recovery. Live acceptance remains pending.
 
 | ID | Description | Official acceptance condition | Responsible module | Planned task | Implementation | Test | Live verification | Evidence | Outstanding issue |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |

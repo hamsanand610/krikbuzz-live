@@ -31,3 +31,7 @@ Each active socket reads independently. Roster loading shares one database conne
 ## T08 account limits
 
 The in-process login limit resets on restart and clients behind Vite share an address. Revisit proxy trust and shared throttling before deployment. Monitor BCrypt CPU and database pool contention. Email syntax validation does not verify mailbox ownership.
+
+## T09 client limits
+
+A very long cycle with many illegal balls can exceed 384 deliveries. Incomplete history hides aggregate charts. Tab memory holds the authenticated session and score cursor. Reloading fetches a fresh snapshot and requires sign-in again.

@@ -2,9 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#082523" />
-    <title>API health | Krikbuzz Live</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <title>Krikbuzz Live | T20 Match Centre</title>
+    <link rel="icon" href="/mark.svg" />
+    <link rel="preload" href="/stadium.webp" as="image" />
+    <script>
+      try {
+        document.documentElement.dataset.theme = localStorage.getItem('theme') || 'system'
+      } catch {}
+    </script>
   </head>
   <body>
     <div id="root"></div>

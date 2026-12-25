@@ -119,3 +119,9 @@ Run `node scripts/test-websocket.mjs 8080` against the running local backend to 
 25 December 2026, changes on 2bdf867. The T05 disposable PostgreSQL setup and offline Maven Wrapper verify passed 21/21. AuthIntegrationTest ran against a separate random schema with a fresh signing key. Checked signup shape, BCrypt storage, duplicate email, malformed signup, role injection, invalid credentials, throttling, expired and altered tokens, logout, promotion and admin access. Existing health, scoring, simulator and replay tests passed. The accelerated 50-client run delivered 500 messages with p95 131 ms, p99 161 ms and maximum 162 ms. Frontend npm test passed 9/9 and npm run build passed.
 
 A separate packaged smoke run used remapped launcher ports 55439, 18086 and 15173. Created a disposable FAN over HTTP, ran the provisioning script on its UUID, logged in as ADMIN, restarted both application processes and logged out with the pre-restart token. JDBC, Flyway, demo progress, Vite proxy and shutdown passed. No development accounts were created.
+
+## T09 live match centre
+
+Frontend tests passed 12/12, including extras, over grouping, cycle rollover, duplicates, replay gaps and mocked authentication. TypeScript and Vite production build passed (77.16 kB gzipped JS). Backend unchanged and its suite was not rerun.
+
+Local browser observed connected streaming, score changes, innings transition, chase, scorecard, player details, Insights, theme selection and sign-in/sign-up dialog navigation including Escape. Both themes loaded images without page overflow at widths 320, 360, 390, 430, 768, 820, 1024, 1280, 1366, 1440 and 1920 px. Main text token pairs exceeded 5.4:1. No formal accessibility certification, live credential submission or forced outage test. npm audit could not resolve registry.npmjs.org.

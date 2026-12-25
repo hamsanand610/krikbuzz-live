@@ -1,0 +1,118 @@
+import { useEffect, useState } from 'react'
+import { base } from '../../shared/api/config'
+import { matchStream } from '../../shared/api/matchStream'
+import { advance, type Ball, type Match } from './model'
+
+export function useMatch() {
+  const [match, setMatch] = useState<Match>()
+  const [status, setStatus] = useState('connecting')
+  const [notice, setNotice] = useState('')
+  const [motion, setMotion] = useState(0)
+  const [retry, setRetry] = useState(0)
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    let stream: ReturnType<typeof matchStream> | undefined
+    let live = false,
+      connected = false,
+      syncing = false
+    let state: Match
+    async function get(path: string) {
+      const response = await fetch(base + path, { signal, cache: 'no-store', redirect: 'error' })
+      if (!response.ok) throw new Error('Match unavailable')
+      return response.json()
+    }
+    async function snapshot(): Promise<Match> {
+      const found = ((await get('/matches')) as Match[]).find((m) => m.id === 'demo')
+      if (!found) throw new Error('Demo unavailable')
+      return found
+    }
+    async function reconcile() {
+      if (syncing) return
+      syncing = true
+      try {
+        const next = await snapshot()
+        if (!signal.aborted && next.lastSeq === state.lastSeq) {
+          state = { ...next, history: state.history }
+          setMatch(state)
+        }
+      } catch {
+        /* Keep the verified stream projection until the next over. */
+      } finally {
+        syncing = false
+      }
+    }
+    async function start() {
+      setStatus('connecting')
+      const first = await snapshot()
+      if (signal.aborted) return
+      state = { ...first, history: first.lastSix }
+      setMatch(state)
+      stream = matchStream({
+        matchId: first.id,
+        since: first.lastSeq,
+        onStatus(value) {
+          if (signal.aborted) return
+          live = value === 'live'
+          setStatus(value)
+          if (live) {
+            if (connected) void reconcile()
+            queueMicrotask(() => {
+              connected = true
+            })
+          }
+        },
+        onBall(d) {
+          if (signal.aborted) return
+          state = advance(state, d)
+          setMatch(state)
+          if (live) {
+            setMotion(d.seq)
+            if (d.ball.legal && d.innings[d.ball.innings - 1]!.legalBalls % 6 === 0) void reconcile()
+          }
+        },
+        onRecovered(summary) {
+          if (connected)
+            setNotice(
+              'Back online · ' +
+                summary.balls +
+                ' deliveries missed · ' +
+                summary.runs +
+                ' runs · ' +
+                summary.wickets +
+                ' wickets',
+            )
+        },
+      })
+      // The socket may advance during this fetch. Merge only history at or before the original cursor.
+      const recent = (await get('/matches/demo/balls?since=' + Math.max(0, first.lastSeq - 384))) as {
+        balls: Ball[]
+      }
+      if (signal.aborted || state.cycle !== first.cycle) return
+      const prior = recent.balls.filter((b) => b.cycle === state.cycle && b.seq <= first.lastSeq)
+      state = {
+        ...state,
+        history: [...prior, ...state.history.filter((b) => b.seq > first.lastSeq)].slice(-384),
+      }
+      setMatch(state)
+    }
+    void start().catch(() => {
+      if (!signal.aborted) {
+        if (!stream) setStatus('unavailable')
+        else setNotice('Earlier deliveries unavailable. Live updates continue.')
+      }
+    })
+    return () => {
+      controller.abort()
+      stream?.close()
+    }
+  }, [retry])
+  return {
+    match,
+    status,
+    notice,
+    motion,
+    dismiss: () => setNotice(''),
+    retry: () => setRetry((n) => n + 1),
+  }
+}

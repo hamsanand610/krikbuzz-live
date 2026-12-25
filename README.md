@@ -2,7 +2,7 @@
 
 A mobile-first cricket match centre for the **AccioJob India AI Open · Round 2 · Full Stack Developer — Build** individual challenge.
 
-**Development foundation.** The React status page calls the public Spring MVC endpoint `GET /api/health`. It expects HTTP 200 and exactly `{"status":"ok"}`. This checks the web process. It does not query PostgreSQL or report match readiness. The [match and replay GETs](docs/API_CONTRACT.md) expose a seeded T20 demo. Spring Boot advances demo every 2.5 seconds without viewers. Scoring commands remain internal. See the [verification log](docs/TEST_REPORT.md) for integration and deployment limitations. No deployment exists.
+**Live T20 match centre.** The homepage follows the demo from PostgreSQL over the [match API and WebSocket](docs/API_CONTRACT.md). Explore the delivery feed, players, scorecard and innings charts without signing in. Account controls use the existing Bearer service. Diagnostics remain at `/diagnostics` and `GET /api/health`. No deployment exists.
 
 ## Build and test
 
@@ -19,7 +19,7 @@ To provision an administrator, sign up an account you control and independently 
 
 ## Live match stream
 
-Connect to `/ws?matchId=demo&since=0` through the backend or Vite. See the [protocol](docs/API_CONTRACT.md) and [test evidence](docs/TEST_REPORT.md#t07). From the root, `node scripts/test-websocket.mjs 8080` measures ten live deliveries across 50 connections against a running localhost simulator. Use an idle server with at least 50 available slots. The frontend service is ready for integration. The status page is unchanged.
+Connect to `/ws?matchId=demo&since=0` through the backend or Vite. See the [protocol](docs/API_CONTRACT.md) and [test evidence](docs/TEST_REPORT.md#t07). From the root, `node scripts/test-websocket.mjs 8080` measures ten live deliveries across 50 connections against a running localhost simulator. Use an idle server with at least 50 available slots. The frontend uses one stream for all match views.
 
 ## Run locally on Windows
 

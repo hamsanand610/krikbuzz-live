@@ -1,16 +1,13 @@
-# Provisional sports interface
+# Porcelain Pavilion
 
-T10 will refine the visual system. Make the match itself the focus of an original mobile-first layout. Keep match information sticky, score numerals large and expressive, and navigation responsive. Avoid generic dashboard layouts. The current diagnostic screen is temporary.
+The match centre pairs a white editorial surface with an emerald stadium scoreboard. Stadium Night switches neutral surfaces and text using the same semantic variables in frontend/src/styles/theme.css. The saved selection precedes React startup. System mode follows OS changes. Reduced motion removes optional animation.
 
-Follow the system theme initially. Offer light and dark themes and persist the user's choice. Check contrast in both themes. Explore Barlow Condensed for scores, Manrope for body text and IBM Plex Mono for statistics. Verify licensing and loading before adoption.
+Desktop prioritises the scoreboard, then delivery updates beside active players and momentum. Tablets stack the panels. Phones use bottom navigation and an abbreviated score strip. Native dialogs handle focus for players, delivery details and accounts. Score text, wickets and extras remain identifiable without colour.
 
-| Role | Dark | Light |
-| --- | --- | --- |
-| Background | `#082523` | `#F5F3EA` |
-| Surface | `#103C35` | `#FFFFFF` |
-| Accent | `#D9FF43` | `#386500` |
-| Positive | `#A6E8CC` | `#087567` |
-| Wicket or error | `#FF8068` | `#BC3024` |
-| Text | `#F6F3E8` | `#102824` |
+The attached A/B/C study informed the hybrid. Reviewed the supplied Nixtio cricket, player, racing and football pages, Meet Desai's compact score concept and sports sites including The Hundred, Formula 1, FotMob and Sofascore. Applied clear score hierarchy, photographic layering and aligned statistics. No reference images were copied.
 
-Use smooth score transitions and distinct boundary and wicket animations with equivalent text cues. Honour reduced motion. Support keyboard operation, visible focus and screen-reader announcements. Provide an interactive delivery timeline, match statistics and innings visualisations. Show loading, empty, error, connection loss, replay and restored states. Include the last update time for offline views.
+## Asset provenance
+
+- frontend/public/stadium.webp is original generated cricket artwork made with OpenAI image generation for T09, encoded locally as WebP (299,462 bytes). It represents an imagined venue.
+- mark.svg, reef.svg and ridge.svg are original project vectors for the wordmark, favicon and fictional teams. No third-party photography or logos ship.
+- Fonts resolve from the device, with Impact, Segoe UI, Arial and Consolas fallbacks. No font files or remote font requests. No new packages or external asset services.

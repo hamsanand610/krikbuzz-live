@@ -15,6 +15,15 @@ export interface Delivery {
     outcome: { bat: number; extra: string; additional: number; dismissal: string | null }
   }
   innings: Array<{
+    innings: number
+    legalBalls: number
+    currentRate: number | null
+    requiredRate: number | null
+    striker: string | null
+    nonStriker: string | null
+    bowler: string | null
+    freeHit: boolean
+    complete: boolean
     team: string
     runs: number
     wickets: number
@@ -23,7 +32,12 @@ export interface Delivery {
     remainingRuns: number | null
     target: number | null
   }>
-  result: { state: string; winner: string | null }
+  result: {
+    state: string
+    winner: string | null
+    marginRuns: number | null
+    marginWickets: number | null
+  }
 }
 
 type Status = 'connecting' | 'recovering' | 'live' | 'retrying' | 'closed'
@@ -90,7 +104,7 @@ export function matchStream(options: Options) {
     ws.onclose = ws.onerror = () => {
       if (socket === ws) retry()
     }
-    ws.onmessage = event => {
+    ws.onmessage = (event) => {
       if (ws !== socket) return
       clearTimeout(timer)
       timer = setTimeout(retry, 20000)
@@ -104,8 +118,14 @@ export function matchStream(options: Options) {
           missed = summary()
           return
         }
-        if (data.type !== 'ball' || data.matchId !== matchId || !Number.isSafeInteger(data.seq)
-            || data.ball?.seq !== data.seq || !Array.isArray(data.innings)) return retry()
+        if (
+          data.type !== 'ball' ||
+          data.matchId !== matchId ||
+          !Number.isSafeInteger(data.seq) ||
+          data.ball?.seq !== data.seq ||
+          !Array.isArray(data.innings)
+        )
+          return retry()
         if (data.seq <= cursor) return
         if (data.seq !== cursor + 1) return retry()
         onBall(data)
@@ -123,7 +143,9 @@ export function matchStream(options: Options) {
   }
   connect()
   return {
-    get lastSeq() { return cursor },
+    get lastSeq() {
+      return cursor
+    },
     close() {
       stopped = true
       clearTimeout(timer)
