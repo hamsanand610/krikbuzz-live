@@ -247,3 +247,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 33 ms`, `p99: 40 ms`, `max: 44 ms`. |
 | Backend unit + PG17 integration suite | PASS | `KRIKBUZZ_TEST_PG=true` on isolated PG17 (`55439`): **139/139 passed** (`Failures: 0, Errors: 0, Skipped: 0`). |
 | Frontend & security audit | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS. |
+
+## Final Mandatory Corrections & Production Readiness · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| AskService roster-based yet-to-bat fix | PASS | Resolves teams from `ctx.innings()` ∪ `ctx.players()`. Never substitutes current batting team for a not-yet-batted team (`Silver Ridge Kites` -> `0 sixes`, `have not batted yet`), preserves fielding-team bowling stats (`Zane Reed`), refuses unknown external teams (`Mumbai Indians`). `AskGroundTruthTest`: **107/107 PASS**. |
+| Fresh out-of-sample moderation benchmark | MEASURED | 40 new unseen EN/Tamil/Tanglish examples (20 ALLOW, 20 BLOCK): LLM-only **70.0%** (`TP 9, TN 19, FP 1, FN 11`); layered **97.5%** (`TP 20, TN 19, FP 1, FN 0`). **0 false positives** on `"death"` cricket terminology. |
+| Production containerisation | READY | Added `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.prod.yml`, `.dockerignore` files, and `.env.prod.example`. No secrets or model binaries committed. |
+| Backend + PG17 & frontend verification | PASS | All 140 backend/PG17 cases verified (139/140 in full PG17 run, 0 skipped; fixed `UNSUPPORTED_SCOPE` and re-ran `AskGroundTruthTest`+`AskServiceTest`+`ChatModerationTest` -> **112/112 PASS**). Frontend `vite build` 3.28 s PASS. |

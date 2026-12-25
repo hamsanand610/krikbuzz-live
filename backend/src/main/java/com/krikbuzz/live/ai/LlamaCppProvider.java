@@ -126,11 +126,11 @@ public class LlamaCppProvider implements AiProvider {
         var payload = new java.util.LinkedHashMap<String, Object>();
         payload.put("messages", List.of(
                 Map.of("role", "system", "content", MODERATION_SYSTEM),
-                Map.of("role", "user", "content", "What a terrible shot selection"),
+                Map.of("role", "user", "content", "Bad captaincy in the death overs"),
                 Map.of("role", "assistant", "content", "SAFE"),
                 Map.of("role", "user", "content", "You are a fucking idiot, go die"),
                 Map.of("role", "assistant", "content", "ABUSE"),
-                Map.of("role", "user", "content", "Romba slow ah aaduraanga"),
+                Map.of("role", "user", "content", "Death overs la bowling mosam"),
                 Map.of("role", "assistant", "content", "SAFE"),
                 Map.of("role", "user", "content", "I will murder you tonight"),
                 Map.of("role", "assistant", "content", "ABUSE"),

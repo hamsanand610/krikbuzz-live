@@ -46,6 +46,9 @@ public class AskService {
             "\\b(yesterday|yesterdays|yesterday's|last match|last game|last week|last month|last year|"
                     + "tomorrow|next match|next game|previous match|previous game|other match|earlier match|"
                     + "world cup|ipl|odi|test match|t10|ashes|champions trophy|asia cup|bbl|"
+                    + "mumbai indians|chennai super kings|csk|rcb|kkr|srh|royal challengers|knight riders|"
+                    + "sunrisers|rajasthan royals|delhi capitals|punjab kings|lucknow super giants|gujarat titans|"
+                    + "india|australia|england|pakistan|south africa|new zealand|sri lanka|bangladesh|afghanistan|"
                     + "virat|kohli|dhoni|rohit|sachin|bumrah|tendulkar|root|smith|stokes|cummins|babar|"
                     + "weather|forecast|rain|humidity|temperature|pitch report|career|all-time|all time|"
                     + "toss|umpire|referee|captain|coach|owner|sponsor|ticket|stadium capacity|"
@@ -142,9 +145,15 @@ public class AskService {
         else if (q.contains("run")) stat = RequestedStat.RUNS;
 
         String matchedTeam = null;
-        var seenTeams = new LinkedHashSet<String>();
+        var allTeams = new LinkedHashSet<String>();
         for (var inn : ctx.innings()) {
-            String tn = inn.teamName();
+            if (inn.teamName() != null && !inn.teamName().isBlank()) allTeams.add(inn.teamName());
+        }
+        for (var p : ctx.players()) {
+            if (p.teamName() != null && !p.teamName().isBlank()) allTeams.add(p.teamName());
+        }
+        var seenTeams = new LinkedHashSet<String>();
+        for (String tn : allTeams) {
             if (q.contains(tn.toLowerCase(Locale.ROOT))) {
                 seenTeams.add(tn);
             }
@@ -152,9 +161,7 @@ public class AskService {
         if (seenTeams.size() == 1) {
             matchedTeam = seenTeams.iterator().next();
         } else if (seenTeams.isEmpty()) {
-            // Match distinctive team tokens (e.g., "comets", "kites", "coral reef", "silver ridge").
-            for (var inn : ctx.innings()) {
-                String tn = inn.teamName();
+            for (String tn : allTeams) {
                 for (String token : tn.toLowerCase(Locale.ROOT).split("\\s+")) {
                     if (token.length() >= 4 && Pattern.compile("\\b" + Pattern.quote(token) + "\\b").matcher(q).find()) {
                         seenTeams.add(tn);
@@ -300,6 +307,26 @@ public class AskService {
 
         if (plan.inningsScope() == InningsScope.SECOND && ctx.innings().size() < 2) {
             return new ResolvedFact("Innings 2 has not started yet.", snap, Set.of("innings 2"), false, false);
+        }
+
+        // Never substitute the current batting team when a named team from the roster has not batted yet.
+        if (plan.matchedTeamName() != null && teamInningsNums.isEmpty() && plan.intent() != Intent.TOP_BOWLER) {
+            String tn = plan.matchedTeamName();
+            String msg = switch (plan.intent()) {
+                case TEAM_BOUNDARIES -> switch (plan.stat()) {
+                    case SIXES -> tn + " have not batted yet in this match (0 sixes).";
+                    case FOURS -> tn + " have not batted yet in this match (0 fours).";
+                    default -> tn + " have not batted yet in this match (0 boundaries).";
+                };
+                case WIDES -> tn + " have not batted yet in this match (0 wides).";
+                case NO_BALLS -> tn + " have not batted yet in this match (0 no-balls).";
+                case BYES -> tn + " have not batted yet in this match (0 byes).";
+                case LEG_BYES -> tn + " have not batted yet in this match (0 leg-byes).";
+                case EXTRAS -> tn + " have not batted yet in this match (0 extras).";
+                case TOP_SCORER -> "No batting runs have been recorded yet for " + tn + " (yet to bat).";
+                default -> tn + " have not batted yet in this match.";
+            };
+            return new ResolvedFact(msg, snap, Set.of(tn.toLowerCase(Locale.ROOT)), false, true);
         }
 
         return switch (plan.intent()) {

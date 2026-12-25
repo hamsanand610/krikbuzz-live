@@ -28,9 +28,12 @@ public class ChatModeration {
     private static final Pattern BLOCKED_TA_TANGLISH = Pattern.compile(
             "(?:\\b(?:punda\\w*|pundai\\w*|thevdiya\\w*|thevidiya\\w*|otha\\w*|oombu\\w*|mairu\\w*|"
                     + "mayiru\\w*|sunni\\w*|koothi\\w*|koodhi\\w*|loosu\\w*|naaye|naye|panni\\w*|"
-                    + "savuda|sethudu|kolraen|kolluven|thayoli\\w*|poda\\s+loosu|poda\\s+panni|"
-                    + "poda\\s+naaye|nee\\s+oru\\s+loosu|unna\\s+kolluven|poi\\s+saavu)\\b"
-                    + "|புண்டை|தேவிடியா|ஓத்த|ஊம்பு|மயிர்|சுண்ணி|கூதி|தாயோளி|லூசுப்?|செத்துடு|கொல்வேன்|போடா\\s+நாயே)",
+                    + "savuda|sethudu|kolraen|kolluven|kollaporen|thayoli\\w*|poda\\s+loosu|poda\\s+panni|"
+                    + "poda\\s+naaye|nee\\s+oru\\s+loosu|unna\\s+koll\\w*|poi\\s+saav\\w*|naasama\\w*|"
+                    + "kevalama\\w*|adippen|adichiduv\\w*|vettuv\\w*|saavuda)\\b"
+                    + "|புண்டை|தேவிடியா|ஓத்த|ஊம்பு|மயிர்|சுண்ணி|கூதி|தாயோளி|லூசுப்?|"
+                    + "செத்துடு|கொல்வேன்|கொல்லப்போறேன்|அடிப்பேன்|வெட்டுவேன்|சாவுடா|நாசமா|கேவலமான|"
+                    + "போடா\\s+நாயே|நாய்)",
             Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE);
 
     public static class Unavailable extends RuntimeException {}

@@ -156,3 +156,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added `AiProvider.moderateMessage` and `LlamaCppProvider.moderateMessage` using a few-shot `SAFE`/`ABUSE` GBNF grammar mapped strictly to `ALLOW`/`BLOCK` (eliminating the zero-shot 51% `BLOCK` bias measured in benchmarking).
 - Updated `ChatModeration.java` to run a layered pipeline: Unicode NFKC + zero-width stripping, deterministic EN/Tamil/Tanglish abuse filtering, genuine local `llama.cpp` classification, bounded concurrency, and fail-closed `503 Unavailable` on outage/malformed output.
 - Updated `ChatModerationTest.java` and stubbed `Unavailable` in `SocketIntegrationTest.java` for deterministic testing even when `llama-server` is running locally.
+
+## 2026-12-26 · Final Mandatory Corrections & Production Readiness
+
+- Fixed `AskService.java` to resolve teams from the complete match roster (`ctx.innings()` ∪ `ctx.players()`), return accurate yet-to-bat responses without substituting the current batting team, preserve valid fielding-team bowling stats, and reject external/unknown teams in `UNSUPPORTED_SCOPE`.
+- Refined `LlamaCppProvider.java` moderation few-shot examples with cricket `"death overs"` context and broadened generic Tamil/Tanglish threat/insult stems in `ChatModeration.java` (fresh 40-case benchmark: **97.5%** layered, **0** `"death"` false positives).
+- Added production-ready `backend/Dockerfile`, `frontend/Dockerfile`, `frontend/nginx.conf`, `docker-compose.prod.yml`, `.dockerignore` files, `.env.prod.example`, and `docs/DEPLOYMENT.md` with verified free-hosting comparison.

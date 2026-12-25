@@ -367,6 +367,47 @@ class AskGroundTruthTest {
     }
 
     @Test
+    void yetToBatTeamNeverSubstitutesCurrentBattingTeamAndPreservesBowlingStats() {
+        var inn1 = new MatchLedger.InningsDetail(1, "Coral Reef Comets", 153, 5, 114, "19.0", 6,
+                null, null, new BigDecimal("8.05"), null, "Mira Sol", "Kavi Rao", "Zane Reed", false);
+        var players = List.of(
+                new MatchLedger.PlayerStat("p1", "Mira Sol", "BATTER", "Coral Reef Comets", 1,
+                        72, 48, 6, 4, new BigDecimal("150.00"), 0, 0, 0, null),
+                new MatchLedger.PlayerStat("p2", "Kavi Rao", "BATTER", "Coral Reef Comets", 1,
+                        55, 36, 4, 3, new BigDecimal("152.78"), 0, 0, 0, null),
+                new MatchLedger.PlayerStat("p3", "Zane Reed", "BOWLER", "Silver Ridge Kites", 1,
+                        0, 0, 0, 0, null, 3, 28, 24, new BigDecimal("7.00"))
+        );
+        var history = List.of(
+                new MatchLedger.BallSummary(14164, 1, "18.1", "Zane Reed", "Mira Sol", 6, 6, "NONE", null),
+                new MatchLedger.BallSummary(14165, 1, "18.2", "Zane Reed", "Mira Sol", 6, 6, "NONE", null),
+                new MatchLedger.BallSummary(14166, 1, "18.3", "Zane Reed", "Mira Sol", 6, 6, "NONE", null),
+                new MatchLedger.BallSummary(14167, 1, "18.4", "Zane Reed", "Mira Sol", 6, 6, "NONE", null),
+                new MatchLedger.BallSummary(14168, 1, "18.5", "Zane Reed", "Kavi Rao", 6, 6, "NONE", null),
+                new MatchLedger.BallSummary(14169, 1, "18.6", "Zane Reed", "Kavi Rao", 6, 6, "NONE", null),
+                new MatchLedger.BallSummary(14170, 1, "19.0", "Zane Reed", "Kavi Rao", 6, 6, "NONE", null)
+        );
+        var ctx = new MatchLedger.AskContext("demo", 60, 20, null, List.of(inn1), players, history);
+
+        assertEquals("Silver Ridge Kites have not batted yet in this match (0 sixes).",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "How many sixes did Silver Ridge Kites hit?"), "").coreFact());
+        assertEquals("Silver Ridge Kites have not batted yet in this match.",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "What is Silver Ridge Kites' score?"), "").coreFact());
+        assertEquals("Silver Ridge Kites have not batted yet in this match (0 fours).",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "How many fours did the Kites hit?"), "").coreFact());
+        assertEquals("Coral Reef Comets are 153/5 in 19.0 overs (innings 1).",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "What is Coral Reef Comets' score?"), "").coreFact());
+        assertEquals("Team sixes for Coral Reef Comets: 7.",
+                AskService.computeFact(ctx, AskService.planQuestion(ctx, "How many sixes did Coral Reef Comets hit?"), "").coreFact());
+        // Valid fielding team bowling stats must be preserved!
+        assertTrue(AskService.computeFact(ctx, AskService.planQuestion(ctx, "Who is the highest wicket taker for Silver Ridge Kites?"), "")
+                .coreFact().contains("Zane Reed"));
+        // Unknown team must be refused.
+        assertEquals(AskService.MatchScope.UNSUPPORTED,
+                AskService.planQuestion(ctx, "How many sixes did Mumbai Indians hit?").matchScope());
+    }
+
+    @Test
     void invalidInputAndRateLimitAreEnforced() {
         var ledger = org.mockito.Mockito.mock(MatchLedger.class);
         var provider = org.mockito.Mockito.mock(AiProvider.class);
