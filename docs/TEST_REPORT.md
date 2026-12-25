@@ -147,3 +147,7 @@ Isolated PostgreSQL 17.12 on 127.0.0.1:55439, disposable role and database per T
 - M5 two authenticated HTTP senders and two public WebSockets verified persisted chat alongside balls, 422 for abuse, 503 for missing provider, 429 on the sixth message and no rejected text stored or received. Only approval of a fixed message was stubbed. Unit tests covered strictly parsed fixtures, timeout, quota failure, per-user expiry and reconnect merges.
 
 BLOCKED: the persistent launcher reported port 55432 occupied. Browser access to the isolated Vite instance timed out, so mobile, desktop and two-browser chat were not verified. No live AI credentials or confirmed free model. Fresh npm audit failed with registry DNS ENOTFOUND, and no Maven advisory scanner was available. No dependencies changed.
+
+### Persistent localhost recheck
+
+After the participant restart, the browser reached 127.0.0.1:5173 and the proxied health endpoint returned {"status":"ok"}. The live cursor advanced from 11406 to 11413. At 320, 390, 768 and 1366 px the match, predictor and chat panels rendered without horizontal page overflow. No browser console errors were recorded. The launcher JAR matched the tested build by SHA-256. Shell service probes remained isolated. Live model approval and two authenticated browser sessions remain unverified. npm audit still reported registry DNS failure.

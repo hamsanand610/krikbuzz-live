@@ -137,3 +137,7 @@ Implemented T09.1 on top of `b6ecf7f` without altering backend APIs or scoring l
 - Verification evidence: see TEST_REPORT, M1–M5 regression audit.
 - Walkthrough preparation: see three fan interaction questions in WALKTHROUGH.
 - Final task status: PARTIAL
+
+### M1–M5 verification follow-up
+
+Persistent browser access, health, advancing stream and responsive layout checks now pass. See TEST_REPORT for measurements. No credentials or development records changed. Provider verification, two-browser chat and dependency advisories remain outstanding. Status PARTIAL.
