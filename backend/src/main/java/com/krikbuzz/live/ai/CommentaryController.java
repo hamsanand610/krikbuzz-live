@@ -11,12 +11,16 @@ import org.springframework.web.server.ResponseStatusException;
 class CommentaryController {
     record CommentaryItem(long seq, String text, String provider) {}
     record CommentaryList(List<CommentaryItem> commentary) {}
+    record CommentaryStatus(long totalDeliveries, long ready, long pending, long failed, long missing,
+                            int liveQueueDepth, long lastQueueWaitMs, long lastInferenceMs) {}
 
     private final CommentaryRepository repo;
+    private final CommentaryWorker worker;
     private final MatchLedger ledger;
 
-    CommentaryController(CommentaryRepository repo, MatchLedger ledger) {
+    CommentaryController(CommentaryRepository repo, CommentaryWorker worker, MatchLedger ledger) {
         this.repo = repo;
+        this.worker = worker;
         this.ledger = ledger;
     }
 
@@ -31,10 +35,12 @@ class CommentaryController {
     }
 
     @GetMapping("/status")
-    CommentaryRepository.StatusCounts status(@PathVariable String id) {
+    CommentaryStatus status(@PathVariable String id) {
         if (id.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
         ledger.latestCycle(id);
-        return repo.counts(id);
+        var c = repo.counts(id);
+        return new CommentaryStatus(c.totalDeliveries(), c.ready(), c.pending(), c.failed(), c.missing(),
+                worker.queueDepth(), worker.lastQueueWaitMs(), worker.lastInferenceMs());
     }
 
     @ExceptionHandler(MatchLedger.UnknownMatch.class)

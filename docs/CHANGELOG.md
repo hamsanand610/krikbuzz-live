@@ -130,3 +130,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added `CommentaryGrammar.java` for per-delivery GBNF-constrained `llama.cpp` generation distinguishing batter runs, wide, no-ball, bye, leg-bye, dot, 4, 6, and dismissals (`BOWLED`/`CAUGHT`/`LBW`).
 - Separated `liveQueue` (`liveWorker`) from `repairQueue` (`repairWorker`) with live-priority yielding, removed the 250-row backfill cap, and added explicit `missing` counts to `/commentary/status`.
 - Fixed `Stop-Owned llama` in `dev-common.ps1` to stop the verified `llama-server` PID directly instead of waiting on a signal file.
+
+## 2026-12-26 · M6a.3 Live Commentary Performance & Factual Grammar
+
+- Switched `CommentaryWorker.onDelivery` from `@TransactionalEventListener` to `@EventListener` (fixing post-transaction event skips) and added `Semaphore(1, true)` + live-priority repair pausing + `lastQueueWaitMs`/`lastInferenceMs` metrics.
+- Removed unsupported physical action verbs (`drives`, `punches`, `defends`, `leaves`, `oversteps`, etc.) from `CommentaryGrammar.java` and shortened `LlamaCppProvider` prompt.
+- Ordered `CommentaryRepository.pending` by `next_retry_at ASC, seq DESC` for fair retry scheduling.

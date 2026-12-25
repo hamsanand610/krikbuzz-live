@@ -1,6 +1,6 @@
 package com.krikbuzz.live.ai;
 
-/** Builds a GBNF grammar tailored to a single verified delivery's immutable facts. */
+/** Builds a factual GBNF grammar tailored to a single delivery's stored data. */
 public final class CommentaryGrammar {
     private CommentaryGrammar() {}
 
@@ -16,46 +16,37 @@ public final class CommentaryGrammar {
 
         String eventRule;
         if (p.dismissal() != null) {
-            String how = switch (p.dismissal()) {
-                case "BOWLED" -> "(\"bowled\" | \"clean bowled\")";
-                case "CAUGHT" -> "(\"caught\" | \"caught out\")";
-                case "LBW" -> "(\"lbw\" | \"trapped lbw\")";
-                default -> esc(p.dismissal().toLowerCase());
-            };
-            eventRule = "(\"OUT, \" | \"Wicket! \") " + striker + " \" is \" " + how
-                    + " \" off \" " + bowler + " \" in over \" " + over + " \".\"";
+            String how = esc(p.dismissal().toLowerCase());
+            eventRule = "(\"OUT! \" " + striker + " \" is \" " + how + " \" off \" " + bowler
+                    + " \" in over \" " + over + " \".\" | \"Wicket! \" " + bowler + " \" dismisses \" "
+                    + striker + " \" (\" " + how + " \") in over \" " + over + " \".\")";
         } else if ("WIDE".equals(p.extra())) {
-            eventRule = bowler + " \" bowls a wide to \" " + striker + " \" in over \" " + over
-                    + " \", adding \" " + runWord + " \" (illegal delivery).\"";
+            eventRule = bowler + " \" to \" " + striker + " \" in over \" " + over
+                    + " (\", wide ball, \" | \", called wide, \") " + runWord + " \" (illegal delivery).\"";
         } else if (p.extra().startsWith("NO_BALL")) {
             String extraNote = p.bat() > 0
-                    ? esc(p.bat() + " off the bat and " + p.runs() + " total runs")
+                    ? esc(p.bat() + " off the bat, " + p.runs() + " total runs")
                     : runWord;
-            eventRule = bowler + " \" oversteps for a no-ball to \" " + striker + " \" in over \" " + over
-                    + " \", \" " + extraNote + " \" (free hit next).\"";
+            eventRule = bowler + " \" to \" " + striker + " \" in over \" " + over
+                    + " \", no-ball, \" " + extraNote + " \" (illegal delivery, free hit next).\"";
         } else if ("BYE".equals(p.extra())) {
             eventRule = bowler + " \" to \" " + striker + " \" in over \" " + over
-                    + " \", \" " + runWord + " \" via byes (team extras).\"";
+                    + " (\", \" " + runWord + " \" via byes\" | \", byes for \" " + runWord + ") \" (team extras).\"";
         } else if ("LEG_BYE".equals(p.extra())) {
             eventRule = bowler + " \" to \" " + striker + " \" in over \" " + over
-                    + " \", \" " + runWord + " \" via leg-byes (team extras).\"";
+                    + " (\", \" " + runWord + " \" via leg-byes\" | \", leg-byes for \" " + runWord + ") \" (team extras).\"";
         } else if (p.bat() == 6) {
-            String verb = "(\"launches\" | \"clears the rope off\" | \"strikes a huge six off\" | \"smashes\")";
-            eventRule = "(\"SIX! \" | \"Maximum! \") " + striker + " \" \" " + verb + " \" \" "
-                    + bowler + " \" for 6 runs in over \" " + over + " \"!\"";
+            eventRule = "(\"SIX! \" | \"Maximum! \") " + striker + " \" scores 6 runs off \" "
+                    + bowler + " \" in over \" " + over + " \"!\"";
         } else if (p.bat() == 4) {
-            String verb = "(\"drives\" | \"finds the boundary off\" | \"cracks a four off\" | \"punches\")";
-            eventRule = "(\"FOUR! \" | \"Boundary! \") " + striker + " \" \" " + verb + " \" \" "
-                    + bowler + " \" for 4 runs in over \" " + over + " \".\"";
+            eventRule = "(\"FOUR! \" | \"Boundary! \") " + striker + " \" scores 4 runs off \" "
+                    + bowler + " \" in over \" " + over + " \".\"";
         } else if (p.runs() == 0) {
-            String action = "(\"defends solidly\" | \"plays a dot ball\" | \"leaves it alone\" | \"blocks cleanly\")";
             eventRule = bowler + " \" to \" " + striker + " \" in over \" " + over
-                    + " \", \" " + action + " \" for 0 runs.\"";
+                    + " (\", dot ball, 0 runs.\" | \", no run scored.\")";
         } else {
-            String action = p.runs() == 1
-                    ? "(\"rotates the strike for 1 run\" | \"tucks a single for 1 run\" | \"pushes a quick 1 run\")"
-                    : "(\"runs hard for \" " + runWord + " | \"collects \" " + runWord + " | \"picks up \" " + runWord + ")";
-            eventRule = striker + " \" \" " + action + " \" off \" " + bowler + " \" in over \" " + over + " \".\"";
+            eventRule = striker + " (\" scores \" | \" adds \") " + runWord
+                    + " \" off \" " + bowler + " \" in over \" " + over + " \".\"";
         }
 
         return "root ::= " + eventRule + "\n";

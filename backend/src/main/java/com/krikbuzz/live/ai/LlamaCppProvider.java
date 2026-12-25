@@ -14,11 +14,7 @@ import tools.jackson.databind.ObjectMapper;
 
 @Component
 public class LlamaCppProvider implements AiProvider {
-    private static final String SYSTEM_PROMPT =
-            "Rewrite the cricket delivery into ONE short, natural sentence ending with a period. "
-                    + "Example: 'Over 0.1: Orin to Veyan, four runs, boundary.' -> "
-                    + "'Orin bowls to Veyan in over 0.1, and Veyan hits a boundary for 4 runs.' "
-                    + "Use ONLY the given over, bowler, batter, and outcome. Never add chase, innings, strikeout, or extra numbers.";
+    private static final String SYSTEM_PROMPT = "Write one factual cricket commentary line.";
 
     private final boolean enabled;
     private final String baseUrl;
@@ -61,18 +57,18 @@ public class LlamaCppProvider implements AiProvider {
     @Override
     public String generateCommentary(CommentaryPrompt prompt, int attempt) throws Exception {
         if (!enabled) throw new IllegalStateException("LlamaCpp provider disabled");
-        String userPrompt = "Over " + prompt.overLabel() + ": " + prompt.bowler() + " to " + prompt.striker()
-                + ", " + prompt.summary() + ".";
+        String userPrompt = prompt.overLabel() + " " + prompt.bowler() + " to " + prompt.striker()
+                + ": " + prompt.summary();
         double temp = Math.min(0.8, 0.35 + attempt * 0.15);
         String body = json.writeValueAsString(Map.of(
                 "messages", List.of(
                         Map.of("role", "system", "content", SYSTEM_PROMPT),
                         Map.of("role", "user", "content", userPrompt)),
                 "temperature", temp,
-                "repeat_penalty", 1.15,
+                "repeat_penalty", 1.1,
                 "grammar", CommentaryGrammar.forDelivery(prompt),
                 "stop", List.of("\n"),
-                "max_tokens", 48));
+                "max_tokens", 28));
         var req = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/v1/chat/completions"))
                 .timeout(Duration.ofSeconds(6))

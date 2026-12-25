@@ -206,3 +206,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | 105-delivery semantic audit | VERIFIED | `totalDeliveries: 12703`, `ready: 525`, `pending: 12149`, `failed: 29`, `missing: 0`. Latest 105 deliveries: `92` ready (`13` in live tail queue / 1 retry), **0 fact errors**, **0 hallucinations**, **0 malformed sentences**. |
 | Live E2E commentary latency | MEASURED | `verify-e2e.mjs` (20 live deliveries via `/ws` under active repair): `p50: 20,098 ms`, `p95: 23,551 ms`, `max: 23,551 ms` (reflecting single-slot `llama-server` queue + GBNF compilation). |
 | Frontend & advisories | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS, `npm audit --omit=dev` 0 vulnerabilities. |
+
+## M6a.3 Live Commentary Performance & Factual Grammar · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| 50 consecutive live deliveries (E2E) | PASS | `verify-e2e.mjs` (`12916..12975`): **50/50** commentary events received (`p50: 1,321 ms`, `p95: 1,913 ms`, `max: 2,120 ms`), `lastQueueWaitMs: 2 ms`, `lastInferenceMs: 1,099 ms`, `liveQueueDepth: 0`, `missing: 0`, **0 fact errors**. |
+| Provider outage & recovery | PASS | `Stop-Owned llama` -> `OUTAGE_BALLS=3` -> restarted `llama-server` -> `RECOVERED_COUNT=3`. |
+| 50-client WebSocket regression | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 44 ms`, `p99: 87 ms`, `max: 97 ms`. |
+| Frontend & advisories | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS, `npm audit --omit=dev` 0 vulnerabilities. |

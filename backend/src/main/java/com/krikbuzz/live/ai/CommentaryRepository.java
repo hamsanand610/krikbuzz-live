@@ -28,7 +28,7 @@ public class CommentaryRepository {
         return db.query("""
                 SELECT match_id, seq, attempts FROM delivery_commentary
                 WHERE status IN ('PENDING', 'FAILED') AND next_retry_at <= now()
-                ORDER BY CASE WHEN status = 'PENDING' THEN 0 ELSE 1 END, seq DESC
+                ORDER BY next_retry_at ASC, seq DESC
                 LIMIT ?
                 """, (r, i) -> new PendingJob(r.getString(1), r.getLong(2), r.getInt(3)), limit);
     }
