@@ -1,4 +1,5 @@
 import { Fragment, useEffect, useState } from 'react'
+import { PredictionsPanel } from '../predictions/PredictionsPanel'
 import { Bat3D } from './Icons'
 import {
   badge,
@@ -221,6 +222,7 @@ export function Side({
           ))}
         </div>
       </section>
+      <PredictionsPanel m={m} />
     </aside>
   )
 }

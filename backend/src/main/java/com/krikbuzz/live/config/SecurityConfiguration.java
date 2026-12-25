@@ -49,11 +49,16 @@ public class SecurityConfiguration {
         };
         return http
                 .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class)
-                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**", "/api/matches/{id}/simulate"))
+                .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**", "/api/matches/{id}/simulate",
+                        "/api/matches/{id}/predictions"))
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers(HttpMethod.GET, "/ws", "/api/health", "/api/matches", "/api/matches/{id}/balls").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/ws", "/api/health", "/api/matches",
+                                "/api/matches/{id}/balls", "/api/matches/{id}/leaderboard").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/logout").hasAnyRole("FAN", "ADMIN")
+                        .requestMatchers(HttpMethod.POST, "/api/auth/logout", "/api/matches/{id}/predictions")
+                        .hasAnyRole("FAN", "ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/matches/{id}/predictions/mine")
+                        .hasAnyRole("FAN", "ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/matches/{id}/simulate").hasRole("ADMIN")
                         .anyRequest().denyAll())
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))

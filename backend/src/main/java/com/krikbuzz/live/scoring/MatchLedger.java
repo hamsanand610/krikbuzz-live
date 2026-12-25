@@ -75,7 +75,32 @@ public class MatchLedger {
                 row.getTimestamp("recorded_at").getTime()), id, cursor);
     }
 
-    static class UnknownMatch extends RuntimeException {}
+    public static class UnknownMatch extends RuntimeException {}
+
+    public record InningsInfo(int innings, int legalBalls, boolean complete) {}
+    public record CycleState(int overs, List<InningsInfo> frames) {}
+
+    public int latestCycle(String id) {
+        if (!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT FROM matches WHERE id=?)",
+                Boolean.class, id))) throw new UnknownMatch();
+        return latest(id);
+    }
+
+    @Transactional(readOnly = true)
+    public CycleState cycleState(String id, int cycle) {
+        var teams = teams(id, cycle);
+        int overs = db.queryForObject("SELECT overs FROM matches WHERE id=?", Integer.class, id);
+        Score score = replay(teams, overs, history(id, cycle));
+        var frames = score.innings().stream()
+                .map(f -> new InningsInfo(f.innings(), f.legalBalls(), f.complete()))
+                .toList();
+        return new CycleState(overs, frames);
+    }
+
+    @Transactional(readOnly = true)
+    public List<Ball> cycleHistory(String id, int cycle) {
+        return history(id, cycle);
+    }
 
     private List<Score.Team> teams(String id, int cycle) {
         return db.query("""

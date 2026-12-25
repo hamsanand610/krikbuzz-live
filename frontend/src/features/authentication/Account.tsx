@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createAuth, type User } from '../../shared/api/auth'
 import { short } from '../match/model'
 
-const auth = createAuth()
+export const auth = createAuth()
 export function Dialog({
   children,
   close,

@@ -96,3 +96,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 
 - Added `Playing XI` (team switcher, 11-player squad grid with role, active on-crease/bowling badges, live stats, and player profile drill-down) and `Series & News` (live match banner, match run/wicket leaders, scheduled Coastal T20 Trophy fixtures, and editorial briefs) in `Hub.tsx`.
 - Expanded navigation to 5 responsive tabs (`Match Centre`, `Scorecard`, `Insights`, `Playing XI`, `Series & News`) with compact labels on mobile.
+
+## 2026-12-25 · M4 Predictions & Leaderboard
+
+- Added Flyway `V5__predictions.sql`, `Predictions.java`, and `PredictionController.java` implementing `POST /api/matches/{id}/predictions` (`0-5`, `6-10`, `11+`, locked once over starts, 1 per fan per over), automatic post-over scoring (`10` exact, `3` adjacent), `GET /api/matches/{id}/predictions/mine`, and `GET /api/matches/{id}/leaderboard`.
+- Added `PredictionsPanel.tsx` in the Match Centre sidebar with bucket buttons, user picks, and live leaderboard.

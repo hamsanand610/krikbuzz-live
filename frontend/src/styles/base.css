@@ -915,6 +915,81 @@ td small {
   font-size: 14px;
   color: var(--sub);
 }
+.predictions {
+  margin-top: 18px;
+}
+.bucket-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.bucket-btn {
+  min-height: 44px;
+  border-radius: 10px;
+  background: var(--secondary);
+  border: 1px solid var(--chromeBorder);
+  font-family: 'IBM Plex Mono', monospace;
+  font-weight: 700;
+  font-size: 14px;
+}
+.bucket-btn:hover:not(:disabled) {
+  background: var(--crimson);
+  color: #fff;
+  border-color: var(--crimson);
+}
+.pred-locked {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--crimsonSoft);
+  border: 1px solid var(--crimson);
+  font-size: 14px;
+}
+.pred-msg {
+  margin: 10px 0 0;
+  font-size: 13px;
+  color: var(--crimsonText);
+  font-weight: 600;
+}
+.my-preds,
+.leaderboard-box {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.pred-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  padding: 4px 0;
+}
+.lb-list {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.lb-list li {
+  display: grid;
+  grid-template-columns: 34px 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--secondary);
+  font-size: 13px;
+}
+.lb-rank {
+  font-family: 'IBM Plex Mono', monospace;
+  color: var(--crimsonText);
+  font-weight: 700;
+}
+.lb-pts {
+  font-family: 'IBM Plex Mono', monospace;
+}
 .skel-ball-row {
   display: flex;
   align-items: center;
