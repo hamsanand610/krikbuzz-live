@@ -15,6 +15,7 @@ The planning chat approved T04 and the local health endpoint ahead of T03. Hosti
 | T07 | Native WebSocket and network recovery | Locally tested, public verification pending |
 | T08 | Secure authentication and authorisation | Verified locally |
 | T09 | Match centre, themes, scorecard, charts and account UI | Implemented locally. See verification limits |
+| T09.1 | Premium visual refinement, self-hosted fonts, and mobile UX fixes | Verified locally |
 | T12 | Free fan interactions and leaderboard | Pending |
 | T13 | Fan chat and moderation | Pending |
 | T14 | AI commentary | Pending |
