@@ -61,3 +61,9 @@ Prepare a reconnect during an over, a grounded answer and an unsupported questio
 **What if a new ball arrives during replay?** The sender keeps reading after its cursor until it catches up. Every ball uses the same ordered path.
 
 **Can a slow phone stall the match?** Each connection has its own writer. The simulator only signals new work. A disconnected phone can resume from its last applied sequence.
+
+## T08
+
+**Why store a session when using JWT?** A valid signature alone cannot tell us that the user logged out. The session row lets us revoke access immediately.
+
+**Can someone sign up as admin?** Signup rejects extra fields and the database defaults to FAN. A local operator must verify and promote a specific account UUID.

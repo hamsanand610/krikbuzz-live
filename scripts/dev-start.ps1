@@ -67,7 +67,10 @@ try {
       "--spring.datasource.url=$jdbc", '--spring.datasource.username=krikbuzz_app',
       '--spring.datasource.hikari.data-source-properties.ApplicationName=krikbuzz-dev')
     Invoke-WithPassword 'SPRING_DATASOURCE_PASSWORD' {
-      Start-Owned backend $java $runtime $options 8080
+      try {
+        $env:JWT_SECRET = $saved['JWT_SECRET']
+        Invoke-WithSigningKey { Start-Owned backend $java $runtime $options 8080 }
+      } finally { $env:JWT_SECRET = $null }
     }
   }
   Wait-Ready backend { Test-Web 8080 }

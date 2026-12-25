@@ -110,6 +110,32 @@ function Test-Postmaster([int]$Expected = 0) {
     $lines[5] -eq '127.0.0.1' -and $lines[7].Trim() -eq 'ready')
 }
 
+function Invoke-WithSigningKey([scriptblock]$Action) {
+  $previous = $env:JWT_SECRET
+  try {
+    if (!$previous) {
+      $path = Join-Path $runtime 'jwt.dpapi'
+      if (!(Test-Path -LiteralPath $path)) {
+        $random = [Security.Cryptography.RandomNumberGenerator]::Create()
+        $bytes = [byte[]]::new(32)
+        try {
+          $random.GetBytes($bytes)
+          $protected = [Security.Cryptography.ProtectedData]::Protect($bytes, $null, 'CurrentUser')
+          $file = [IO.File]::Open($path, 'CreateNew', 'Write', 'None')
+          try { $file.Write($protected, 0, $protected.Length) } finally { $file.Dispose() }
+        } finally {
+          $random.Dispose()
+          [array]::Clear($bytes, 0, $bytes.Length)
+        }
+      }
+      $key = [Security.Cryptography.ProtectedData]::Unprotect([IO.File]::ReadAllBytes($path), $null, 'CurrentUser')
+      try { $env:JWT_SECRET = [Convert]::ToBase64String($key) }
+      finally { [array]::Clear($key, 0, $key.Length) }
+    }
+    & $Action
+  } finally { $env:JWT_SECRET = $previous }
+}
+
 function Invoke-WithPassword([string]$Key, [scriptblock]$Action) {
   $old = [Environment]::GetEnvironmentVariable($Key)
   $encrypted = [IO.File]::ReadAllBytes((Join-Path $config.PostgresHome 'app.dpapi'))

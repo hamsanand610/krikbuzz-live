@@ -18,5 +18,6 @@
 | D14 | Database deadline and transactional claim | Multiple schedulers may contend | One durable writer per due slot. No backlog after downtime |
 | D15 | Run a separate local JAR | Repackaging a running JAR can damage it | Check locks and wait for JVM exit before replacing the runtime copy |
 | D16 | Single ordered PostgreSQL cursor per socket | Avoid replay and broadcast races | Bounded memory and isolated senders at the cost of per-client reads |
+| D17 | Short-lived signed JWTs with PostgreSQL session allowlist | Immediate logout and role enforcement | One database lookup per authenticated request |
 
 D01–D04 record approved design direction. Implementation and provider choices remain pending. Record any change with its task, evidence and trade-off.

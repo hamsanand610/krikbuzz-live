@@ -93,3 +93,11 @@ The participant approved the reviewed context, architecture direction and single
 - Regression and performance: [26 tests, both builds and localhost results](TEST_REPORT.md#t07). Fixed roster query contention. Longer saturation and production latency remain untested.
 - UI and accessibility: N/A, service only. INR 0. No deployment.
 - Documentation and Git: updated API, architecture, decisions, risks, status, matrix, AI log and [walkthrough](WALKTHROUGH.md). Local checkpoint planned as `feat: stream ordered cricket deliveries with native WebSocket recovery`.
+
+## T08 - Complete locally
+
+- Scope and contract: M1 signup, login, logout and admin-only simulation. Changed Flyway V4, Spring security and account services, frontend auth state, launcher key handling, provisioning, test configuration and engineering records.
+- Security and quality: reviewed explicit role checks, request validation, credential isolation, bounded rate limits and revocation. Pinned cached JJWT 0.12.6. The first parser configuration failed at startup with an empty algorithm registry. Switched to explicit HS256 key selection and reran verification. Registry DNS blocked fresh advisory checks.
+- Architecture and performance: server-controlled roles and expiring session rows. The local limiter shares quotas behind a proxy. See [risks](RISKS.md).
+- Verification: [30 tests, two builds, launcher and admin smoke checks](TEST_REPORT.md#t08). No UI change. INR 0 and no deployment.
+- Git and documentation: updated API, matrix, setup, security and [walkthrough](WALKTHROUGH.md). Local checkpoint planned as `feat: authenticate accounts and enforce revocable bearer sessions and admin roles`.

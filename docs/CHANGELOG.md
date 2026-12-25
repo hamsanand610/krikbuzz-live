@@ -1,5 +1,9 @@
 # Change history
 
+## 2026-12-25 - T08
+
+Added persistent accounts, Bearer authentication, revocable sessions, admin provisioning, protected simulation and a frontend authentication service.
+
 ## 2026-12-25 - T07
 
 Added native match sockets, ordered replay, a TypeScript recovery service and localhost performance checks.

@@ -62,10 +62,13 @@ $api = $null
 $ui = $null
 $logs = [IO.Directory]::CreateTempSubdirectory('krikbuzz-verify-').FullName
 try {
-  $api = Start-Process -FilePath "$JdkHome/bin/java.exe" -WorkingDirectory $backend -WindowStyle Hidden -PassThru `
+  . "$PSScriptRoot\dev-common.ps1"
+  $api = Invoke-WithSigningKey {
+    Start-Process -FilePath "$JdkHome/bin/java.exe" -WorkingDirectory $backend -WindowStyle Hidden -PassThru `
     -ArgumentList @('-Xmx320m', '-jar', 'target/live-0.1.0-SNAPSHOT.jar', '--server.address=127.0.0.1', '--server.port=8080',
       '--spring.datasource.hikari.data-source-properties.ApplicationName=krikbuzz-verify') `
     -Environment @{PGPASSWORD=$null} -RedirectStandardOutput "$logs/app.log" -RedirectStandardError "$logs/app.err"
+  }
   Assert-Health $api 8080
   $connected = Invoke-ProjectQuery "SELECT EXISTS (SELECT 1 FROM pg_stat_activity WHERE datname=current_database() AND usename=current_user AND application_name='krikbuzz-verify'), to_regclass('public.flyway_schema_history') IS NOT NULL"
   if ($connected -cne 't|t') { throw 'JDBC session or Flyway history not detected.' }
@@ -73,7 +76,7 @@ try {
 
   $ui = Start-Process -FilePath 'node.exe' -WorkingDirectory $frontend -WindowStyle Hidden -PassThru `
     -ArgumentList @('node_modules/vite/bin/vite.js', 'preview', '--host', '127.0.0.1', '--port', '5173', '--strictPort') `
-    -Environment @{PGPASSWORD=$null; SPRING_DATASOURCE_PASSWORD=$null; SPRING_DATASOURCE_USERNAME=$null; SPRING_DATASOURCE_URL=$null} `
+    -Environment @{JWT_SECRET=$null; PGPASSWORD=$null; SPRING_DATASOURCE_PASSWORD=$null; SPRING_DATASOURCE_USERNAME=$null; SPRING_DATASOURCE_URL=$null} `
     -RedirectStandardOutput "$logs/vite.log" -RedirectStandardError "$logs/vite.err"
   $page = Wait-ForResponse $ui 'http://127.0.0.1:5173/'
   if ($page.StatusCode -ne 200 -or $page.Content -notmatch 'Krikbuzz Live') { throw 'Unexpected preview page.' }

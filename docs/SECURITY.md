@@ -10,9 +10,15 @@ If a credential is exposed, stop publication, privately notify the owner, revoke
 
 ## Development foundation
 
-Anonymous GET access is limited to health, match snapshots and ordered delivery replay and the read-only /ws upgrade. Spring enforces same-origin browser upgrades. Native clients may omit Origin. The hub caps senders at 64, closes excess peers with 1013, rejects incoming application data and uses a three-second Tomcat blocking send timeout. Pings run about every 15 seconds with a 45-second pong deadline. Only the internal ledger accepts scoring commands. The stateless filter chain retains CSRF protection and denies other requests. No default password login or public monitoring endpoints are configured. Keep the server on loopback during development. Browser checks omit credentials and reject redirects. The client displays generic failures. Keep the private database launcher, credentials and downloaded wrapper JAR outside version control.
+Anonymous GET access is limited to health, match snapshots and ordered delivery replay and the read-only /ws upgrade. Spring enforces same-origin browser upgrades. Native clients may omit Origin. The hub caps senders at 64, closes excess peers with 1013, rejects incoming application data and uses a three-second Tomcat blocking send timeout. Pings run about every 15 seconds with a 45-second pong deadline. POST access is limited to authentication and admin-only simulation. These routes rely on explicit Bearer headers or JSON credentials without cookies. CSRF exemptions are scoped to those paths. No default password login or public monitoring endpoints are configured. Keep the server on loopback during development. Browser checks omit credentials and reject redirects. The client displays generic failures. Keep the private database launcher, credentials and downloaded wrapper JAR outside version control.
 
 The local runtime keeps PostgreSQL files, backup, logs and ownership records outside Git. Restrict the directory to the current Windows account and SYSTEM. Select only trusted installation paths. The launcher decrypts the application login for the database client and backend only. It validates the database identity and uses private stop files for Vite and the local Spring profile. Never use a PID or port alone to terminate a service.
+
+## T08 account controls
+
+Email is normalised to lowercase and uniquely indexed. Signup requires a nonblank name and at least 12 password characters within BCrypt's 72 UTF-8 byte limit. BCrypt cost is 11. Unknown accounts perform a dummy comparison. The local process caps signup and login together at ten attempts per direct address per minute with 4096 address slots. Forwarded headers are ignored.
+
+HS256 tokens expire after 15 minutes. Check issuer, signature, expiry, role, subject and session UUID. Logout deletes the session immediately. Promotion deletes previous sessions. The frontend keeps tokens in memory, clears them on logout or 401 and rejects redirects. A failed logout request leaves server validity until revocation or expiry.
 
 ## Planned application checks
 

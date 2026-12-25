@@ -11,6 +11,12 @@ Use JDK 25 for the backend, and Windows x64, Node 22.22.1 and npm 10.9.4 for the
 - In `frontend/`, run `npm ci --ignore-scripts`, `npm test` and `npm run build`. The output is `dist/`. Vite 8.3.8 is pinned in the manifest and lockfile. Windows x64 is the verified build platform.
 - In `backend/`, run `.\mvnw.cmd -B verify` on Windows or `./mvnw -B verify` on Unix. The launchers fetch Apache Maven Wrapper 3.3.4 over HTTPS with curl. The wrapper selects Maven 3.9.16. First use requires Maven Central. The output is `target/live-0.1.0-SNAPSHOT.jar`.
 
+## Local authentication
+
+The launcher uses a private JWT_SECRET environment override or generates a 32-byte random key encrypted with Windows DPAPI under the private runtime. For direct Java startup supply JWT_SECRET as standard Base64 of 32 random bytes. Never commit keys. See [API contracts](docs/API_CONTRACT.md).
+
+To provision an administrator, sign up an account you control and independently verify its returned UUID. Run `.\scripts\provision-admin.ps1 -AccountId <uuid>` locally with the dedicated database online. Confirm the exact account and sign in again. Never promote based solely on a claimed email. No default administrator exists.
+
 ## Live match stream
 
 Connect to `/ws?matchId=demo&since=0` through the backend or Vite. See the [protocol](docs/API_CONTRACT.md) and [test evidence](docs/TEST_REPORT.md#t07). From the root, `node scripts/test-websocket.mjs 8080` measures ten live deliveries across 50 connections against a running localhost simulator. Use an idle server with at least 50 available slots. The frontend service is ready for integration. The status page is unchanged.

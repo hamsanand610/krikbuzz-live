@@ -27,6 +27,8 @@ class SocketIntegrationTest {
     @DynamicPropertySource
     static void isolated(DynamicPropertyRegistry config) {
         config.add("spring.datasource.url", () -> "jdbc:postgresql://127.0.0.1:55439/krikbuzz_live?currentSchema=" + SCHEMA);
+        config.add("JWT_SECRET", () -> java.util.Base64.getEncoder().encodeToString(
+                io.jsonwebtoken.Jwts.SIG.HS256.key().build().getEncoded()));
         config.add("spring.flyway.schemas", () -> SCHEMA);
         config.add("spring.datasource.username", () -> "krikbuzz_app");
         config.add("spring.datasource.password", () -> System.getenv("KRIKBUZZ_TEST_PASSWORD"));

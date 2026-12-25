@@ -1,6 +1,6 @@
 # Official API contract
 
-Health, match list and ball replay are implemented locally. Other endpoints are planned. Keep `:id` as the match path parameter in this specification. The simulator uses `demo`. Use Bearer token authentication for protected operations. Authorise on the server.
+Health, match list, replay, signup, login, logout and admin simulation are implemented locally. Keep `:id` as the match path parameter in this specification. The simulator uses `demo`. Use Bearer token authentication for protected operations. Authorise on the server.
 
 ## HTTP
 
@@ -18,6 +18,12 @@ Health, match list and ball replay are implemented locally. Other endpoints are 
 | POST | `/api/matches/:id/simulate` | Admin only. Body unspecified | Unspecified |
 
 Ellipses denote variable content in the supplied shapes. They are documentation notation. Official buckets are `0-5`, `6-10` and `11+`. See [M4 and M5](REQUIREMENTS.md) for locking, scoring and moderation.
+
+## Local authentication
+
+Signup and login accept JSON and return HTTP 200 with token and user (id, name, email and role). Public signup always creates FAN. Send `Authorization: Bearer <token>` for protected routes. POST `/api/auth/logout` revokes this session and returns 204. POST `/api/matches/demo/simulate` requires ADMIN and no body. It returns a due delivery or 204 when the clock is not due.
+
+Auth errors use an error code in `{"error":"..."}`. Invalid inputs return 400, bad credentials or invalid tokens 401, denied access 403, duplicate signup 409 and throttled requests 429.
 
 ## Local scoring payloads
 

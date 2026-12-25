@@ -27,3 +27,7 @@ The database clock prevents duplicate slots. Long pauses or outages can delay de
 ## T07 fan-out
 
 Each active socket reads independently. Roster loading shares one database connection per reader. Recheck database load and proxy upgrade settings before increasing the 64-session limit. Local samples do not establish internet latency or long-term throughput.
+
+## T08 account limits
+
+The in-process login limit resets on restart and clients behind Vite share an address. Revisit proxy trust and shared throttling before deployment. Monitor BCrypt CPU and database pool contention. Email syntax validation does not verify mailbox ownership.

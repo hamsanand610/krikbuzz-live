@@ -11,5 +11,6 @@
 | T05 | Codex implemented SQL, scoring, read APIs and tests | Checked PostgreSQL concurrency, recovery and contracts locally. No live simulator |
 | T06 | Codex implemented scheduling and local restart | Verified isolated PostgreSQL contention, rollover and JVM restart |
 | T07 | Codex implemented native sockets, recovery and tests | Found concurrent roster connection contention and retested on loopback |
+| T08 | Codex implemented JWT authentication, role enforcement and client services | Reviewed isolated account, token and role tests and prior regressions |
 
 The participant owns the submission and must understand every submitted line. Future entries should state the task, material assistance, review performed and unresolved limitations. Exclude credentials and private prompts.
