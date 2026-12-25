@@ -197,12 +197,14 @@ function Stop-Owned([string]$Service) {
     if (!(Test-Postmaster $record.id)) { throw 'PostgreSQL owner mismatch. No stop sent.' }
     & "$bin\pg_ctl.exe" stop -D $database -m fast -w -t 45
     if ($LASTEXITCODE) { throw 'PostgreSQL shutdown failed.' }
+  } elseif ($Service -eq 'llama') {
+    Stop-Process -Id $record.id -ErrorAction SilentlyContinue
   } else {
     $signal = "$runtime\$($record.token).stop"
     [IO.File]::WriteAllText($signal, '')
   }
   if (!$process.WaitForExit(45000)) { throw "$Service shutdown timed out. No forced termination." }
-  if ($Service -ne 'postgres') { Remove-Item -LiteralPath $signal }
+  if ($Service -ne 'postgres' -and $Service -ne 'llama') { Remove-Item -LiteralPath $signal }
   Remove-Item -LiteralPath "$runtime\$Service.json"
   Write-Host "Stopped $Service."
 }

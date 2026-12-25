@@ -59,18 +59,20 @@ public class LlamaCppProvider implements AiProvider {
     }
 
     @Override
-    public String generateCommentary(CommentaryPrompt prompt) throws Exception {
+    public String generateCommentary(CommentaryPrompt prompt, int attempt) throws Exception {
         if (!enabled) throw new IllegalStateException("LlamaCpp provider disabled");
         String userPrompt = "Over " + prompt.overLabel() + ": " + prompt.bowler() + " to " + prompt.striker()
                 + ", " + prompt.summary() + ".";
+        double temp = Math.min(0.8, 0.35 + attempt * 0.15);
         String body = json.writeValueAsString(Map.of(
                 "messages", List.of(
                         Map.of("role", "system", "content", SYSTEM_PROMPT),
                         Map.of("role", "user", "content", userPrompt)),
-                "temperature", 0.0,
+                "temperature", temp,
                 "repeat_penalty", 1.15,
-                "stop", List.of("\n", "Over ", "Example"),
-                "max_tokens", 28));
+                "grammar", CommentaryGrammar.forDelivery(prompt),
+                "stop", List.of("\n"),
+                "max_tokens", 48));
         var req = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/v1/chat/completions"))
                 .timeout(Duration.ofSeconds(6))

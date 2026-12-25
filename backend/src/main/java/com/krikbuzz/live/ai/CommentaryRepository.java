@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 public class CommentaryRepository {
     public record CommentaryRow(long seq, String status, int attempts, String text, String provider) {}
     public record PendingJob(String matchId, long seq, int attempts) {}
-    public record StatusCounts(long totalDeliveries, long ready, long pending, long failed) {}
+    public record StatusCounts(long totalDeliveries, long ready, long pending, long failed, long missing) {}
 
     private final JdbcTemplate db;
 
@@ -33,18 +33,13 @@ public class CommentaryRepository {
                 """, (r, i) -> new PendingJob(r.getString(1), r.getLong(2), r.getInt(3)), limit);
     }
 
-    public void backfillMissingDeliveries(String matchId, int limit) {
-        db.update("""
+    public int backfillMissingDeliveries(String matchId, int limit) {
+        return db.update("""
                 INSERT INTO delivery_commentary(match_id, seq, status, attempts, next_retry_at)
                 SELECT d.match_id, d.seq, 'PENDING', 0, now()
-                FROM (
-                    SELECT match_id, seq FROM deliveries
-                    WHERE match_id = ?
-                    ORDER BY seq DESC
-                    LIMIT 250
-                ) d
+                FROM deliveries d
                 LEFT JOIN delivery_commentary c ON c.match_id = d.match_id AND c.seq = d.seq
-                WHERE c.seq IS NULL
+                WHERE d.match_id = ? AND c.seq IS NULL
                 ORDER BY d.seq DESC
                 LIMIT ?
                 ON CONFLICT (match_id, seq) DO NOTHING
@@ -112,6 +107,12 @@ public class CommentaryRepository {
                        count(*) FILTER (WHERE status = 'PENDING'),
                        count(*) FILTER (WHERE status = 'FAILED')
                 FROM delivery_commentary WHERE match_id = ?
-                """, (r, i) -> new StatusCounts(deliveries, r.getLong(1), r.getLong(2), r.getLong(3)), matchId);
+                """, (r, i) -> {
+            long ready = r.getLong(1);
+            long pending = r.getLong(2);
+            long failed = r.getLong(3);
+            long missing = Math.max(0, deliveries - ready - pending - failed);
+            return new StatusCounts(deliveries, ready, pending, failed, missing);
+        }, matchId);
     }
 }

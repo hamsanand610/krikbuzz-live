@@ -106,7 +106,16 @@ public class CommentaryService {
         }
 
         if (p.dismissal() == null && DISMISSAL_WORDS.matcher(text).find()) return false;
-        if (p.dismissal() != null && (FOUR_WORDS.matcher(text).find() || SIX_WORDS.matcher(text).find())) return false;
+        if (p.dismissal() != null) {
+            if (FOUR_WORDS.matcher(text).find() || SIX_WORDS.matcher(text).find()) return false;
+            if (!lower.contains(p.dismissal().toLowerCase(Locale.ROOT))) return false;
+        }
+        if ("WIDE".equals(p.extra()) && !lower.contains("wide")) return false;
+        if (!"WIDE".equals(p.extra()) && lower.contains("wide")) return false;
+        if (p.extra().startsWith("NO_BALL") && !lower.contains("no-ball")) return false;
+        if (!p.extra().startsWith("NO_BALL") && lower.contains("no-ball")) return false;
+        if ("BYE".equals(p.extra()) && !lower.contains("bye")) return false;
+        if ("LEG_BYE".equals(p.extra()) && !lower.contains("leg-bye")) return false;
         if (p.bat() != 6 && SIX_WORDS.matcher(text).find()) return false;
         if (p.bat() != 4 && FOUR_WORDS.matcher(text).find()) return false;
         if (p.runs() != 1 && Pattern.compile("\\b(one|single)\\b", Pattern.CASE_INSENSITIVE).matcher(text).find()) return false;
@@ -163,7 +172,7 @@ public class CommentaryService {
             return false;
         }
         try {
-            String generated = provider.generateCommentary(prompt);
+            String generated = provider.generateCommentary(prompt, currentAttempts);
             if (isValid(generated, prompt)) {
                 if (repo.markReady(matchId, seq, generated, provider.name())) {
                     events.publishEvent(new CommittedCommentary("commentary", matchId, seq, generated, provider.name()));

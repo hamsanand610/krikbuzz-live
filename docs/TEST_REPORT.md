@@ -196,3 +196,13 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | 50-client WebSocket under active AI | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 34 ms`, `p99: 37 ms`, `max: 44 ms`, zero missing/duplicate/unordered balls. |
 | 200-delivery commentary audit | VERIFIED | Checked 200 consecutive deliveries (`12274..12473`): `ready: 488` total (`81` in latest 200 window while catching up repaired backlog), `pending: 2211`, `failed: 16` (auto-retrying on 60s backoff), `HALLUCINATIONS: 0`, `DUP_TEXT: 11`. |
 | Frontend tests & security | PASS | `npm test` 13/13 PASS; `npm audit --omit=dev` 0 vulnerabilities. |
+
+## M6a.2 Fact-Constrained GBNF Commentary & Queue Isolation · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Full backend + PG integration suite | PASS | `KRIKBUZZ_TEST_PG=true .\mvnw.cmd -o -B -ntp clean verify` on isolated PG 17 (`55439`): **32/32 passed, 0 failed, 0 skipped**. |
+| 50-client WebSocket under GBNF AI | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 30 ms`, `p99: 35 ms`, `max: 40 ms`, zero missing/duplicate/unordered balls. |
+| 105-delivery semantic audit | VERIFIED | `totalDeliveries: 12703`, `ready: 525`, `pending: 12149`, `failed: 29`, `missing: 0`. Latest 105 deliveries: `92` ready (`13` in live tail queue / 1 retry), **0 fact errors**, **0 hallucinations**, **0 malformed sentences**. |
+| Live E2E commentary latency | MEASURED | `verify-e2e.mjs` (20 live deliveries via `/ws` under active repair): `p50: 20,098 ms`, `p95: 23,551 ms`, `max: 23,551 ms` (reflecting single-slot `llama-server` queue + GBNF compilation). |
+| Frontend & advisories | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS, `npm audit --omit=dev` 0 vulnerabilities. |

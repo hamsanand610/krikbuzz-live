@@ -18,10 +18,14 @@ public class CommentaryWorker {
 
     private final CommentaryRepository repo;
     private final CommentaryService service;
-    private final ArrayBlockingQueue<Job> queue = new ArrayBlockingQueue<>(512);
+    private final ArrayBlockingQueue<Job> liveQueue = new ArrayBlockingQueue<>(256);
+    private final ArrayBlockingQueue<Job> repairQueue = new ArrayBlockingQueue<>(256);
     private final Set<Long> inFlight = ConcurrentHashMap.newKeySet();
     private volatile boolean running = true;
-    private Thread worker;
+    private volatile long lastLiveAt = 0L;
+    private volatile boolean liveBusy = false;
+    private Thread liveWorker;
+    private Thread repairWorker;
 
     public CommentaryWorker(CommentaryRepository repo, CommentaryService service) {
         this.repo = repo;
@@ -30,16 +34,43 @@ public class CommentaryWorker {
 
     @PostConstruct
     void start() {
-        worker = Thread.ofVirtual().name("ai-commentary-worker").start(() -> {
+        liveWorker = Thread.ofVirtual().name("ai-live-worker").start(() -> {
+            while (running) {
+                try {
+                    Job job = liveQueue.poll(1, TimeUnit.SECONDS);
+                    if (job != null) {
+                        liveBusy = true;
+                        try {
+                            service.processJob(job.matchId(), job.seq(), job.attempts());
+                        } finally {
+                            liveBusy = false;
+                            inFlight.remove(job.seq());
+                        }
+                    }
+                } catch (InterruptedException ignored) {
+                    Thread.currentThread().interrupt();
+                    break;
+                } catch (Exception ignored) {
+                    // Never crash the live commentary worker.
+                }
+            }
+        });
+
+        repairWorker = Thread.ofVirtual().name("ai-repair-worker").start(() -> {
             try {
-                service.auditAndRepair("demo", 250);
+                service.auditAndRepair("demo", 500);
             } catch (Exception ignored) {
-                // Non-fatal during test contexts without demo rows.
+                // Non-fatal in test contexts without demo rows.
             }
             while (running) {
                 try {
-                    Job job = queue.poll(1, TimeUnit.SECONDS);
+                    Job job = repairQueue.poll(1, TimeUnit.SECONDS);
                     if (job != null) {
+                        while (running && (liveBusy || !liveQueue.isEmpty()
+                                || System.currentTimeMillis() - lastLiveAt < 800)) {
+                            Thread.sleep(100);
+                        }
+                        if (!running) break;
                         try {
                             service.processJob(job.matchId(), job.seq(), job.attempts());
                         } finally {
@@ -50,7 +81,7 @@ public class CommentaryWorker {
                     Thread.currentThread().interrupt();
                     break;
                 } catch (Exception ignored) {
-                    // Never crash the background commentary worker.
+                    // Never crash the background repair worker.
                 }
             }
         });
@@ -59,28 +90,30 @@ public class CommentaryWorker {
     @PreDestroy
     void stop() {
         running = false;
-        if (worker != null) worker.interrupt();
+        if (liveWorker != null) liveWorker.interrupt();
+        if (repairWorker != null) repairWorker.interrupt();
     }
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onDelivery(CommittedDelivery event) {
+        lastLiveAt = System.currentTimeMillis();
         long seq = event.ball().seq();
         repo.enqueue(event.matchId(), seq);
         if (inFlight.add(seq)) {
-            if (!queue.offer(new Job(event.matchId(), seq, 0))) {
+            if (!liveQueue.offer(new Job(event.matchId(), seq, 0))) {
                 inFlight.remove(seq);
             }
         }
     }
 
     @Scheduled(fixedDelay = 3000, initialDelay = 2000)
-    void recoverPending() {
-        if (!running || queue.size() > 64) return;
-        repo.backfillMissingDeliveries("demo", 24);
+    void scheduleRepair() {
+        if (!running || repairQueue.size() > 32) return;
+        repo.backfillMissingDeliveries("demo", 500);
         for (var pending : repo.pending(16)) {
             if (!running) break;
             if (inFlight.add(pending.seq())) {
-                if (!queue.offer(new Job(pending.matchId(), pending.seq(), pending.attempts()))) {
+                if (!repairQueue.offer(new Job(pending.matchId(), pending.seq(), pending.attempts()))) {
                     inFlight.remove(pending.seq());
                 }
             }
@@ -88,6 +121,6 @@ public class CommentaryWorker {
     }
 
     public int queueDepth() {
-        return queue.size();
+        return liveQueue.size();
     }
 }
