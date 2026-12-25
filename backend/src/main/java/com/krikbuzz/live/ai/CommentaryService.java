@@ -10,15 +10,20 @@ import org.springframework.stereotype.Service;
 @Service
 public class CommentaryService {
     private static final Pattern NUMBER_TOKEN = Pattern.compile("\\d+");
-    private static final Pattern DISMISSAL_WORDS = Pattern.compile("\\b(out|wicket|bowled|caught|lbw|dismissed)\\b", Pattern.CASE_INSENSITIVE);
+    private static final Pattern TRIPLE_DOT_NUMBER = Pattern.compile("\\d+\\.\\d+\\.\\d+");
+    private static final Pattern DISMISSAL_WORDS = Pattern.compile(
+            "\\b(out|wicket|bowled|caught|lbw|dismissed)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern SIX_WORDS = Pattern.compile("\\b(six|sixer|maximum)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern FOUR_WORDS = Pattern.compile("\\b(four|boundary)\\b", Pattern.CASE_INSENSITIVE);
     private static final Pattern OUTCOME_WORDS = Pattern.compile(
             "\\b(dot|single|double|triple|run|runs|four|six|boundary|maximum|wide|no-ball|no ball|bye|leg bye|leg-bye|out|wicket|bowled|caught|lbw)\\b",
             Pattern.CASE_INSENSITIVE);
     private static final Pattern HALLUCINATED_WORDS = Pattern.compile(
-            "\\b(win|winning|won|victory|defeat|lost|behind|deep|midwicket|covers|slip|gully|"
-                    + "record|career|century|fifty|maximum score|her maximum|his maximum)\\b",
+            "\\b(toss|elected|pitch|weather|crowd|stadium|ground|series|tournament|trophy|"
+                    + "win|winning|won|victory|defeat|lost|behind|deep|midwicket|covers|slip|gully|"
+                    + "long-on|long-off|square leg|fine leg|record|career|century|fifty|half-century|"
+                    + "maximum score|her maximum|his maximum|innings|chase|strikeout|wickets|advance|"
+                    + "partnership|five|seven|eight|nine|ten|first|second)\\b",
             Pattern.CASE_INSENSITIVE);
 
     private final JdbcTemplate db;
@@ -56,7 +61,8 @@ public class CommentaryService {
             String dismissal = r.getString("dismissal");
             int runs = bat + additional + ("NONE".equals(extra) || "BYE".equals(extra) || "LEG_BYE".equals(extra) ? 0 : 1);
             int priorLegal = r.getInt("prior_legal");
-            int overNo = (priorLegal / 6) + 1;
+            // Matches frontend timeline() over.ball convention (0.1..0.6 for first over).
+            int overNo = priorLegal / 6;
             int ballInOver = (priorLegal % 6) + 1;
             String overLabel = overNo + "." + ballInOver;
             String summary = describeOutcome(bat, extra, additional, dismissal, runs);
@@ -84,10 +90,12 @@ public class CommentaryService {
 
     public static boolean isValid(String text, AiProvider.CommentaryPrompt p) {
         if (text == null || text.isBlank() || text.length() > 180) return false;
-        String lower = text.toLowerCase(Locale.ROOT);
+        if (!(text.endsWith(".") || text.endsWith("!"))) return false;
+        if (text.contains(":") || TRIPLE_DOT_NUMBER.matcher(text).find()) return false;
 
-        boolean mentionsParticipant = mentionsName(lower, p.striker()) || mentionsName(lower, p.bowler());
-        if (!mentionsParticipant) return false;
+        String lower = text.toLowerCase(Locale.ROOT);
+        if (!mentionsName(lower, p.striker()) && !mentionsName(lower, p.bowler())) return false;
+        if (hasRepeatedNameToken(lower, p.striker()) || hasRepeatedNameToken(lower, p.bowler())) return false;
 
         Set<Integer> allowedNumbers = new HashSet<>(List.of(
                 p.runs(), p.bat(), p.additional(), p.overNo(), p.ballInOver()));
@@ -101,16 +109,18 @@ public class CommentaryService {
         if (p.dismissal() != null && (FOUR_WORDS.matcher(text).find() || SIX_WORDS.matcher(text).find())) return false;
         if (p.bat() != 6 && SIX_WORDS.matcher(text).find()) return false;
         if (p.bat() != 4 && FOUR_WORDS.matcher(text).find()) return false;
+        if (p.runs() != 1 && Pattern.compile("\\b(one|single)\\b", Pattern.CASE_INSENSITIVE).matcher(text).find()) return false;
+        if (p.runs() != 2 && Pattern.compile("\\b(two|double)\\b", Pattern.CASE_INSENSITIVE).matcher(text).find()) return false;
+        if (p.runs() != 3 && Pattern.compile("\\b(three|triple)\\b", Pattern.CASE_INSENSITIVE).matcher(text).find()) return false;
         if (HALLUCINATED_WORDS.matcher(text).find()) return false;
         if (!OUTCOME_WORDS.matcher(text).find()) return false;
-        if (text.endsWith(",") || text.endsWith(":") || text.toLowerCase(Locale.ROOT).endsWith(" to")) return false;
-        String[] words = lower.split("\\s+");
-        if (words.length >= 6) {
-            for (int i = 0; i <= words.length - 6; i++) {
-                if (words[i].equals(words[i + 3]) && words[i + 1].equals(words[i + 4]) && words[i + 2].equals(words[i + 5])) {
-                    return false;
-                }
-            }
+
+        String[] words = lower.replaceAll("[^a-z0-9\\s]", "").split("\\s+");
+        Set<String> bigrams = new HashSet<>();
+        for (int i = 0; i < words.length - 1; i++) {
+            if (words[i].isEmpty() || words[i + 1].isEmpty()) continue;
+            String bg = words[i] + " " + words[i + 1];
+            if (!bigrams.add(bg)) return false;
         }
         return true;
     }
@@ -123,23 +133,47 @@ public class CommentaryService {
         return false;
     }
 
+    private static boolean hasRepeatedNameToken(String lowerText, String fullName) {
+        if (fullName == null) return false;
+        for (String part : fullName.toLowerCase(Locale.ROOT).split("\\s+")) {
+            if (part.length() < 3) continue;
+            int idx = lowerText.indexOf(part);
+            if (idx >= 0 && lowerText.indexOf(part, idx + part.length()) >= 0) return true;
+        }
+        return false;
+    }
+
+    public int auditAndRepair(String matchId, int limit) {
+        repo.backfillMissingDeliveries(matchId, limit);
+        int repaired = 0;
+        for (var row : repo.recentReady(matchId, limit)) {
+            var prompt = buildPrompt(matchId, row.seq());
+            if (prompt == null || !isValid(row.text(), prompt)) {
+                repo.resetToPending(matchId, row.seq(), "repaired_invalid");
+                repaired++;
+            }
+        }
+        return repaired;
+    }
+
     public boolean processJob(String matchId, long seq, int currentAttempts) {
         var prompt = buildPrompt(matchId, seq);
         if (prompt == null) {
-            repo.markRetryOrFailed(matchId, seq, 3);
+            repo.markRetryOrFailed(matchId, seq, 5, "missing_delivery");
             return false;
         }
         try {
             String generated = provider.generateCommentary(prompt);
             if (isValid(generated, prompt)) {
-                repo.markReady(matchId, seq, generated, provider.name());
-                events.publishEvent(new CommittedCommentary("commentary", matchId, seq, generated, provider.name()));
+                if (repo.markReady(matchId, seq, generated, provider.name())) {
+                    events.publishEvent(new CommittedCommentary("commentary", matchId, seq, generated, provider.name()));
+                }
                 return true;
             }
-        } catch (Exception ignored) {
-            // Bounded retry handles transient provider unavailability.
+            repo.markRetryOrFailed(matchId, seq, currentAttempts + 1, "validation_rejected");
+        } catch (Exception ex) {
+            repo.markRetryOrFailed(matchId, seq, currentAttempts + 1, "provider_unavailable");
         }
-        repo.markRetryOrFailed(matchId, seq, currentAttempts + 1);
         return false;
     }
 }

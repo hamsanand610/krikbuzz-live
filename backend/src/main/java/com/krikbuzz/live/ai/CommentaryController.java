@@ -30,6 +30,13 @@ class CommentaryController {
         return new CommentaryList(items);
     }
 
+    @GetMapping("/status")
+    CommentaryRepository.StatusCounts status(@PathVariable String id) {
+        if (id.length() > 100) throw new ResponseStatusException(HttpStatus.BAD_REQUEST);
+        ledger.latestCycle(id);
+        return repo.counts(id);
+    }
+
     @ExceptionHandler(MatchLedger.UnknownMatch.class)
     @ResponseStatus(HttpStatus.NOT_FOUND)
     void unknown() {}

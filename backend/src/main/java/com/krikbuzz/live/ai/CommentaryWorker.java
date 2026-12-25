@@ -3,7 +3,9 @@ package com.krikbuzz.live.ai;
 import com.krikbuzz.live.scoring.CommittedDelivery;
 import jakarta.annotation.PostConstruct;
 import jakarta.annotation.PreDestroy;
+import java.util.Set;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -16,7 +18,8 @@ public class CommentaryWorker {
 
     private final CommentaryRepository repo;
     private final CommentaryService service;
-    private final ArrayBlockingQueue<Job> queue = new ArrayBlockingQueue<>(256);
+    private final ArrayBlockingQueue<Job> queue = new ArrayBlockingQueue<>(512);
+    private final Set<Long> inFlight = ConcurrentHashMap.newKeySet();
     private volatile boolean running = true;
     private Thread worker;
 
@@ -28,11 +31,20 @@ public class CommentaryWorker {
     @PostConstruct
     void start() {
         worker = Thread.ofVirtual().name("ai-commentary-worker").start(() -> {
+            try {
+                service.auditAndRepair("demo", 250);
+            } catch (Exception ignored) {
+                // Non-fatal during test contexts without demo rows.
+            }
             while (running) {
                 try {
                     Job job = queue.poll(1, TimeUnit.SECONDS);
                     if (job != null) {
-                        service.processJob(job.matchId(), job.seq(), job.attempts());
+                        try {
+                            service.processJob(job.matchId(), job.seq(), job.attempts());
+                        } finally {
+                            inFlight.remove(job.seq());
+                        }
                     }
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
@@ -52,17 +64,26 @@ public class CommentaryWorker {
 
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void onDelivery(CommittedDelivery event) {
-        repo.enqueue(event.matchId(), event.ball().seq());
-        queue.offer(new Job(event.matchId(), event.ball().seq(), 0));
+        long seq = event.ball().seq();
+        repo.enqueue(event.matchId(), seq);
+        if (inFlight.add(seq)) {
+            if (!queue.offer(new Job(event.matchId(), seq, 0))) {
+                inFlight.remove(seq);
+            }
+        }
     }
 
-    @Scheduled(fixedDelay = 4000, initialDelay = 2000)
+    @Scheduled(fixedDelay = 3000, initialDelay = 2000)
     void recoverPending() {
-        if (!running || !queue.isEmpty()) return;
-        repo.backfillMissingDeliveries("demo", 12);
-        for (var pending : repo.pending(8)) {
+        if (!running || queue.size() > 64) return;
+        repo.backfillMissingDeliveries("demo", 24);
+        for (var pending : repo.pending(16)) {
             if (!running) break;
-            queue.offer(new Job(pending.matchId(), pending.seq(), pending.attempts()));
+            if (inFlight.add(pending.seq())) {
+                if (!queue.offer(new Job(pending.matchId(), pending.seq(), pending.attempts()))) {
+                    inFlight.remove(pending.seq());
+                }
+            }
         }
     }
 

@@ -15,9 +15,10 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class LlamaCppProvider implements AiProvider {
     private static final String SYSTEM_PROMPT =
-            "Rephrase the cricket delivery as ONE short factual sentence (max 14 words). "
-                    + "Mention only the bowler, batter, over, and outcome. "
-                    + "Do NOT mention winning, losing, match results, career stats, or fielding positions.";
+            "Rewrite the cricket delivery into ONE short, natural sentence ending with a period. "
+                    + "Example: 'Over 0.1: Orin to Veyan, four runs, boundary.' -> "
+                    + "'Orin bowls to Veyan in over 0.1, and Veyan hits a boundary for 4 runs.' "
+                    + "Use ONLY the given over, bowler, batter, and outcome. Never add chase, innings, strikeout, or extra numbers.";
 
     private final boolean enabled;
     private final String baseUrl;
@@ -66,8 +67,10 @@ public class LlamaCppProvider implements AiProvider {
                 "messages", List.of(
                         Map.of("role", "system", "content", SYSTEM_PROMPT),
                         Map.of("role", "user", "content", userPrompt)),
-                "temperature", 0.15,
-                "max_tokens", 32));
+                "temperature", 0.0,
+                "repeat_penalty", 1.15,
+                "stop", List.of("\n", "Over ", "Example"),
+                "max_tokens", 28));
         var req = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/v1/chat/completions"))
                 .timeout(Duration.ofSeconds(6))

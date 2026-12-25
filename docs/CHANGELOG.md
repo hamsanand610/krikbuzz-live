@@ -119,3 +119,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added `AiProvider`, `LlamaCppProvider`, `CommentaryRepository` (`V7__commentary.sql`), `CommentaryService` (factual validation & hallucination rejection), `CommentaryWorker` (bounded async queue + restart recovery), and `CommentaryController` (`GET /api/matches/{id}/commentary`).
 - Broadcasted `commentary` events over `/ws` via `CommittedCommentary` and integrated AI commentary lines into `Feed.tsx` (`useMatch.ts`, `matchStream.ts`).
 - Integrated `llama-server.exe` (`127.0.0.1:8091`, `Qwen2.5-0.5B-Instruct-Q4_K_M`) into `dev-start.ps1` and `dev-stop.ps1` with PID ownership checks.
+
+## 2026-12-25 · M6a.1 Commentary Correctness & Recovery
+
+- Fixed `CommentaryService` over notation (`0.1..0.6` matching `model.ts`), switched `LlamaCppProvider` to 1-shot greedy decoding (`temperature: 0.0`, `stop`, `repeat_penalty: 1.15`), and expanded validation to reject written number-word mismatches, repeated bigrams/participant names, and fabricated context.
+- Added Flyway `V8__commentary_recovery.sql` (`next_retry_at`, `last_error`), bounded exponential backoff + 60s `FAILED` recovery, `inFlight` deduplication, `GET /api/matches/{id}/commentary/status`, and startup `auditAndRepair`.

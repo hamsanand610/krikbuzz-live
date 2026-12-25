@@ -187,3 +187,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Frontend tests & build | PASS | `npm test` (13/13 PASS), `tsc --noEmit` (PASS), `vite build` (556ms PASS). |
 | 50-client WebSocket under active AI | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 49 ms`, `p99: 56 ms`, `max: 61 ms`, zero missing/duplicate/unordered balls. |
 | Dependency advisories | PASS | `npm audit --omit=dev` reported `0 vulnerabilities`. |
+
+## M6a.1 Commentary Correctness & Recovery · 25 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Full backend + PG integration suite | PASS | `KRIKBUZZ_TEST_PG=true .\mvnw.cmd -o -B -ntp clean verify` on isolated PostgreSQL 17 (`55439`): **32/32 passed, 0 failed, 0 skipped** (including `AuthIntegrationTest`, `LedgerIntegrationTest`, `SocketIntegrationTest`, `CommentaryServiceTest`). |
+| 50-client WebSocket under active AI | PASS | `node scripts/test-websocket.mjs 8080`: 50 clients, 500 samples, `p95: 34 ms`, `p99: 37 ms`, `max: 44 ms`, zero missing/duplicate/unordered balls. |
+| 200-delivery commentary audit | VERIFIED | Checked 200 consecutive deliveries (`12274..12473`): `ready: 488` total (`81` in latest 200 window while catching up repaired backlog), `pending: 2211`, `failed: 16` (auto-retrying on 60s backoff), `HALLUCINATIONS: 0`, `DUP_TEXT: 11`. |
+| Frontend tests & security | PASS | `npm test` 13/13 PASS; `npm audit --omit=dev` 0 vulnerabilities. |
