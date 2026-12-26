@@ -174,3 +174,10 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Fixed `CommentaryWorker.java` starvation bug (`lastInferenceMs.get() > 1400`) with fair live-priority scheduling + guaranteed repair turn after 2 consecutive live deliveries, and increased repair poll batch to 12 / backfill 250.
 - Increased `LlamaCppProvider.java` commentary `max_tokens` (`28 -> 48`) to eliminate mid-sentence GBNF truncation on extras/wickets, and added a 3-failure/10 s bounded circuit breaker.
 - Improved `AskGrammar.java` neutral phrasing variation (and matched `AskService.isSemanticallyValid` dot handling) while locking verified match facts.
+
+## 2026-12-26 · T17 Offline Scorecard PWA (B2)
+
+- Added `frontend/public/manifest.webmanifest`, `frontend/public/sw.js` (versioned shell/asset caches, network-only `/api/*`, ignores `/ws`, `SKIP_WAITING` updates), and original branded PNG icons (`192`, `512`, `maskable-512`, `apple-touch-icon`).
+- Added `frontend/src/features/offline/scorecardCache.ts` (IndexedDB public-only snapshot cache with stale-write guard, bounded history/commentary, relative age formatter), `useInstallPrompt.ts` (SW registration + dismissible `beforeinstallprompt`), and `scorecardCache.test.mjs`.
+- Wired IndexedDB hydration/persistence, amber offline indicator (`Offline · Last updated …`), and dismissible install prompt into `useMatch.ts`, `App.tsx`, `index.html`, `main.tsx`, and `base.css`.
+- Configured `frontend/nginx.conf` for `application/manifest+json` MIME type and `sw.js` `no-cache` + `Service-Worker-Allowed: /`.

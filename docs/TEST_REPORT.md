@@ -275,3 +275,14 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | E2E production regression | PASS | `verify-prod-docker.mjs`: frontend `200`, security headers, auth signup/login/logout (`204`), `Origin: http://127.0.0.1:8088` WS PASS, `chat 201` / WS / persisted, `abuse 422` not leaked, spoofed-XFF rate limit `429`, honest `[Verified match data]` Q&A fallback under peak load. |
 | 50-client WebSocket through nginx | PASS | Concurrent with live commentary & PG17 tests: 50 clients, 500 samples, `p95: 122 ms`, `p99: 198 ms`, `max: 206 ms`. |
 | Backend PG17 & frontend tests | PASS | `KRIKBUZZ_TEST_PG=true` (`55439`): **140/140 PASS** (0 skipped); frontend `npm test` 13/13, `tsc --noEmit` PASS. |
+
+## T17 Offline Scorecard PWA (B2) · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| PWA manifest & icons | PASS | `manifest.webmanifest` (`200`, `application/manifest+json`), standalone display, `#080808` theme/bg, original branded `192x192`, `512x512`, `maskable-512x512`, and `apple-touch-icon` PNGs (all `200`). |
+| Service worker & nginx | PASS | `/sw.js` (`200`, `no-cache, no-store, must-revalidate`, `Service-Worker-Allowed: /`, `nosniff`); precaches shell/icons/stadium, cache-first `/assets/`, strictly network-only for `/api/*` and never intercepts `/ws`. |
+| IndexedDB public scorecard cache | PASS | `scorecardCache.ts` stores only public match snapshot (bounded 120 history, 60 commentary) with stale `(cycle, lastSeq)` write guard and zero auth/chat/prediction data. `npm test`: **16/16 PASS** (including 3 new `scorecardCache` tests), `tsc --noEmit` PASS. |
+| Production Docker & WS regression | PASS | Rebuilt `frontend` container on `http://127.0.0.1:8088`; 50-client WS through nginx: `p95: 61 ms`, `p99: 71 ms`, `max: 76 ms`. |
+| Commentary drain check | PASS | **`1189/1231` READY (`96.6%`)**, `pending: 42`, **`failed: 0`**, **`missing: 0`**, `lastQueueWaitMs: 5 ms`, `lastInferenceMs: 1338 ms`. |
+| Interactive browser offline screenshots | PENDING | Service worker/manifest/headers verified via HTTP; real browser offline toggle screenshots pending manual browser review. |

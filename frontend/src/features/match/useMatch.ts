@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { base } from '../../shared/api/config'
 import { matchStream, type ChatEvent, type CommentaryEvent } from '../../shared/api/matchStream'
 import { mergeChat } from '../chat/history'
+import { loadCachedSnapshot, saveCachedSnapshot } from '../offline/scorecardCache'
 import { advance, plural, type Ball, type Match } from './model'
 
 export type CommentaryMap = Record<number, { text: string; provider: string }>
@@ -14,6 +15,24 @@ export function useMatch() {
   const [notice, setNotice] = useState('')
   const [motion, setMotion] = useState(0)
   const [retry, setRetry] = useState(0)
+  const [syncedAt, setSyncedAt] = useState<number | undefined>()
+  const [browserOffline, setBrowserOffline] = useState(
+    () => typeof navigator !== 'undefined' && !navigator.onLine,
+  )
+
+  useEffect(() => {
+    const onOffline = () => setBrowserOffline(true)
+    const onOnline = () => {
+      setBrowserOffline(false)
+      setRetry((n) => n + 1)
+    }
+    window.addEventListener('offline', onOffline)
+    window.addEventListener('online', onOnline)
+    return () => {
+      window.removeEventListener('offline', onOffline)
+      window.removeEventListener('online', onOnline)
+    }
+  }, [])
   useEffect(() => {
     const controller = new AbortController()
     const { signal } = controller
@@ -22,6 +41,7 @@ export function useMatch() {
       connected = false,
       syncing = false
     let state: Match
+    let commState: CommentaryMap = {}
     async function get(path: string) {
       const response = await fetch(base + path, { signal, cache: 'no-store', redirect: 'error' })
       if (!response.ok) throw new Error('Match unavailable')
@@ -57,10 +77,21 @@ export function useMatch() {
     }
     async function start() {
       setStatus('connecting')
+      const cached = await loadCachedSnapshot('demo')
+      if (cached && !signal.aborted) {
+        state = cached.match
+        commState = cached.commentary
+        setMatch(cached.match)
+        setCommentary(cached.commentary)
+        setSyncedAt(cached.syncedAt)
+      }
       const first = await snapshot()
       if (signal.aborted) return
       state = { ...first, history: first.lastSix }
       setMatch(state)
+      const nowTs = Date.now()
+      setSyncedAt(nowTs)
+      void saveCachedSnapshot(state, commState)
       stream = matchStream({
         matchId: first.id,
         since: first.lastSeq,
@@ -80,6 +111,8 @@ export function useMatch() {
           if (signal.aborted) return
           state = advance(state, d)
           setMatch(state)
+          setSyncedAt(Date.now())
+          void saveCachedSnapshot(state, commState)
           if (live) {
             setMotion(d.seq)
             if (d.ball.legal && d.innings[d.ball.innings - 1]!.legalBalls % 6 === 0) void reconcile()
@@ -91,6 +124,7 @@ export function useMatch() {
         },
         onCommentary(item: CommentaryEvent) {
           if (signal.aborted) return
+          commState = { ...commState, [item.seq]: { text: item.text, provider: item.provider } }
           setCommentary((prev) =>
             prev[item.seq]?.text === item.text
               ? prev
@@ -129,7 +163,9 @@ export function useMatch() {
           for (const item of commRes.commentary) {
             next[item.seq] = { text: item.text, provider: item.provider }
           }
+          commState = { ...next, ...commState }
           setCommentary((prev) => ({ ...next, ...prev }))
+          void saveCachedSnapshot(state, commState)
         }
       } catch {
         /* Commentary is non-blocking; feed remains available if AI is offline. */
@@ -137,7 +173,7 @@ export function useMatch() {
     }
     void start().catch(() => {
       if (!signal.aborted) {
-        if (!stream) setStatus('unavailable')
+        if (!stream) setStatus(typeof navigator !== 'undefined' && !navigator.onLine ? 'offline' : 'unavailable')
         else setNotice('Earlier deliveries unavailable. Live updates continue.')
       }
     })
@@ -146,11 +182,13 @@ export function useMatch() {
       stream?.close()
     }
   }, [retry])
+  const effectiveStatus = browserOffline ? 'offline' : status
   return {
     match,
     chat,
     commentary,
-    status,
+    status: effectiveStatus,
+    syncedAt,
     notice,
     motion,
     dismiss: () => setNotice(''),

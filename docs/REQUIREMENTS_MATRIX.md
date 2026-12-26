@@ -15,7 +15,7 @@ T04.2 localhost was confirmed by the participant. T05 through T09 provide local 
 | G1 | Two instances | Use Redis Pub/Sub to communicate across two instances. | realtime, simulator | T19 | Pending | NOT RUN | NOT RUN | None | Conditional on reliability and free capacity |
 | G2 | Innings summary | Generate an AI summary with three verified highlights at the end of each innings. | ai, match | T16 | Pending | NOT RUN | NOT RUN | None | Highlight selection and quota open |
 | B1 | Wicket notifications | Deliver push notifications for wickets. | frontend, realtime | T18 | Pending | NOT RUN | NOT RUN | None | Browser support and consent pending |
-| B2 | Offline scorecard | Provide an offline-capable scorecard PWA. | frontend | T17 | Pending | NOT RUN | NOT RUN | None | Cache scope and freshness pending |
+| B2 | Offline scorecard | Provide an offline-capable scorecard PWA. | frontend | T17 | Implemented | Local + Docker PASS (16/16) | HTTP/SW verified | [T17](TEST_REPORT.md#t17-offline-scorecard-pwa-b2--26-december-2026) | Manual browser offline screenshots pending |
 | B3 | Voice Ask the Match | Support voice input for Ask the Match. | frontend, ai | T18 | Pending | NOT RUN | NOT RUN | None | Speech support and privacy pending |
 
 Cross-cutting checks include the [contract](API_CONTRACT.md) in T05, T06 and T20, engineering quality at every task, security in T23 and walkthrough readiness in T25. See the [catalogue](REQUIREMENTS.md) for shared constraints and evaluation weights.

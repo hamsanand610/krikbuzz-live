@@ -1,0 +1,113 @@
+import type { Match } from '../match/model'
+import type { CommentaryMap } from '../match/useMatch'
+
+const DB_NAME = 'krikbuzz-offline'
+const DB_VERSION = 1
+const STORE = 'snapshots'
+const MAX_HISTORY = 120
+const MAX_COMMENTARY = 60
+
+export type CachedSnapshot = {
+  matchId: string
+  cycle: number
+  lastSeq: number
+  syncedAt: number
+  match: Match
+  commentary: CommentaryMap
+}
+
+export function shouldReplaceSnapshot(existing: CachedSnapshot | undefined, nextCycle: number, nextSeq: number): boolean {
+  if (!existing) return true
+  if (nextCycle > existing.cycle) return true
+  if (nextCycle < existing.cycle) return false
+  return nextSeq >= existing.lastSeq
+}
+
+export function buildSafeSnapshot(match: Match, commentary: CommentaryMap, syncedAt = Date.now()): CachedSnapshot {
+  // Store ONLY public match scorecard data and bounded commentary — never auth tokens, chat, or predictions.
+  const entries = Object.entries(commentary)
+    .sort((a, b) => Number(b[0]) - Number(a[0]))
+    .slice(0, MAX_COMMENTARY)
+  const boundedCommentary: CommentaryMap = {}
+  for (const [k, v] of entries) {
+    boundedCommentary[Number(k)] = { text: v.text, provider: v.provider }
+  }
+  const safeMatch: Match = {
+    ...match,
+    history: match.history.slice(-MAX_HISTORY),
+    lastSix: match.lastSix.slice(-6),
+  }
+  return {
+    matchId: match.id,
+    cycle: match.cycle,
+    lastSeq: match.lastSeq,
+    syncedAt,
+    match: safeMatch,
+    commentary: boundedCommentary,
+  }
+}
+
+export function formatRelativeAge(syncedAt: number, now = Date.now()): string {
+  const diffSec = Math.max(0, Math.floor((now - syncedAt) / 1000))
+  if (diffSec < 15) return 'just now'
+  if (diffSec < 60) return diffSec + 's ago'
+  const mins = Math.floor(diffSec / 60)
+  if (mins === 1) return '1 minute ago'
+  if (mins < 60) return mins + ' minutes ago'
+  const hrs = Math.floor(mins / 60)
+  return hrs === 1 ? '1 hour ago' : hrs + ' hours ago'
+}
+
+function openDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      reject(new Error('IndexedDB unavailable'))
+      return
+    }
+    const req = indexedDB.open(DB_NAME, DB_VERSION)
+    req.onupgradeneeded = () => {
+      const db = req.result
+      if (!db.objectStoreNames.contains(STORE)) {
+        db.createObjectStore(STORE, { keyPath: 'matchId' })
+      }
+    }
+    req.onsuccess = () => resolve(req.result)
+    req.onerror = () => reject(req.error || new Error('IndexedDB open failed'))
+  })
+}
+
+export async function loadCachedSnapshot(matchId: string): Promise<CachedSnapshot | undefined> {
+  try {
+    const db = await openDb()
+    return await new Promise<CachedSnapshot | undefined>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readonly')
+      const req = tx.objectStore(STORE).get(matchId)
+      req.onsuccess = () => resolve(req.result as CachedSnapshot | undefined)
+      req.onerror = () => reject(req.error)
+    })
+  } catch {
+    return undefined
+  }
+}
+
+export async function saveCachedSnapshot(match: Match, commentary: CommentaryMap): Promise<void> {
+  try {
+    const db = await openDb()
+    const existing = await new Promise<CachedSnapshot | undefined>((resolve) => {
+      const tx = db.transaction(STORE, 'readonly')
+      const req = tx.objectStore(STORE).get(match.id)
+      req.onsuccess = () => resolve(req.result as CachedSnapshot | undefined)
+      req.onerror = () => resolve(undefined)
+    })
+    if (!shouldReplaceSnapshot(existing, match.cycle, match.lastSeq)) return
+    const next = buildSafeSnapshot(match, commentary)
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE, 'readwrite')
+      const req = tx.objectStore(STORE).put(next)
+      req.onsuccess = () => resolve()
+      req.onerror = () => reject(req.error)
+    })
+  } catch {
+    /* Never break live scoring if storage quota or private mode blocks IndexedDB. */
+  }
+}

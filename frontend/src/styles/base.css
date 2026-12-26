@@ -1652,3 +1652,18 @@ form input {
     transform: translateY(-1px);
   }
 }
+
+.warning.offline {
+  border-color: #d97706;
+  color: #fbbf24;
+  background: rgba(217, 119, 6, 0.12);
+}
+.pwa-install {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.pwa-install span {
+  flex: 1;
+}

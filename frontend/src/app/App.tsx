@@ -6,6 +6,8 @@ import { Scoreboard } from '../features/match/Scoreboard'
 import { Feed, Side } from '../features/match/Feed'
 import { Detail, Insights, Scorecard } from '../features/match/Details'
 import { PlayingXI, SeriesHub } from '../features/match/Hub'
+import { formatRelativeAge } from '../features/offline/scorecardCache'
+import { useInstallPrompt } from '../features/offline/useInstallPrompt'
 
 const sections = ['Match Centre', 'Scorecard', 'Insights', 'Playing XI', 'Series & News']
 const shortSections = ['Live', 'Scorecard', 'Insights', 'Squads', 'Series']
@@ -81,7 +83,8 @@ const Header = memo(function Header({
 })
 
 function Centre() {
-  const { match: m, chat, commentary, status, notice, dismiss, retry, motion } = useMatch()
+  const { match: m, chat, commentary, status, syncedAt, notice, dismiss, retry, motion } = useMatch()
+  const installPrompt = useInstallPrompt()
   const [tab, setTab] = useState(0),
     [detail, select] = useState<number | string>()
   const [go] = useState(() => (n: number) => {
@@ -121,8 +124,23 @@ function Centre() {
         ) : (
           <>
             {status !== 'live' && (
-              <div className="warning">
-                {status === 'connecting' ? 'Connecting…' : 'Reconnecting · Scores may be out of date'}
+              <div className={'warning' + (status === 'offline' ? ' offline' : '')} role="status">
+                {status === 'offline'
+                  ? 'Offline · Last updated ' + (syncedAt ? formatRelativeAge(syncedAt) : 'from cache') + ' (cached scorecard)'
+                  : status === 'connecting'
+                    ? 'Connecting…'
+                    : 'Reconnecting to match…'}
+              </div>
+            )}
+            {installPrompt.canInstall && (
+              <div className="notice pwa-install" role="region" aria-label="Install app">
+                <span>Install Krikbuzz Live for offline scorecard access.</span>
+                <button className="sign" type="button" onClick={() => void installPrompt.install()}>
+                  Install
+                </button>
+                <button type="button" onClick={installPrompt.dismiss} aria-label="Dismiss install prompt">
+                  ×
+                </button>
               </div>
             )}
             {notice && (
