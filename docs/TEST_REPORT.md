@@ -316,3 +316,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Live WS push & IndexedDB | PASS | `CommittedSummary` published via `MatchSocket` -> `matchStream.ts` -> `useMatch.ts` -> `SummaryPanel.tsx` & `scorecardCache.ts` (cycle-scoped). |
 | Commentary shared-token fix | PASS | Fixed `CommentaryService.hasUnexpectedRepeatedNameToken` (unblocked `Devi Kiran` vs `Kiran Malar`); `failed` dropped `37 -> 24`, `ready: 1794/1851` (`96.9%`), `missing: 0`, `liveQueueDepth: 0`, `lastQueueWaitMs: 5 ms`. |
 | Browser, PG17, frontend & WS | PASS | Browser verified live `AI_READY` narrative + `AI · Verified` badge + 3 cards (`final_step_22.png`, 0 console errors). PG17 (`55439`, 11 migrations): **144/144 PASS**; frontend **16/16**, `tsc`, Docker build PASS; 50-client WS on `8088`: `p95: 103 ms`, `p99: 125 ms`, `max: 135 ms`. |
+
+## B3 Voice Ask the Match · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Speech recognition & TTS hook | PASS | `useVoiceAsk.ts` (`SpeechRecognition`/`webkitSpeechRecognition`, `en-IN` default, 15 s max duration, user-triggered start only, cleanup on unmount/offline, `speechSynthesis` score formatting `176/8 -> 176 for 8`). `voiceAsk.test.mjs` **3/3 PASS**. |
+| AskPanel UI & privacy | PASS | `AskPanel.tsx` integrates `.voice-mic` (`58x44`) + `.voice-tts` (`44x44`), listening waveform (`prefers-reduced-motion`), error/offline handling, privacy notice (zero audio upload/storage). |
+| Production Docker & browser QA | PASS | `Permissions-Policy: microphone=(self)` + CSP verified on `8088`. Browser verified `.voice-mic`, `'What is the score?'` answer, `.voice-tts`, 0 console errors (`final_step_4.png`). Genuine hardware mic capture not run (headless browser); unit/DOM verified. |
+| Commentary, WS & audits | PASS | Commentary **`1983/2001` READY (`99.1%`, `failed: 4`, `missing: 0`)**. 50-client WS on `8088`: `p95: 81 ms`, `p99: 89 ms`, `max: 93 ms`. Frontend **19/19 PASS**, `tsc` PASS, `npm audit --omit=dev` **0 vulnerabilities**. |

@@ -201,3 +201,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Updated `InningsSummaryService.java` to persist validated LLM narratives separately, handle tied productive overs, retry `VERIFIED_FALLBACK` rows when inference is available, and broadcast `CommittedSummary` over WebSocket.
 - Updated `MatchSocket.java`, `matchStream.ts`, `scorecardCache.ts`, `useMatch.ts`, `Feed.tsx`, `App.tsx`, `SummaryPanel.tsx`, and `base.css` for live WS summary updates, cycle-scoped IndexedDB caching, and `.summary-narrative` rendering.
 - Fixed `CommentaryService.hasUnexpectedRepeatedNameToken` for shared player name tokens (`Devi Kiran` vs `Kiran Malar`), increased `LlamaCppProvider.answerQuestion` timeout to 10 s, and added `summary` to `scripts/test-websocket.mjs`.
+
+## 2026-12-26 · B3 Voice Ask the Match
+
+- Added `frontend/src/features/ask/useVoiceAsk.ts` (Web Speech API `SpeechRecognition`/`webkitSpeechRecognition` with `en-IN` default, 15 s max listen timer, error mapping, offline guard, and `speechSynthesis` cricket score pronunciation) and `voiceAsk.test.mjs`.
+- Updated `frontend/src/features/ask/AskPanel.tsx` and `frontend/src/styles/base.css` with 44px+ `.voice-mic` and `.voice-tts` SVG controls, listening waveform bar, reduced-motion support, and privacy notice.
