@@ -78,9 +78,11 @@ public class CommentaryWorker {
                     Job job = repairQueue.poll(1, TimeUnit.SECONDS);
                     if (job != null) {
                         // Drain liveQueue completely before running historical repair; guard against >10-ball starvation.
-                        while (running && (liveBusy || !liveQueue.isEmpty() || System.currentTimeMillis() - lastLiveAt < 1000)
+                        while (running && (liveBusy || !liveQueue.isEmpty()
+                                || System.currentTimeMillis() - lastLiveAt < 1200
+                                || lastInferenceMs.get() > 2100)
                                 && !(liveQueue.size() < 4 && consecutiveLive.get() >= 10)) {
-                            Thread.sleep(150);
+                            Thread.sleep(200);
                         }
                         if (!running) break;
                         if (!llamaSlot.tryAcquire(500, TimeUnit.MILLISECONDS)) {

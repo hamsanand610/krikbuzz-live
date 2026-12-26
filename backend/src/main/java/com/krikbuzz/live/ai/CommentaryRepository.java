@@ -28,7 +28,9 @@ public class CommentaryRepository {
         return db.query("""
                 WITH claimed AS (
                     SELECT match_id, seq FROM delivery_commentary
-                    WHERE status IN ('PENDING', 'FAILED') AND next_retry_at <= now()
+                    WHERE status IN ('PENDING', 'FAILED')
+                      AND next_retry_at <= now()
+                      AND updated_at <= now() - interval '6 seconds'
                     ORDER BY next_retry_at ASC, seq DESC
                     LIMIT ?
                     FOR UPDATE SKIP LOCKED

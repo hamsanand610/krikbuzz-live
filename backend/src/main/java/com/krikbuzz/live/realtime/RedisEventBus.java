@@ -89,7 +89,7 @@ public class RedisEventBus implements MessageListener {
             JsonNode payload = root.get("payload");
             switch (kind) {
                 case "delivery" -> socket.onRemoteDelivery(matchId);
-                case "chat" -> socket.onRemoteChat(matchId, json.treeToValue(payload, Object.class));
+                case "chat" -> socket.onRemoteChat(matchId, payload);
                 case "commentary" -> socket.onRemoteCommentary(json.treeToValue(payload, CommittedCommentary.class));
                 case "summary" -> socket.onRemoteSummary(json.treeToValue(payload, CommittedSummary.class));
                 default -> {}

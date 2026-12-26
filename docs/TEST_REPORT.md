@@ -373,3 +373,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Genuine Redis + PG17 integration | PASS | `RedisMultiInstanceIntegrationTest` verified real `redis:7.4-alpine` Pub/Sub across two `RedisEventBus` instances, cross-replica Lua rate limits, `FOR UPDATE SKIP LOCKED` claims, ordered PG17 replay, and Redis-outage fallback. |
 | Full regression & security | PASS | Backend PG17 + Redis `mvnw clean verify`: **153/153 PASS** (`0` skipped). Frontend `npm test` **21/21 PASS**, `tsc`, `vite build` (`843 ms`), `npm audit --omit=dev` & `--audit-level=critical` **0 vulnerabilities**. |
 | GCE + Cloudflare preflight | NOT CONFIGURED | `gcloud` / `wrangler` / `cloudflared` CLI not installed on host; live GCP credits/quotas unverified. Official GCE estimate through 31 Jan 2027 (~36 days): `e2-medium` (~\$30–\$38) or `e2-standard-2` (~\$58–\$66) + 30 GB PD + IPv4 + egress; requires Free Trial credits for INR 0 out-of-pocket. |
+
+## Final Performance Verification & Cloud Preflight · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| AI commentary performance fix | PASS | Tuned `llama-cpp` (`-t 4 --parallel 2`), added 6 s live grace in `CommentaryRepository.pending()`, and `lastInferenceMs > 2100` backoff in `CommentaryWorker`. |
+| 10-minute sustained soak (`8088`) | PASS | `606 s` with `50` WS clients (`12,200` ball + `13,750` commentary events: `p50: 51 ms`, `p95: 93 ms`, `p99: 260 ms`), `askOk: 18/18`, `chatOk: 18/18`, `chatMod422: 18/18`. Commentary recovered `23` pending + `10` failed to `5034/5035` READY (`failed: 0`, `missing: 0`, `liveQueueDepth: 0`, `lastQueueWaitMs: 7 ms`); inference `p50: 2104 ms`, `p95: 2901 ms`, `max: 4009 ms`; 6-container RAM ~1.25 GiB. |
+| True two-instance WebSocket E2E | PASS | `TwoInstanceWebSocketE2ETest` boots two Spring Boot servers on dynamic ports with PG17 + Redis 7.4 and real WebSocket clients, verifying cross-replica fan-out, replica A termination, client reconnect to replica B, and zero duplicates. |
+| Cloud account preflight (browser) | LOGIN_REQUIRED | `console.cloud.google.com/billing` redirected to `accounts.google.com`; `dash.cloudflare.com` redirected to `/login`. Credits/quotas unverified; no billing activated. |

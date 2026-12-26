@@ -51,6 +51,7 @@ class RedisMultiInstanceIntegrationTest {
 
     @Autowired MatchLedger ledger;
     @Autowired CommentaryRepository commentaryRepo;
+    @Autowired org.springframework.jdbc.core.JdbcTemplate db;
     @Autowired ObjectMapper json;
 
     @Test
@@ -131,8 +132,9 @@ class RedisMultiInstanceIntegrationTest {
             assertEquals(Boolean.TRUE, limiterA.tryAcquire("chat", subject, 5, 30));
             assertEquals(Boolean.FALSE, limiterB.tryAcquire("chat", subject, 5, 30));
 
-            // 4. CommentaryRepository FOR UPDATE SKIP LOCKED claims job once across replicas
+            // 4. CommentaryRepository FOR UPDATE SKIP LOCKED claims job once across replicas (respecting 6s live grace)
             commentaryRepo.enqueue("demo", seq);
+            db.update("UPDATE delivery_commentary SET updated_at = now() - interval '10 seconds' WHERE match_id = 'demo' AND seq = ?", seq);
             var claimA = commentaryRepo.pending(5);
             var claimB = commentaryRepo.pending(5);
             assertTrue(claimA.stream().anyMatch(j -> j.seq() == seq));

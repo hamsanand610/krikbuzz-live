@@ -72,8 +72,10 @@ services:
       - "8091"
       - -c
       - "1024"
-      - -t
+      - --parallel
       - "2"
+      - -t
+      - "4"
     volumes:
       - ${MODELS_DIR:-./models}:/models:ro
     networks:

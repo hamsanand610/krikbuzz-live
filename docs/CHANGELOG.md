@@ -236,3 +236,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Replaced `DistributedRateLimiter` `INCR`+`expire` with an atomic Redis Lua `DefaultRedisScript<Long>` and wired it into `AskService`, `AuthController`, and `WicketPushService` (in addition to `ChatService`).
 - Added `RedisMultiInstanceIntegrationTest.java` (genuine `redis:7.4-alpine` + PostgreSQL 17) and enabled `KRIKBUZZ_TEST_REDIS: "true"` in `.github/workflows/ci.yml`.
 - Updated `README.md` and `ARCHITECTURE.md` to remove obsolete G1 "not implemented / future work" statements.
+
+## 2026-12-26 · AI Performance Tuning & Two-Instance WebSocket E2E
+
+- Tuned `llama-cpp` in `docker-compose.prod.yml` (`-t 4 --parallel 2`), added 6 s live-delivery protection in `CommentaryRepository.pending()`, and added `lastInferenceMs > 2100` repair backoff in `CommentaryWorker.java`.
+- Fixed `RedisEventBus` Jackson 3 `JsonNode` chat payload dispatch and added `TwoInstanceWebSocketE2ETest.java` verifying two live Spring Boot Tomcat instances with real WebSocket clients, Redis Pub/Sub, and replica failover.
