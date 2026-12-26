@@ -50,16 +50,19 @@ public class SecurityConfiguration {
         return http
                 .addFilterBefore(bearer, UsernamePasswordAuthenticationFilter.class)
                 .csrf(csrf -> csrf.ignoringRequestMatchers("/api/auth/**", "/api/matches/{id}/simulate",
-                        "/api/matches/{id}/predictions", "/api/matches/{id}/chat", "/api/matches/{id}/ask"))
+                        "/api/matches/{id}/predictions", "/api/matches/{id}/chat", "/api/matches/{id}/ask",
+                        "/api/push/**"))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.GET, "/ws", "/api/health", "/api/matches",
                                 "/api/matches/{id}/balls", "/api/matches/{id}/leaderboard",
                                 "/api/matches/{id}/chat", "/api/matches/{id}/commentary",
                                 "/api/matches/{id}/commentary/status",
                                 "/api/matches/{id}/summaries",
-                                "/api/matches/{id}/summaries/{innings}").permitAll()
+                                "/api/matches/{id}/summaries/{innings}",
+                                "/api/push/vapid-key").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/signup", "/api/auth/login",
-                                "/api/matches/{id}/ask").permitAll()
+                                "/api/matches/{id}/ask",
+                                "/api/push/subscribe", "/api/push/unsubscribe").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/logout",
                                 "/api/matches/{id}/predictions", "/api/matches/{id}/chat")
                         .hasAnyRole("FAN", "ADMIN")

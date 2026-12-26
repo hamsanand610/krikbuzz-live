@@ -77,16 +77,20 @@ public class CommentaryWorker {
                 try {
                     Job job = repairQueue.poll(1, TimeUnit.SECONDS);
                     if (job != null) {
-                        // Fair scheduling: favour live commentary, but never starve historical repair.
-                        while (running && (liveBusy || !liveQueue.isEmpty()) && consecutiveLive.get() < 2) {
+                        // Drain liveQueue completely before running historical repair; guard against >10-ball starvation.
+                        while (running && (liveBusy || !liveQueue.isEmpty() || System.currentTimeMillis() - lastLiveAt < 1000)
+                                && !(liveQueue.size() < 4 && consecutiveLive.get() >= 10)) {
                             Thread.sleep(150);
                         }
                         if (!running) break;
-                        if (!llamaSlot.tryAcquire(2500, TimeUnit.MILLISECONDS)) {
+                        if (!llamaSlot.tryAcquire(500, TimeUnit.MILLISECONDS)) {
                             inFlight.remove(job.seq());
                             continue;
                         }
                         try {
+                            if (!liveQueue.isEmpty() && consecutiveLive.get() < 10) {
+                                continue;
+                            }
                             service.processJob(job.matchId(), job.seq(), job.attempts());
                             consecutiveLive.set(0);
                         } finally {

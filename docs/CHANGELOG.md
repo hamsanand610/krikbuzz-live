@@ -206,3 +206,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 
 - Added `frontend/src/features/ask/useVoiceAsk.ts` (Web Speech API `SpeechRecognition`/`webkitSpeechRecognition` with `en-IN` default, 15 s max listen timer, error mapping, offline guard, and `speechSynthesis` cricket score pronunciation) and `voiceAsk.test.mjs`.
 - Updated `frontend/src/features/ask/AskPanel.tsx` and `frontend/src/styles/base.css` with 44px+ `.voice-mic` and `.voice-tts` SVG controls, listening waveform bar, reduced-motion support, and privacy notice.
+
+## 2026-12-26 · B1 Wicket Push Notifications & Commentary Queue Fix
+
+- Added `nl.martijndwars:web-push:5.1.2` (+ `bcprov-jdk18on`, `httpcore`, `jose4j`) to `backend/pom.xml`, Flyway migration `V11__push_subscriptions.sql`, `WicketPushService.java`, `PushController.java`, `SecurityConfiguration.java` permit/CSRF rules, and `WicketPushServiceTest.java`.
+- Fixed `CommentaryWorker.java` repair loop to pause historical backfill whenever `liveQueue` is non-empty, `liveBusy` is true, or `lastLiveAt` was within 1000 ms (with bounded starvation guard), eliminating live queue starvation.
+- Updated `frontend/public/sw.js` with `push` and `notificationclick` handlers; added `pushHelpers.ts`, `useWicketPush.ts`, `pushHelpers.test.mjs`, and `.push-bell` opt-in control in `App.tsx` and `base.css`.

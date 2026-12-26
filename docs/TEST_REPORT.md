@@ -325,3 +325,14 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | AskPanel UI & privacy | PASS | `AskPanel.tsx` integrates `.voice-mic` (`58x44`) + `.voice-tts` (`44x44`), listening waveform (`prefers-reduced-motion`), error/offline handling, privacy notice (zero audio upload/storage). |
 | Production Docker & browser QA | PASS | `Permissions-Policy: microphone=(self)` + CSP verified on `8088`. Browser verified `.voice-mic`, `'What is the score?'` answer, `.voice-tts`, 0 console errors (`final_step_4.png`). Genuine hardware mic capture not run (headless browser); unit/DOM verified. |
 | Commentary, WS & audits | PASS | Commentary **`1983/2001` READY (`99.1%`, `failed: 4`, `missing: 0`)**. 50-client WS on `8088`: `p95: 81 ms`, `p99: 89 ms`, `max: 93 ms`. Frontend **19/19 PASS**, `tsc` PASS, `npm audit --omit=dev` **0 vulnerabilities**. |
+
+## B1 Wicket Push Notifications & Commentary Queue Fix · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| VAPID & Web Push backend | PASS | `V11__push_subscriptions.sql`, `WicketPushService.java` (`nl.martijndwars:web-push:5.1.2`, ECDSA P-256 VAPID, 20 req/min rate limit, SSRF trusted-host filter, async `@EventListener`, `404`/`410` cleanup, `wicket_push_log` dedup), `PushController.java`. |
+| PG17 & backend unit suite | PASS | PG17 (`55439`, 12 Flyway migrations): **146/146 PASS** (`0` failures, `0` errors, `0` skipped); `mvnw.cmd package -DskipTests` (`16.771 s`) PASS. |
+| Frontend push UI, SW & tests | PASS | `sw.js` `push` + `notificationclick` handlers, `useWicketPush.ts`, `pushHelpers.ts`, `.push-bell` header button (`prompt`/`enabled`/`denied`/`unsupported`/`unavailable`/`busy`). `npm test` **21/21 PASS**, `tsc --noEmit` PASS, `npm audit --omit=dev` **0 vulnerabilities**, `vite build` (`4.29 s`) PASS. |
+| Live API & Commentary queue | PASS | Local stack (`8080`): `GET /api/push/vapid-key` `enabled: true`; SSRF `POST /api/push/subscribe` rejected (`400`), valid FCM upsert (`201`), `/unsubscribe` (`204`). `CommentaryWorker` live-first repair guard: `liveQueueDepth: 0`, `lastQueueWaitMs: 7 ms`, `lastInferenceMs: 1189 ms` (`2861/14590` ready, `0` missing). |
+| 50-client WebSocket | PASS | `node scripts/test-websocket.mjs 8080`: `50` clients, `500` samples, `p95: 58 ms`, `p99: 60 ms`, `max: 65 ms`. |
+| Docker Desktop | BLOCKED | `docker compose up -d --build backend frontend` failed on host (`Docker Desktop is unable to start`); verified on local Windows PG17 + Java + Vite stack instead. Real OS push delivery requires browser PushManager + user grant. |

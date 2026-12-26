@@ -8,6 +8,7 @@ import { Detail, Insights, Scorecard } from '../features/match/Details'
 import { PlayingXI, SeriesHub } from '../features/match/Hub'
 import { formatRelativeAge } from '../features/offline/scorecardCache'
 import { useInstallPrompt } from '../features/offline/useInstallPrompt'
+import { useWicketPush } from '../features/notifications/useWicketPush'
 
 const sections = ['Match Centre', 'Scorecard', 'Insights', 'Playing XI', 'Series & News']
 const shortSections = ['Live', 'Scorecard', 'Insights', 'Squads', 'Series']
@@ -28,6 +29,17 @@ const Header = memo(function Header({
   go: (n: number) => void
 }) {
   const [theme, setTheme] = useState(document.documentElement.dataset.theme || 'system')
+  const push = useWicketPush('demo')
+  const bellLabel =
+    push.state === 'enabled'
+      ? 'Wicket alerts enabled (click to disable)'
+      : push.state === 'denied'
+        ? 'Wicket alerts blocked by browser permission'
+        : push.state === 'unsupported'
+          ? 'Wicket push alerts unsupported in this browser'
+          : push.state === 'unavailable'
+            ? 'Wicket alerts temporarily unavailable'
+            : 'Enable wicket alerts'
   return (
     <header>
       <div className="wrap">
@@ -50,6 +62,19 @@ const Header = memo(function Header({
           <span className={'status ' + status} role="status">
             {status === 'live' ? 'Connected' : status}
           </span>
+          <button
+            type="button"
+            className={'push-bell ' + push.state}
+            disabled={push.state === 'unsupported' || push.state === 'denied' || push.state === 'busy'}
+            aria-pressed={push.state === 'enabled'}
+            aria-label={bellLabel}
+            title={bellLabel}
+            onClick={() => void push.toggle()}
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9m-4.27 13a2 2 0 0 1-3.46 0" />
+            </svg>
+          </button>
           <label className="theme" title={'Theme: ' + theme}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               <path d="M21 13A9 9 0 0 1 11 3a8 8 0 1 0 10 10Z" />

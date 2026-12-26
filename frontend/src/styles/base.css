@@ -1810,3 +1810,33 @@ form input {
   font-size: 0.76rem;
   color: var(--muted, #9aa4a0);
 }
+.push-bell {
+  min-width: 40px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(203, 203, 202, 0.25));
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.push-bell svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.push-bell.enabled {
+  border-color: #ff7024;
+  color: #ff914d;
+  background: rgba(255, 112, 36, 0.14);
+}
+.push-bell:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
