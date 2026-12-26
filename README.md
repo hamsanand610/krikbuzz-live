@@ -1,8 +1,54 @@
 # Krikbuzz Live
 
-A mobile-first cricket match centre for the **AccioJob India AI Open · Round 2 · Full Stack Developer — Build** individual challenge.
+[![CI](https://github.com/hamsanand610/krikbuzz-live/actions/workflows/ci.yml/badge.svg)](https://github.com/hamsanand610/krikbuzz-live/actions/workflows/ci.yml)
 
-**Live T20 match centre.** The homepage follows the demo from PostgreSQL over the [match API and WebSocket](docs/API_CONTRACT.md). Explore the delivery feed, players, scorecard and innings charts without signing in. Account controls use the existing Bearer service. Diagnostics remain at `/diagnostics` and `GET /api/health`. No deployment exists.
+A mobile-first real-time cricket match centre with local AI commentary, grounded match Q&A, AI chat moderation, AI innings summaries, offline PWA scorecard, voice Q&A, and Web Push wicket alerts — built for the **AccioJob India AI Open · Round 2 · Full Stack Developer — Build** challenge (INR 0 budget).
+
+**Live T20 match centre.** The homepage follows the continuous `demo` match from PostgreSQL over the [REST API and native WebSocket](docs/API_CONTRACT.md) without requiring sign-in. Explore the ball-by-ball feed, key moments, AI innings summaries, player scorecards, over-by-over insights, predictions, leaderboard, moderated fan chat, and grounded Ask the Match. Diagnostics remain at `/diagnostics` and `GET /api/health`. No public cloud deployment exists yet.
+
+## Technology stack
+
+- **Backend**: Java 25 LTS, Spring Boot 4.0.6, Spring Security (JWT Bearer + BCrypt), Flyway (12 migrations), `nl.martijndwars:web-push:5.1.2`
+- **Database**: PostgreSQL 17 (isolated `pgdata` volume in Docker or local `.krikbuzz-local/pg17`)
+- **Frontend**: React 19, TypeScript, Vite 8.3.8, self-hosted Fontsource fonts (`Barlow Condensed`, `Manrope`, `IBM Plex Mono`), Service Worker + IndexedDB PWA
+- **Realtime**: Native WebSocket (`/ws?matchId=<id>&since=<seq>`) with ordered replay and cycle-aware recovery
+- **Local AI**: `llama.cpp` server (`Qwen2.5-0.5B-Instruct-Q4_K_M`, GBNF grammar-constrained output + Java deterministic validation)
+
+## Completed features
+
+- **M1–M3**: JWT auth (`fan`/`admin` roles, revocation, logout), exact cricket scoring & continuous 2.5 s simulator rollover, native WebSocket fan-out & gap-free reconnect replay.
+- **M4–M5**: Over-locked free points-only predictions (`0-5`, `6-10`, `11+`, 10/3 scoring), live leaderboard, rate-limited fan chat (5 msgs/10 s) with layered AI moderation (HTTP 422 rejection).
+- **M6a–M6b & G2**: Non-blocking GBNF-constrained AI commentary per ball, deterministic-fact grounded **Ask the Match**, and 3-highlight **AI Innings Summary** (`AI_READY` + `VERIFIED_FALLBACK`).
+- **M7 & Bonuses (B1–B3)**: Option D mobile-first light/dark UI, **B1** VAPID Web Push wicket alerts (`wicket_push_deliveries` retries & `404`/`410` cleanup), **B2** Offline PWA scorecard (build-time precache + atomic IndexedDB), **B3** Voice Ask the Match (`SpeechRecognition` + `SpeechSynthesis`).
+
+## Architecture
+
+```text
+Browser / PWA (React 19 + SW + IndexedDB)
+   │  HTTPS/HTTP (:8088 nginx) ──▶ /api/* & /ws (Upgrade)
+   ▼
+Spring Boot 4.0.6 (Java 25)
+   ├── Scoring & Simulator (2.5s) ──▶ PostgreSQL 17 (Flyway V1..V12)
+   ├── Native WebSocket Hub (/ws) ──▶ Fan-out balls, chat, commentary, summaries
+   ├── Async AI Workers           ──▶ llama.cpp (:8091, internal network)
+   └── Async Wicket Push Worker   ──▶ Web Push VAPID (FCM/Mozilla/Apple/WNS)
+```
+
+## Production Docker Compose
+
+Copy `.env.prod.example` to `.env.prod` (gitignored), set strong `DB_PASSWORD`, `JWT_SECRET` (32+ bytes base64), `MODELS_DIR`, and persistent `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY`, then run:
+
+```powershell
+docker compose -p krikbuzz-production-test --env-file .env.prod -f docker-compose.prod.yml up -d --build
+```
+
+Access locally at `http://127.0.0.1:8088/`.
+
+## Known limitations & AI disclosure
+
+- **G1 (Two instances / Redis Pub/Sub)**: Not implemented; single-instance architecture targets free-tier constraints.
+- **OS Push & Hardware Mic**: Browser `SpeechRecognition`, `PushManager` subscription, offline reload, and reconnect were verified; real OS-level background wicket notification display depends on browser/OS push service registration outside headless CI.
+- **AI Assistance Disclosure**: Initial architecture and T00–T09 baseline were built with **ChatGPT Codex**; T09.1 visual refinement, M5/M6a/M6b/G2/B1–B3 implementation, Docker hardening, CI automation, and verification were completed with **Gemini / Antigravity**. See [AI Usage](docs/AI_USAGE.md).
 
 ## Build and test
 

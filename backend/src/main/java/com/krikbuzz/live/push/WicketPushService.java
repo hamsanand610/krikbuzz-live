@@ -14,24 +14,33 @@ import nl.martijndwars.webpush.Notification;
 import nl.martijndwars.webpush.PushService;
 import nl.martijndwars.webpush.Utils;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
 
 /**
  * B1: Standards-based VAPID Web Push service for committed wicket alerts.
  * Validates push endpoints against trusted push providers (SSRF protection),
- * persists subscriptions in PostgreSQL, deduplicates by (match_id, cycle, seq),
+ * persists subscriptions in PostgreSQL, tracks per-subscriber provider acceptance
+ * and bounded retries in wicket_push_deliveries (distinct from OS device display),
  * and deletes expired (404/410) subscriptions automatically.
  */
 @Service
 public class WicketPushService {
+    @FunctionalInterface
+    interface PushTransport {
+        int send(SubscriptionRow sub, byte[] payload) throws Exception;
+    }
+
     public record SubscriptionRow(UUID id, String endpoint, String p256dh, String auth, String matchId) {}
     public static class InvalidSubscription extends RuntimeException {}
     public static class RateLimited extends RuntimeException {}
 
+    private static final int MAX_ATTEMPTS = 3;
     private static final List<String> TRUSTED_PUSH_HOSTS = List.of(
             "fcm.googleapis.com",
             "updates.push.services.mozilla.com",
@@ -44,7 +53,7 @@ public class WicketPushService {
     private final MatchLedger ledger;
     private final ObjectMapper json;
     private final String publicKey;
-    private final PushService pushClient;
+    private final PushTransport transport;
     private final Map<String, Deque<Long>> rateWindows = new ConcurrentHashMap<>();
 
     static {
@@ -53,6 +62,7 @@ public class WicketPushService {
         }
     }
 
+    @Autowired
     public WicketPushService(
             JdbcTemplate db,
             MatchLedger ledger,
@@ -80,11 +90,22 @@ public class WicketPushService {
             }
         }
         this.publicKey = pub;
+        PushService client;
         try {
-            this.pushClient = new PushService(pub, priv, subject);
+            client = new PushService(pub, priv, subject);
         } catch (Exception e) {
             throw new IllegalStateException("Invalid VAPID configuration", e);
         }
+        this.transport = (sub, bytes) -> client.send(
+                new Notification(sub.endpoint(), sub.p256dh(), sub.auth(), bytes)).getStatusLine().getStatusCode();
+    }
+
+    WicketPushService(JdbcTemplate db, MatchLedger ledger, ObjectMapper json, String publicKey, PushTransport transport) {
+        this.db = db;
+        this.ledger = ledger;
+        this.json = json;
+        this.publicKey = publicKey;
+        this.transport = transport;
     }
 
     public String publicKey() {
@@ -160,12 +181,8 @@ public class WicketPushService {
 
     void dispatchWicket(String matchId, int cycle, long seq) {
         try {
-            int inserted = db.update("""
-                    INSERT INTO wicket_push_log(match_id, cycle, seq, sent_at)
-                    VALUES (?, ?, ?, now())
-                    ON CONFLICT (match_id, cycle, seq) DO NOTHING
-                    """, matchId, cycle, seq);
-            if (inserted == 0) return;
+            byte[] bytes = buildWicketPayload(matchId, cycle, seq);
+            if (bytes == null) return;
 
             var subs = db.query("""
                     SELECT id, endpoint, p256dh, auth, match_id
@@ -176,9 +193,51 @@ public class WicketPushService {
                     r.getString(2), r.getString(3), r.getString(4), r.getString(5)), matchId);
             if (subs.isEmpty()) return;
 
+            for (var sub : subs) {
+                int created = db.update("""
+                        INSERT INTO wicket_push_deliveries(match_id, cycle, seq, subscription_id, status, attempts, next_retry_at, updated_at)
+                        VALUES (?, ?, ?, ?, 'PENDING', 0, now(), now())
+                        ON CONFLICT (match_id, cycle, seq, subscription_id) DO NOTHING
+                        """, matchId, cycle, seq, sub.id());
+                if (created == 0) continue;
+                deliverAttempt(matchId, cycle, seq, sub, 0, bytes);
+            }
+        } catch (Exception ignored) {
+            // Non-blocking background delivery.
+        }
+    }
+
+    @Scheduled(fixedDelay = 5000)
+    public void retryPendingDeliveries() {
+        var due = db.query("""
+                SELECT d.match_id, d.cycle, d.seq, d.attempts,
+                       s.id, s.endpoint, s.p256dh, s.auth, s.match_id
+                FROM wicket_push_deliveries d
+                JOIN push_subscriptions s ON s.id = d.subscription_id
+                WHERE d.status = 'RETRY_PENDING' AND d.next_retry_at <= now()
+                ORDER BY d.next_retry_at ASC
+                LIMIT 20
+                """, (r, i) -> new PendingDelivery(
+                r.getString(1), r.getInt(2), r.getLong(3), r.getInt(4),
+                new SubscriptionRow(UUID.fromString(r.getString(5)), r.getString(6), r.getString(7), r.getString(8), r.getString(9))));
+        for (var item : due) {
+            byte[] bytes = buildWicketPayload(item.matchId(), item.cycle(), item.seq());
+            if (bytes == null) {
+                db.update("UPDATE wicket_push_deliveries SET status = 'FAILED', last_error = 'missing_wicket', updated_at = now() WHERE match_id = ? AND cycle = ? AND seq = ? AND subscription_id = ?",
+                        item.matchId(), item.cycle(), item.seq(), item.sub().id());
+                continue;
+            }
+            deliverAttempt(item.matchId(), item.cycle(), item.seq(), item.sub(), item.attempts(), bytes);
+        }
+    }
+
+    private record PendingDelivery(String matchId, int cycle, long seq, int attempts, SubscriptionRow sub) {}
+
+    byte[] buildWicketPayload(String matchId, int cycle, long seq) {
+        try {
             var ctx = ledger.askContextForCycle(matchId, cycle);
             var ball = ctx.history().stream().filter(b -> b.seq() == seq).findFirst().orElse(null);
-            if (ball == null || ball.dismissal() == null) return;
+            if (ball == null || ball.dismissal() == null) return null;
             var inn = ctx.innings().stream().filter(i -> i.innings() == ball.innings()).findFirst().orElse(null);
             String score = inn == null ? "" : (inn.teamName() + " " + inn.runs() + "/" + inn.wickets());
             String payload = json.writeValueAsString(Map.of(
@@ -187,21 +246,54 @@ public class WicketPushService {
                     "url", "/?match=" + matchId + "&seq=" + seq,
                     "tag", "wicket-" + matchId + "-" + cycle + "-" + seq
             ));
-            byte[] bytes = payload.getBytes(StandardCharsets.UTF_8);
-
-            for (var sub : subs) {
-                try {
-                    var res = pushClient.send(new Notification(sub.endpoint(), sub.p256dh(), sub.auth(), bytes));
-                    int code = res.getStatusLine().getStatusCode();
-                    if (code == 404 || code == 410) {
-                        db.update("DELETE FROM push_subscriptions WHERE id = ?", sub.id());
-                    }
-                } catch (Exception ignored) {
-                    // Never allow one failed push endpoint to affect other subscribers or scoring.
-                }
-            }
+            return payload.getBytes(StandardCharsets.UTF_8);
         } catch (Exception ignored) {
-            // Non-blocking background delivery.
+            return null;
+        }
+    }
+
+    private void deliverAttempt(String matchId, int cycle, long seq, SubscriptionRow sub, int priorAttempts, byte[] bytes) {
+        int nextAttempt = priorAttempts + 1;
+        try {
+            int code = transport.send(sub, bytes);
+            if (code >= 200 && code < 300) {
+                db.update("""
+                        UPDATE wicket_push_deliveries
+                        SET status = 'ACCEPTED', attempts = ?, http_status = ?, last_error = NULL,
+                            accepted_at = now(), updated_at = now()
+                        WHERE match_id = ? AND cycle = ? AND seq = ? AND subscription_id = ?
+                        """, nextAttempt, code, matchId, cycle, seq, sub.id());
+                db.update("""
+                        INSERT INTO wicket_push_log(match_id, cycle, seq, sent_at)
+                        VALUES (?, ?, ?, now())
+                        ON CONFLICT (match_id, cycle, seq) DO NOTHING
+                        """, matchId, cycle, seq);
+            } else if (code == 404 || code == 410) {
+                db.update("DELETE FROM push_subscriptions WHERE id = ?", sub.id());
+            } else {
+                markRetryOrFailed(matchId, cycle, seq, sub.id(), nextAttempt, code, "http_" + code);
+            }
+        } catch (Exception ex) {
+            markRetryOrFailed(matchId, cycle, seq, sub.id(), nextAttempt, null,
+                    ex.getClass().getSimpleName());
+        }
+    }
+
+    private void markRetryOrFailed(String matchId, int cycle, long seq, UUID subId, int attempts, Integer code, String err) {
+        if (attempts < MAX_ATTEMPTS) {
+            long delaySec = attempts * 5L;
+            db.update("""
+                    UPDATE wicket_push_deliveries
+                    SET status = 'RETRY_PENDING', attempts = ?, http_status = ?, last_error = ?,
+                        next_retry_at = now() + (? * interval '1 second'), updated_at = now()
+                    WHERE match_id = ? AND cycle = ? AND seq = ? AND subscription_id = ?
+                    """, attempts, code, err, delaySec, matchId, cycle, seq, subId);
+        } else {
+            db.update("""
+                    UPDATE wicket_push_deliveries
+                    SET status = 'FAILED', attempts = ?, http_status = ?, last_error = ?, updated_at = now()
+                    WHERE match_id = ? AND cycle = ? AND seq = ? AND subscription_id = ?
+                    """, attempts, code, err, matchId, cycle, seq, subId);
         }
     }
 }

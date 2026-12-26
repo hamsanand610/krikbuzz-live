@@ -93,7 +93,7 @@ public class LlamaCppProvider implements AiProvider {
                 "repeat_penalty", 1.1,
                 "grammar", CommentaryGrammar.forDelivery(prompt),
                 "stop", List.of("\n"),
-                "max_tokens", 48));
+                "max_tokens", 64));
         var req = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/v1/chat/completions"))
                 .timeout(Duration.ofSeconds(6))

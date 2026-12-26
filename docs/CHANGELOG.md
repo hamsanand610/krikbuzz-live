@@ -217,3 +217,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 
 - Added `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` environment mappings to `docker-compose.prod.yml` and `.env.prod.example` for persistent Web Push credentials across container restarts.
 - Restored Docker Desktop (`D:` disk space recovery without data reset) and `krikbuzz-production-test` on `127.0.0.1:8088`.
+
+## 2026-12-26 · Pre-Release Audit, Wicket Push Lifecycle & CI
+
+- Added Flyway `V12__wicket_push_deliveries.sql` and refactored `WicketPushService.java` with `PushTransport`, per-subscriber delivery state tracking, bounded async retries, and `WicketPushServiceTest.java` coverage.
+- Added `OfficialContractIntegrationTest.java` covering all 10 official HTTP endpoints and PG17 persistence; raised `LlamaCppProvider` commentary `max_tokens` to `64` and added `NO_BALL` + batter run test in `CommentaryServiceTest.java`.
+- Added `.github/workflows/ci.yml` (`frontend`, `backend`, `security-and-docker`) and updated `README.md`, `docs/REQUIREMENTS_MATRIX.md`, `docs/AI_USAGE.md`, and `docs/TEST_REPORT.md`.

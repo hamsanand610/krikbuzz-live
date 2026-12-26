@@ -346,3 +346,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Bonus browser verification (`127.0.0.1:8088`) | PARTIAL | Real browser verified `sw.js` (`200 OK`, `BUILD_VERSION = 'db8de59143c9'`, `push` + `notificationclick` handlers), `manifest.webmanifest`, live scoreboard, `AI Summary`, `.voice-mic` + `"What is the score?"` + `.voice-tts`, `.push-bell` -> `/api/push/vapid-key`, and `Scorecard` with `0` console/CSP errors (`final_step_12.png`). `webview_browser` lacks `page.evaluate`, `grantPermissions`, and `setOffline`, so `navigator.serviceWorker.ready`, real OS push grant, and live offline reload could not be automated in this webview. |
 | Commentary & AI Summaries (`8088`) | PASS | Sustained `236/239` READY (`failed: 0`, `missing: 0`, `liveQueueDepth: 1`, `lastQueueWaitMs: 1581 ms`); Cycle 1 Innings 1 & 2 both `AI_READY` (`llamacpp:Qwen2.5-0.5B-Instruct-Q4_K_M`). |
 | Full regressions & secret scan | PASS | PG17 (`55439`, 12 migrations): **146/146 PASS** (`0` skipped). Frontend: `npm test` **21/21 PASS**, `tsc --noEmit` PASS, `npm audit --omit=dev` **0 vulnerabilities**. 50-client WS on `8088`: `p95: 98 ms`, `p99: 102 ms`, `max: 108 ms`. `git grep` secret scan clean. |
+
+## Final Pre-Release Audit & CI Verification · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Wicket push delivery lifecycle (`V12`) | PASS | `V12__wicket_push_deliveries.sql` + `WicketPushService` per-subscriber `PENDING`/`ACCEPTED`/`RETRY_PENDING`/`FAILED` tracking, bounded `@Scheduled` retries, `404`/`410` cleanup, and `PushTransport` test seam (`WicketPushServiceTest`). |
+| Official contract & backend PG17 suite | PASS | `OfficialContractIntegrationTest` + full `mvnw clean verify` against PG17 (`55439`, 13 migrations): **149/149 PASS** (`0` failures, `0` errors, `0` skipped). |
+| Frontend & security audits | PASS | `npm test` **21/21 PASS**, `tsc --noEmit` PASS, `vite build` (`685 ms`) PASS, `npm audit --omit=dev` & `--audit-level=critical` **0 vulnerabilities**, `git grep` secret scan clean. |
+| GitHub Actions CI | ADDED | `.github/workflows/ci.yml` (`frontend`, `backend` with PG17 service, `security-and-docker`). |

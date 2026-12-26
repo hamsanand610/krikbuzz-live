@@ -49,5 +49,11 @@ class CommentaryServiceTest {
                 "4.1", 4, 1, "Kiran Malar", "Devi Kiran", 6, 6, "NONE", 0, null, "six runs, maximum");
         assertTrue(CommentaryService.isValid("SIX! Devi Kiran scores 6 runs off Kiran Malar in over 4.1!", sharedToken));
         assertFalse(CommentaryService.isValid("SIX! Devi Kiran Devi Kiran scores 6 runs off Kiran Malar in over 4.1!", sharedToken));
+
+        var noBallBat = new AiProvider.CommentaryPrompt(
+                "14.2", 14, 2, "Navi Karun", "Daya Roan", 2, 1, "NO_BALL", 0, null, "no ball, 2 runs");
+        assertTrue(CommentaryService.isValid(
+                "Navi Karun to Daya Roan in over 14.2, no-ball, 1 off the bat, 2 total runs (illegal delivery, free hit next).",
+                noBallBat));
     }
 }
