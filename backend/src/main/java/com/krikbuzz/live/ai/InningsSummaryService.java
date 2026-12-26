@@ -1,9 +1,12 @@
 package com.krikbuzz.live.ai;
 
 import com.krikbuzz.live.scoring.CommittedDelivery;
+import com.krikbuzz.live.scoring.CommittedSummary;
 import com.krikbuzz.live.scoring.MatchLedger;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -12,8 +15,10 @@ import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 /**
- * G2: Generates and persists grounded AI innings summaries with exactly three
- * distinct, verified highlights when each innings completes.
+ * G2.1: Generates and persists grounded AI innings summaries with genuine AI narrative
+ * (stored separately from the three deterministic verified highlights) and publishes
+ * WebSocket summary-ready events. Supports AI_READY, VERIFIED_FALLBACK, PENDING_AI,
+ * and RETRY_PENDING with bounded durable recovery and strict cycle isolation.
  */
 @Service
 public class InningsSummaryService {
@@ -28,19 +33,25 @@ public class InningsSummaryService {
             String overs,
             String status,
             String provider,
+            String narrative,
             List<Highlight> highlights) {}
+
+    private static final Pattern NUMBER_TOKEN = Pattern.compile("\\d+(?:\\.\\d+)?");
 
     private final JdbcTemplate db;
     private final MatchLedger ledger;
     private final AiProvider provider;
     private final ObjectMapper json;
+    private final ApplicationEventPublisher events;
     private final Set<String> inFlight = ConcurrentHashMap.newKeySet();
 
-    public InningsSummaryService(JdbcTemplate db, MatchLedger ledger, AiProvider provider, ObjectMapper json) {
+    public InningsSummaryService(JdbcTemplate db, MatchLedger ledger, AiProvider provider,
+                                 ObjectMapper json, ApplicationEventPublisher events) {
         this.db = db;
         this.ledger = ledger;
         this.provider = provider;
         this.json = json;
+        this.events = events;
     }
 
     @EventListener
@@ -53,17 +64,17 @@ public class InningsSummaryService {
             if (inFlight.contains(key)) return;
             Thread.ofVirtual().name("ai-summary-check-" + inningsNo).start(() -> {
                 try {
-                    var ctx = ledger.askContext(matchId);
+                    var ctx = ledger.askContextForCycle(matchId, cycle);
                     var cur = ctx.innings().stream()
                             .filter(i -> i.innings() == inningsNo)
                             .findFirst()
                             .orElse(null);
                     if (cur == null || !cur.complete()) return;
-                    var existing = find(matchId, ctx.cycle(), cur.innings());
-                    if (existing != null && "READY".equals(existing.status())) return;
+                    var existing = find(matchId, cycle, cur.innings());
+                    if (existing != null && "AI_READY".equals(existing.status())) return;
                     if (!inFlight.add(key)) return;
                     try {
-                        generateAndPersist(matchId, ctx.cycle(), cur.innings());
+                        generateAndPersist(matchId, cycle, cur.innings());
                     } finally {
                         inFlight.remove(key);
                     }
@@ -79,28 +90,44 @@ public class InningsSummaryService {
     @Scheduled(fixedDelay = 15000, initialDelay = 8000)
     public void recoverCompletedInnings() {
         try {
+            // 1. Ensure latest cycle's completed innings have a summary.
             var ctx = ledger.askContext("demo");
             for (var inn : ctx.innings()) {
                 if (!inn.complete()) continue;
                 var existing = find("demo", ctx.cycle(), inn.innings());
-                if (existing == null || !"READY".equals(existing.status())) {
-                    String key = "demo:" + ctx.cycle() + ":" + inn.innings();
-                    if (inFlight.add(key)) {
-                        try {
-                            generateAndPersist("demo", ctx.cycle(), inn.innings());
-                        } finally {
-                            inFlight.remove(key);
-                        }
-                    }
+                if (existing == null) {
+                    enqueueGenerate("demo", ctx.cycle(), inn.innings());
                 }
+            }
+            // 2. Retry eligible PENDING_AI / RETRY_PENDING / VERIFIED_FALLBACK rows (bounded attempts < 6) when AI is available.
+            if (!provider.isAvailable()) return;
+            var retryRows = db.query("""
+                    SELECT match_id, cycle, innings_no FROM innings_summaries
+                    WHERE status IN ('PENDING_AI', 'RETRY_PENDING', 'VERIFIED_FALLBACK')
+                      AND attempts < 6 AND next_retry_at <= now()
+                    ORDER BY cycle DESC, innings_no ASC
+                    LIMIT 4
+                    """, (r, i) -> new int[]{r.getInt(2), r.getInt(3), 0});
+            for (var row : retryRows) {
+                enqueueGenerate("demo", row[0], row[1]);
             }
         } catch (Exception ignored) {
             // Non-fatal in test contexts without demo rows.
         }
     }
 
+    private void enqueueGenerate(String matchId, int cycle, int inningsNo) {
+        String key = matchId + ":" + cycle + ":" + inningsNo;
+        if (!inFlight.add(key)) return;
+        try {
+            generateAndPersist(matchId, cycle, inningsNo);
+        } finally {
+            inFlight.remove(key);
+        }
+    }
+
     public SummaryDto generateAndPersist(String matchId, int cycle, int inningsNo) {
-        var ctx = ledger.askContext(matchId);
+        var ctx = ledger.askContextForCycle(matchId, cycle);
         var inn = ctx.innings().stream()
                 .filter(i -> i.innings() == inningsNo)
                 .findFirst()
@@ -109,50 +136,90 @@ public class InningsSummaryService {
 
         List<Highlight> highlights = computeThreeHighlights(ctx, inn);
         String scoreText = inn.runs() + "/" + inn.wickets();
+        String status = "VERIFIED_FALLBACK";
         String providerLabel = "verified";
+        String narrative = null;
+        String lastError = null;
 
-        // Attempt grounded LLM phrasing on the verified highlights; never mislabel fallback as AI.
         try {
-            String core = highlights.stream().map(Highlight::detail).reduce((a, b) -> a + " " + b).orElse("");
+            String h1 = highlights.get(0).detail();
+            String h2 = highlights.get(1).detail();
+            String h3 = highlights.get(2).detail();
+            String facts = h1 + " " + h2 + " " + h3;
+            String grammar = AskGrammar.forInningsNarrative(
+                    inn.teamName(), scoreText, inn.overs(), inn.innings(), h1, h2, h3);
             String phrased = provider.answerQuestion(
-                    "Summarize innings " + inn.innings() + " in one line using only these three highlights.",
-                    core,
-                    AskGrammar.forFact(core));
-            var factObj = new AskService.ResolvedFact(core, "Innings " + inn.innings(), Set.of(), false, false);
-            if (AskService.isSemanticallyValid(phrased, factObj)) {
+                    "Write a concise innings summary narrative for " + inn.teamName()
+                            + " (" + scoreText + " in " + inn.overs() + " overs).",
+                    facts,
+                    grammar);
+            if (isNarrativeValid(phrased, inn, highlights)) {
+                narrative = phrased;
+                status = "AI_READY";
                 providerLabel = provider.name();
+            } else {
+                lastError = "validation_rejected";
             }
-        } catch (Exception ignored) {
-            // Honest fallback keeps exact verified highlights.
+        } catch (Exception ex) {
+            lastError = "provider_unavailable";
         }
 
         String highlightsJson = json.writeValueAsString(highlights);
         db.update("""
                 INSERT INTO innings_summaries(
                     match_id, cycle, innings_no, status, team_name, score_text, overs_text,
-                    highlights_json, provider, attempts, last_error, next_retry_at, updated_at)
-                VALUES (?, ?, ?, 'READY', ?, ?, ?, ?, ?, 1, NULL, now(), now())
+                    highlights_json, narrative, provider, attempts, last_error, next_retry_at, updated_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, now() + interval '15 seconds', now())
                 ON CONFLICT (match_id, cycle, innings_no) DO UPDATE SET
-                    status = 'READY',
+                    status = EXCLUDED.status,
                     team_name = EXCLUDED.team_name,
                     score_text = EXCLUDED.score_text,
                     overs_text = EXCLUDED.overs_text,
                     highlights_json = EXCLUDED.highlights_json,
+                    narrative = COALESCE(EXCLUDED.narrative, innings_summaries.narrative),
                     provider = EXCLUDED.provider,
                     attempts = innings_summaries.attempts + 1,
-                    last_error = NULL,
+                    last_error = EXCLUDED.last_error,
+                    next_retry_at = now() + interval '20 seconds',
                     updated_at = now()
-                """, matchId, cycle, inningsNo, inn.teamName(), scoreText, inn.overs(),
-                highlightsJson, providerLabel);
+                """, matchId, cycle, inningsNo, status, inn.teamName(), scoreText, inn.overs(),
+                highlightsJson, narrative, providerLabel, lastError);
 
-        return new SummaryDto(matchId, cycle, inningsNo, inn.teamName(), scoreText, inn.overs(),
-                "READY", providerLabel, highlights);
+        var dto = new SummaryDto(matchId, cycle, inningsNo, inn.teamName(), scoreText, inn.overs(),
+                status, providerLabel, narrative, highlights);
+        var wsHighlights = highlights.stream()
+                .map(h -> new CommittedSummary.Highlight(h.kind(), h.title(), h.detail()))
+                .toList();
+        events.publishEvent(new CommittedSummary(
+                "summary", matchId, cycle, inningsNo, inn.teamName(), scoreText, inn.overs(),
+                status, providerLabel, narrative, wsHighlights));
+        return dto;
+    }
+
+    public static boolean isNarrativeValid(String narrative, MatchLedger.InningsDetail inn, List<Highlight> highlights) {
+        if (narrative == null || narrative.isBlank() || narrative.length() > 420) return false;
+        Set<String> allowedNums = new HashSet<>();
+        allowedNums.add(String.valueOf(inn.innings()));
+        allowedNums.add(String.valueOf(inn.runs()));
+        allowedNums.add(String.valueOf(inn.wickets()));
+        var om = NUMBER_TOKEN.matcher(inn.overs());
+        while (om.find()) allowedNums.add(om.group());
+        for (var h : highlights) {
+            var hm = NUMBER_TOKEN.matcher(h.detail());
+            while (hm.find()) allowedNums.add(hm.group());
+        }
+        var nm = NUMBER_TOKEN.matcher(narrative);
+        while (nm.find()) {
+            if (!allowedNums.contains(nm.group())) return false;
+        }
+        return narrative.toLowerCase(Locale.ROOT).contains(inn.teamName().toLowerCase(Locale.ROOT))
+                || narrative.contains(highlights.get(0).detail());
     }
 
     public List<SummaryDto> listForMatch(String matchId, Integer requestedCycle) {
         int cycle = requestedCycle != null ? requestedCycle : ledger.latestCycle(matchId);
         return db.query("""
-                SELECT match_id, cycle, innings_no, team_name, score_text, overs_text, status, provider, highlights_json
+                SELECT match_id, cycle, innings_no, team_name, score_text, overs_text, status, provider, narrative, highlights_json
                 FROM innings_summaries
                 WHERE match_id = ? AND cycle = ?
                 ORDER BY innings_no ASC
@@ -165,13 +232,14 @@ public class InningsSummaryService {
                 r.getString(6),
                 r.getString(7),
                 r.getString(8),
-                parseHighlights(r.getString(9))
+                r.getString(9),
+                parseHighlights(r.getString(10))
         ), matchId, cycle);
     }
 
     public SummaryDto find(String matchId, int cycle, int inningsNo) {
         var rows = db.query("""
-                SELECT match_id, cycle, innings_no, team_name, score_text, overs_text, status, provider, highlights_json
+                SELECT match_id, cycle, innings_no, team_name, score_text, overs_text, status, provider, narrative, highlights_json
                 FROM innings_summaries
                 WHERE match_id = ? AND cycle = ? AND innings_no = ?
                 """, (r, i) -> new SummaryDto(
@@ -183,7 +251,8 @@ public class InningsSummaryService {
                 r.getString(6),
                 r.getString(7),
                 r.getString(8),
-                parseHighlights(r.getString(9))
+                r.getString(9),
+                parseHighlights(r.getString(10))
         ), matchId, cycle, inningsNo);
         return rows.isEmpty() ? null : rows.getFirst();
     }
@@ -197,7 +266,7 @@ public class InningsSummaryService {
         }
     }
 
-    /** Deterministically computes exactly three distinct, verified highlights. */
+    /** Deterministically computes exactly three distinct, verified highlights (with tie support). */
     public static List<Highlight> computeThreeHighlights(MatchLedger.AskContext ctx, MatchLedger.InningsDetail inn) {
         var balls = ctx.history().stream().filter(b -> b.innings() == inn.innings()).toList();
         long fours = balls.stream().filter(b -> b.bat() == 4).count();
@@ -225,23 +294,33 @@ public class InningsSummaryService {
             }
         }
 
-        // 2. Best bowling performance
+        // 2. Best bowling performance (with tie handling)
         var bowlers = ctx.players().stream()
                 .filter(p -> p.innings() == inn.innings() && p.bowlWickets() > 0)
                 .toList();
         if (!bowlers.isEmpty()) {
             int maxW = bowlers.stream().mapToInt(MatchLedger.PlayerStat::bowlWickets).max().orElse(0);
-            var best = bowlers.stream()
+            int bestConceded = bowlers.stream()
                     .filter(p -> p.bowlWickets() == maxW)
-                    .min(Comparator.comparingInt(MatchLedger.PlayerStat::bowlConceded))
-                    .orElseThrow();
-            candidates.add(new Highlight("bowl", "Best bowling",
-                    best.name() + " took " + best.bowlWickets()
-                            + (best.bowlWickets() == 1 ? " wicket" : " wickets")
-                            + " for " + best.bowlConceded() + " runs."));
+                    .mapToInt(MatchLedger.PlayerStat::bowlConceded)
+                    .min().orElse(0);
+            var bestBowlers = bowlers.stream()
+                    .filter(p -> p.bowlWickets() == maxW && p.bowlConceded() == bestConceded)
+                    .toList();
+            if (bestBowlers.size() > 1) {
+                var names = bestBowlers.stream().map(p -> p.name() + " (" + p.bowlWickets() + "/" + p.bowlConceded() + ")").toList();
+                candidates.add(new Highlight("bowl", "Joint best bowling",
+                        String.join(", ", names) + " led the bowling."));
+            } else {
+                var best = bestBowlers.getFirst();
+                candidates.add(new Highlight("bowl", "Best bowling",
+                        best.name() + " took " + best.bowlWickets()
+                                + (best.bowlWickets() == 1 ? " wicket" : " wickets")
+                                + " for " + best.bowlConceded() + " runs."));
+            }
         }
 
-        // 3. Most productive over
+        // 3. Most productive over (with tie handling, e.g. Overs 5 and 17 both yielded 14 runs)
         if (!balls.isEmpty()) {
             Map<Integer, Integer> overRuns = new HashMap<>();
             for (var b : balls) {
@@ -252,13 +331,24 @@ public class InningsSummaryService {
                 }
                 overRuns.merge(overNum, b.runs(), Integer::sum);
             }
-            var bestOver = overRuns.entrySet().stream()
-                    .max(Map.Entry.<Integer, Integer>comparingByValue().thenComparing(e -> -e.getKey()))
-                    .orElse(null);
-            if (bestOver != null) {
+            int maxOverRuns = overRuns.values().stream().mapToInt(Integer::intValue).max().orElse(0);
+            var tiedOvers = overRuns.entrySet().stream()
+                    .filter(e -> e.getValue() == maxOverRuns)
+                    .map(Map.Entry::getKey)
+                    .sorted()
+                    .toList();
+            if (tiedOvers.size() > 1) {
+                var labels = tiedOvers.stream().map(String::valueOf).toList();
+                String joined = labels.size() == 2
+                        ? labels.get(0) + " and " + labels.get(1)
+                        : String.join(", ", labels.subList(0, labels.size() - 1)) + " and " + labels.getLast();
+                candidates.add(new Highlight("over", "Most productive overs",
+                        "Overs " + joined + " yielded " + maxOverRuns
+                                + (maxOverRuns == 1 ? " run each." : " runs each.")));
+            } else if (tiedOvers.size() == 1) {
                 candidates.add(new Highlight("over", "Most productive over",
-                        "Over " + bestOver.getKey() + " yielded " + bestOver.getValue()
-                                + (bestOver.getValue() == 1 ? " run." : " runs.")));
+                        "Over " + tiedOvers.getFirst() + " yielded " + maxOverRuns
+                                + (maxOverRuns == 1 ? " run." : " runs.")));
             }
         }
 
@@ -267,18 +357,18 @@ public class InningsSummaryService {
             candidates.add(new Highlight("result", "Chase outcome", ctx.resultText() + "."));
         }
 
-        // 5. Boundary & run-rate summary (guaranteed fallback candidate)
+        // 5. Boundary & run-rate summary
         String crr = inn.currentRate() == null ? "0.00" : inn.currentRate().toPlainString();
         candidates.add(new Highlight("total", "Innings scoring",
                 inn.teamName() + " posted " + inn.runs() + "/" + inn.wickets() + " in " + inn.overs()
                         + " overs (CRR " + crr + ", " + fours + " fours, " + sixes + " sixes)."));
 
-        // 6. Extras summary (for unusually short/low-scoring innings)
+        // 6. Extras summary
         candidates.add(new Highlight("extras", "Extras & discipline",
                 "Extras conceded in innings " + inn.innings() + ": " + extras
                         + (extras == 1 ? " run." : " runs.")));
 
-        // 7. Legal deliveries & wickets fallback (guarantees 3 distinct verified highlights even on 0-ball innings)
+        // 7. Legal deliveries & wickets fallback (guarantees 3 distinct highlights even on 0-ball innings)
         candidates.add(new Highlight("bowl", "Wickets & balls",
                 inn.wickets() + (inn.wickets() == 1 ? " wicket" : " wickets")
                         + " fell across " + inn.legalBalls()

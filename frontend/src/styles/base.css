@@ -1717,3 +1717,11 @@ form input {
   margin: 4px 0 0;
   line-height: 1.4;
 }
+.summary-narrative {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-left: 3px solid var(--accent, #d41514);
+  background: var(--surface, rgba(255, 255, 255, 0.03));
+  border-radius: 6px;
+  line-height: 1.45;
+}

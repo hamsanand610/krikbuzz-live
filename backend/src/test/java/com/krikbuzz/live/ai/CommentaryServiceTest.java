@@ -44,5 +44,10 @@ class CommentaryServiceTest {
 
         assertTrue(CommentaryGrammar.forDelivery(widePrompt).contains("wide"));
         assertTrue(CommentaryGrammar.forDelivery(byePrompt).contains("byes"));
+
+        var sharedToken = new AiProvider.CommentaryPrompt(
+                "4.1", 4, 1, "Kiran Malar", "Devi Kiran", 6, 6, "NONE", 0, null, "six runs, maximum");
+        assertTrue(CommentaryService.isValid("SIX! Devi Kiran scores 6 runs off Kiran Malar in over 4.1!", sharedToken));
+        assertFalse(CommentaryService.isValid("SIX! Devi Kiran Devi Kiran scores 6 runs off Kiran Malar in over 4.1!", sharedToken));
     }
 }

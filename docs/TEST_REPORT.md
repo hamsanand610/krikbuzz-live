@@ -306,3 +306,13 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Live API & real browser QA | PASS | `GET /api/matches/demo/summaries` & `AI Summary` tab verified live (`cycle 7`, Innings 1: `Coral Reef Comets 176/8 in 20.0 overs`, `Verified data`, 3 highlights: Nila Som, Sami Nirav, Over 5). Screenshot: `final_step_6.png`. |
 | Commentary & 50-client WS | PASS | `1526/1595` READY (`95.7%`, `missing: 0`, `liveQueueDepth: 0`, `lastQueueWaitMs: 5 ms`). 50-client WS on `8088`: `p95: 108 ms`, `p99: 122 ms`, `max: 134 ms`. |
 | Frontend tests | PASS | `npm test` **16/16 PASS**, `tsc --noEmit` PASS, Docker `vite build` (`1.06 s`) PASS. |
+
+## G2.1 Genuine AI Summary Correction & Commentary Fix · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Genuine AI narrative & Flyway `V10` | PASS | `V10__innings_summaries_v2.sql` adds `narrative` + status lifecycle (`PENDING_AI`, `RETRY_PENDING`, `AI_READY`, `VERIFIED_FALLBACK`). `AskGrammar.forInningsNarrative` + 10 s `LlamaCppProvider` timeout produces validated `AI_READY` narratives persisted separately from the 3 highlight cards. |
+| Cycle isolation & tied highlights | PASS | `MatchLedger.askContextForCycle(id, cycle)` isolates each cycle; tied overs (`Overs 5 and 17 yielded 14 runs each.` in Cycle 7 Inn 1; `Overs 3 and 11 yielded 18 runs each.` in Cycle 8 Inn 1) + tied batters/bowlers handled accurately. |
+| Live WS push & IndexedDB | PASS | `CommittedSummary` published via `MatchSocket` -> `matchStream.ts` -> `useMatch.ts` -> `SummaryPanel.tsx` & `scorecardCache.ts` (cycle-scoped). |
+| Commentary shared-token fix | PASS | Fixed `CommentaryService.hasUnexpectedRepeatedNameToken` (unblocked `Devi Kiran` vs `Kiran Malar`); `failed` dropped `37 -> 24`, `ready: 1794/1851` (`96.9%`), `missing: 0`, `liveQueueDepth: 0`, `lastQueueWaitMs: 5 ms`. |
+| Browser, PG17, frontend & WS | PASS | Browser verified live `AI_READY` narrative + `AI · Verified` badge + 3 cards (`final_step_22.png`, 0 console errors). PG17 (`55439`, 11 migrations): **144/144 PASS**; frontend **16/16**, `tsc`, Docker build PASS; 50-client WS on `8088`: `p95: 103 ms`, `p99: 125 ms`, `max: 135 ms`. |

@@ -83,7 +83,7 @@ const Header = memo(function Header({
 })
 
 function Centre() {
-  const { match: m, chat, commentary, status, syncedAt, notice, dismiss, retry, motion } = useMatch()
+  const { match: m, chat, commentary, summaries, status, syncedAt, notice, dismiss, retry, motion } = useMatch()
   const installPrompt = useInstallPrompt()
   const [tab, setTab] = useState(0),
     [detail, select] = useState<number | string>()
@@ -151,7 +151,7 @@ function Centre() {
             <Scoreboard m={m} motion={motion} status={status} select={select} home={() => go(0)} />
             <div className="columns" id="section" key={m.cycle}>
               {tab === 0 ? (
-                <Feed m={m} commentary={commentary} select={select} />
+                <Feed m={m} commentary={commentary} summaries={summaries} select={select} />
               ) : tab === 1 ? (
                 <Scorecard m={m} profile={select} />
               ) : tab === 2 ? (

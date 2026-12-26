@@ -1,7 +1,7 @@
 import type { CommentaryMap } from './useMatch'
 import { Fragment, useEffect, useState } from 'react'
 import { SummaryPanel } from './SummaryPanel'
-import type { ChatEvent } from '../../shared/api/matchStream'
+import type { ChatEvent, SummaryEvent } from '../../shared/api/matchStream'
 import { AskPanel } from '../ask/AskPanel'
 import { ChatPanel } from '../chat/ChatPanel'
 import { PredictionsPanel } from '../predictions/PredictionsPanel'
@@ -23,10 +23,12 @@ import { Chip } from './Scoreboard'
 export function Feed({
   m,
   commentary,
+  summaries,
   select,
 }: {
   m: Match
   commentary: CommentaryMap
+  summaries: SummaryEvent[]
   select: (seq: number) => void
 }) {
   const [mode, setMode] = useState<0 | 1 | 2>(0)
@@ -70,7 +72,7 @@ export function Feed({
         </div>
       </div>
       {mode === 2 ? (
-        <SummaryPanel m={m} />
+        <SummaryPanel m={m} summaries={summaries} />
       ) : (
         <>
       {paused && m.lastSeq > paused && (

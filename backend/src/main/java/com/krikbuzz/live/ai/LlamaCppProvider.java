@@ -131,11 +131,11 @@ public class LlamaCppProvider implements AiProvider {
             payload.put("grammar", grammar);
         }
         payload.put("stop", List.of("\n"));
-        payload.put("max_tokens", 96);
+        payload.put("max_tokens", 160);
         String body = json.writeValueAsString(payload);
         var req = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/v1/chat/completions"))
-                .timeout(Duration.ofSeconds(4))
+                .timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();

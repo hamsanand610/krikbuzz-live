@@ -194,3 +194,10 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Moved inline theme script from `frontend/index.html` into `frontend/public/theme.js` (precached automatically), eliminating the `script-src 'self'` CSP console error without enabling `unsafe-inline`.
 - Added Flyway migration `V9__innings_summaries.sql`, `InningsSummaryService.java` (async `@EventListener` + scheduled recovery, deterministic 3 distinct highlights, `AskGrammar` LLM call, honest `verified` fallback), `InningsSummaryController.java` (`GET /api/matches/{id}/summaries` and `/{innings}`), `SecurityConfiguration` permit rules, and `InningsSummaryServiceTest.java`.
 - Added `AI Summary` tab in `Feed.tsx` backed by `SummaryPanel.tsx` and CSS styles in `base.css`.
+
+## 2026-12-26 · G2.1 Genuine AI Summary Correction & Commentary Fix
+
+- Added `V10__innings_summaries_v2.sql` (`narrative`, `PENDING_AI`/`RETRY_PENDING`/`AI_READY`/`VERIFIED_FALLBACK`), `CommittedSummary.java`, `MatchLedger.askContextForCycle`, and `AskGrammar.forInningsNarrative`.
+- Updated `InningsSummaryService.java` to persist validated LLM narratives separately, handle tied productive overs, retry `VERIFIED_FALLBACK` rows when inference is available, and broadcast `CommittedSummary` over WebSocket.
+- Updated `MatchSocket.java`, `matchStream.ts`, `scorecardCache.ts`, `useMatch.ts`, `Feed.tsx`, `App.tsx`, `SummaryPanel.tsx`, and `base.css` for live WS summary updates, cycle-scoped IndexedDB caching, and `.summary-narrative` rendering.
+- Fixed `CommentaryService.hasUnexpectedRepeatedNameToken` for shared player name tokens (`Devi Kiran` vs `Kiran Malar`), increased `LlamaCppProvider.answerQuestion` timeout to 10 s, and added `summary` to `scripts/test-websocket.mjs`.

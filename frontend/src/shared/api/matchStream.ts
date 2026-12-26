@@ -57,6 +57,20 @@ export interface CommentaryEvent {
   provider: string
 }
 
+export interface SummaryEvent {
+  type: 'summary'
+  matchId: string
+  cycle: number
+  innings: number
+  teamName: string
+  score: string
+  overs: string
+  status: string
+  provider: string
+  narrative: string | null
+  highlights: Array<{ kind: string; title: string; detail: string }>
+}
+
 type Status = 'connecting' | 'recovering' | 'live' | 'retrying' | 'closed'
 interface Recovery {
   since: number
@@ -71,6 +85,7 @@ interface Options {
   onBall: (delivery: Delivery) => void
   onChat?: (message: ChatEvent) => void
   onCommentary?: (commentary: CommentaryEvent) => void
+  onSummary?: (summary: SummaryEvent) => void
   onStatus: (status: Status) => void
   onRecovered?: (summary: Recovery) => void
   open?: (path: string) => WebSocket
@@ -143,6 +158,10 @@ export function matchStream(options: Options) {
         }
         if (data.type === 'commentary' && data.matchId === matchId) {
           options.onCommentary?.(data as CommentaryEvent)
+          return
+        }
+        if (data.type === 'summary' && data.matchId === matchId) {
+          options.onSummary?.(data as SummaryEvent)
           return
         }
         if (

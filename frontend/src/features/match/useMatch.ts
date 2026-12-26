@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { base } from '../../shared/api/config'
-import { matchStream, type ChatEvent, type CommentaryEvent } from '../../shared/api/matchStream'
+import { matchStream, type ChatEvent, type CommentaryEvent, type SummaryEvent } from '../../shared/api/matchStream'
 import { mergeChat } from '../chat/history'
 import { loadCachedSnapshot, saveCachedSnapshot } from '../offline/scorecardCache'
 import { advance, plural, type Ball, type Match } from './model'
@@ -11,6 +11,7 @@ export function useMatch() {
   const [match, setMatch] = useState<Match>()
   const [chat, setChat] = useState<ChatEvent[]>([])
   const [commentary, setCommentary] = useState<CommentaryMap>({})
+  const [summaries, setSummaries] = useState<SummaryEvent[]>([])
   const [status, setStatus] = useState('connecting')
   const [notice, setNotice] = useState('')
   const [motion, setMotion] = useState(0)
@@ -42,6 +43,15 @@ export function useMatch() {
       syncing = false
     let state: Match
     let commState: CommentaryMap = {}
+    let summaryState: SummaryEvent[] = []
+    function upsertSummary(next: SummaryEvent) {
+      summaryState = [
+        ...summaryState.filter((s) => !(s.cycle === next.cycle && s.innings === next.innings)),
+        next,
+      ].sort((a, b) => a.innings - b.innings)
+      setSummaries(summaryState)
+      if (state) void saveCachedSnapshot(state, commState, summaryState)
+    }
     async function get(path: string) {
       const response = await fetch(base + path, { signal, cache: 'no-store', redirect: 'error' })
       if (!response.ok) throw new Error('Match unavailable')
@@ -81,8 +91,10 @@ export function useMatch() {
       if (cached && !signal.aborted) {
         state = cached.match
         commState = cached.commentary
+        summaryState = (cached.summaries || []).filter((s) => s.cycle === cached.match.cycle)
         setMatch(cached.match)
         setCommentary(cached.commentary)
+        setSummaries(summaryState)
         setSyncedAt(cached.syncedAt)
       }
       const first = await snapshot()
@@ -91,7 +103,7 @@ export function useMatch() {
       setMatch(state)
       const nowTs = Date.now()
       setSyncedAt(nowTs)
-      void saveCachedSnapshot(state, commState)
+      void saveCachedSnapshot(state, commState, summaryState)
       stream = matchStream({
         matchId: first.id,
         since: first.lastSeq,
@@ -112,7 +124,7 @@ export function useMatch() {
           state = advance(state, d)
           setMatch(state)
           setSyncedAt(Date.now())
-          void saveCachedSnapshot(state, commState)
+          void saveCachedSnapshot(state, commState, summaryState)
           if (live) {
             setMotion(d.seq)
             if (d.ball.legal && d.innings[d.ball.innings - 1]!.legalBalls % 6 === 0) void reconcile()
@@ -130,6 +142,13 @@ export function useMatch() {
               ? prev
               : { ...prev, [item.seq]: { text: item.text, provider: item.provider } },
           )
+        },
+        onSummary(item: SummaryEvent) {
+          if (signal.aborted) return
+          upsertSummary(item)
+          if (live && item.cycle === state.cycle) {
+            setNotice('AI innings summary ready · Innings ' + item.innings)
+          }
         },
         onRecovered(summary) {
           if (connected)
@@ -165,10 +184,22 @@ export function useMatch() {
           }
           commState = { ...next, ...commState }
           setCommentary((prev) => ({ ...next, ...prev }))
-          void saveCachedSnapshot(state, commState)
+          void saveCachedSnapshot(state, commState, summaryState)
         }
       } catch {
         /* Commentary is non-blocking; feed remains available if AI is offline. */
+      }
+      try {
+        const sumRes = (await get('/matches/demo/summaries?cycle=' + first.cycle)) as {
+          summaries: SummaryEvent[]
+        }
+        if (!signal.aborted && Array.isArray(sumRes.summaries)) {
+          summaryState = sumRes.summaries
+          setSummaries(summaryState)
+          void saveCachedSnapshot(state, commState, summaryState)
+        }
+      } catch {
+        /* Summary loading is non-blocking. */
       }
     }
     void start().catch(() => {
@@ -187,6 +218,7 @@ export function useMatch() {
     match,
     chat,
     commentary,
+    summaries,
     status: effectiveStatus,
     syncedAt,
     notice,

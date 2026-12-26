@@ -72,6 +72,16 @@ final class MatchSocket extends TextWebSocketHandler {
         }
     }
 
+    @EventListener
+    void summaryCommitted(CommittedSummary event) {
+        for (var fan : fans.values()) {
+            if (fan.sub.id().equals(event.matchId())) {
+                if (!fan.chatQueue.offer(event)) fan.overflow = true;
+                fan.wake.offer(true);
+            }
+        }
+    }
+
     @Override
     protected void handlePongMessage(WebSocketSession session, PongMessage message) {
         var fan = fans.get(session.getId());

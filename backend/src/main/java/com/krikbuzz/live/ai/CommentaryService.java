@@ -95,7 +95,7 @@ public class CommentaryService {
 
         String lower = text.toLowerCase(Locale.ROOT);
         if (!mentionsName(lower, p.striker()) && !mentionsName(lower, p.bowler())) return false;
-        if (hasRepeatedNameToken(lower, p.striker()) || hasRepeatedNameToken(lower, p.bowler())) return false;
+        if (hasUnexpectedRepeatedNameToken(lower, p.striker(), p.bowler())) return false;
 
         Set<Integer> allowedNumbers = new HashSet<>(List.of(
                 p.runs(), p.bat(), p.additional(), p.overNo(), p.ballInOver()));
@@ -142,12 +142,18 @@ public class CommentaryService {
         return false;
     }
 
-    private static boolean hasRepeatedNameToken(String lowerText, String fullName) {
-        if (fullName == null) return false;
-        for (String part : fullName.toLowerCase(Locale.ROOT).split("\\s+")) {
-            if (part.length() < 3) continue;
-            int idx = lowerText.indexOf(part);
-            if (idx >= 0 && lowerText.indexOf(part, idx + part.length()) >= 0) return true;
+    private static boolean hasUnexpectedRepeatedNameToken(String lowerText, String striker, String bowler) {
+        String combined = ((striker == null ? "" : striker) + " " + (bowler == null ? "" : bowler))
+                .toLowerCase(Locale.ROOT);
+        String[] words = lowerText.replaceAll("[^a-z0-9\\s]", " ").trim().split("\\s+");
+        String[] expectedWords = combined.replaceAll("[^a-z0-9\\s]", " ").trim().split("\\s+");
+        for (String token : expectedWords) {
+            if (token.length() < 3) continue;
+            int expected = 0;
+            for (String w : expectedWords) if (w.equals(token)) expected++;
+            int actual = 0;
+            for (String w : words) if (w.equals(token)) actual++;
+            if (actual > expected) return true;
         }
         return false;
     }

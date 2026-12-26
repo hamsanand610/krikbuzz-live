@@ -164,20 +164,30 @@ public class MatchLedger {
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     public AskContext askContext(String id) {
-        var match = matches().stream().filter(m -> m.id().equals(id)).findFirst().orElseThrow(UnknownMatch::new);
+        int cycle = latest(id);
+        return askContextForCycle(id, cycle);
+    }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public AskContext askContextForCycle(String id, int cycle) {
+        Integer overs = db.queryForObject("SELECT overs FROM matches WHERE id=?", Integer.class, id);
+        if (overs == null) throw new UnknownMatch();
+        var teams = teams(id, cycle);
+        if (teams.isEmpty()) throw new UnknownMatch();
+        var balls = history(id, cycle);
+        var score = replay(teams, overs, balls);
+        var bat = batting(id, cycle);
+        var bowl = bowling(id, cycle);
+
         Map<String, String> playerNames = new HashMap<>();
-        Map<String, String> playerRoles = new HashMap<>();
-        Map<String, String> playerTeams = new HashMap<>();
         Map<String, String> teamNames = new HashMap<>();
-        for (var t : match.teams()) {
+        for (var t : teams) {
             teamNames.put(t.id(), t.name());
             for (var p : t.players()) {
                 playerNames.put(p.id(), p.name());
-                playerRoles.put(p.id(), p.role());
-                playerTeams.put(p.id(), t.name());
             }
         }
-        var frames = match.innings().stream().map(f -> new InningsDetail(
+        var frames = score.innings().stream().map(f -> new InningsDetail(
                 f.innings(), teamNames.getOrDefault(f.team(), f.team()), f.runs(), f.wickets(),
                 f.legalBalls(), f.overs(), f.remainingBalls(), f.target(), f.remainingRuns(),
                 f.currentRate(), f.requiredRate(),
@@ -185,13 +195,13 @@ public class MatchLedger {
                 f.complete())).toList();
 
         List<PlayerStat> stats = new ArrayList<>();
-        for (var f : match.innings()) {
-            for (var t : match.teams()) {
+        for (var f : score.innings()) {
+            for (var t : teams) {
                 for (var p : t.players()) {
-                    var b = match.batting().stream()
+                    var b = bat.stream()
                             .filter(x -> x.innings() == f.innings() && x.player().equals(p.id()))
                             .findFirst().orElse(null);
-                    var o = match.bowling().stream()
+                    var o = bowl.stream()
                             .filter(x -> x.innings() == f.innings() && x.player().equals(p.id()))
                             .findFirst().orElse(null);
                     if (b != null || o != null) {
@@ -206,7 +216,6 @@ public class MatchLedger {
             }
         }
 
-        var balls = history(id, match.cycle());
         Map<Integer, Integer> legalCount = new HashMap<>();
         List<BallSummary> summaries = new ArrayList<>(balls.size());
         for (var b : balls) {
@@ -221,13 +230,13 @@ public class MatchLedger {
         }
 
         String resText = null;
-        var res = match.result();
+        var res = score.result();
         if ("COMPLETE".equals(res.state())) {
             if (res.winner() == null) resText = "Match tied";
             else if (res.marginRuns() != null) resText = teamNames.get(res.winner()) + " won by " + res.marginRuns() + " runs";
             else if (res.marginWickets() != null) resText = teamNames.get(res.winner()) + " won by " + res.marginWickets() + " wickets";
         }
-        return new AskContext(id, match.cycle(), match.overs(), resText, frames, stats, summaries);
+        return new AskContext(id, cycle, overs, resText, frames, stats, summaries);
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)

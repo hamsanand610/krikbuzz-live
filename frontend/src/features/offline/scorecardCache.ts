@@ -1,3 +1,4 @@
+import type { SummaryEvent } from '../../shared/api/matchStream'
 import type { Match } from '../match/model'
 import type { CommentaryMap } from '../match/useMatch'
 
@@ -14,6 +15,7 @@ export type CachedSnapshot = {
   syncedAt: number
   match: Match
   commentary: CommentaryMap
+  summaries?: SummaryEvent[]
 }
 
 export function shouldReplaceSnapshot(existing: CachedSnapshot | undefined, nextCycle: number, nextSeq: number): boolean {
@@ -23,7 +25,12 @@ export function shouldReplaceSnapshot(existing: CachedSnapshot | undefined, next
   return nextSeq >= existing.lastSeq
 }
 
-export function buildSafeSnapshot(match: Match, commentary: CommentaryMap, syncedAt = Date.now()): CachedSnapshot {
+export function buildSafeSnapshot(
+  match: Match,
+  commentary: CommentaryMap,
+  syncedAt = Date.now(),
+  summaries: SummaryEvent[] = [],
+): CachedSnapshot {
   // Store ONLY public match scorecard data and bounded commentary — never auth tokens, chat, or predictions.
   const entries = Object.entries(commentary)
     .sort((a, b) => Number(b[0]) - Number(a[0]))
@@ -44,6 +51,8 @@ export function buildSafeSnapshot(match: Match, commentary: CommentaryMap, synce
     syncedAt,
     match: safeMatch,
     commentary: boundedCommentary,
+    // Keep only completed summaries matching the active cycle (prevents stale summaries on cycle rollover).
+    summaries: summaries.filter((s) => s.cycle === match.cycle).slice(0, 2),
   }
 }
 
@@ -90,7 +99,11 @@ export async function loadCachedSnapshot(matchId: string): Promise<CachedSnapsho
   }
 }
 
-export async function saveCachedSnapshot(match: Match, commentary: CommentaryMap): Promise<void> {
+export async function saveCachedSnapshot(
+  match: Match,
+  commentary: CommentaryMap,
+  summaries: SummaryEvent[] = [],
+): Promise<void> {
   try {
     const db = await openDb()
     // Single readwrite transaction guarantees atomic stale-snapshot comparison and replacement.
@@ -101,7 +114,7 @@ export async function saveCachedSnapshot(match: Match, commentary: CommentaryMap
       getReq.onsuccess = () => {
         const existing = getReq.result as CachedSnapshot | undefined
         if (!shouldReplaceSnapshot(existing, match.cycle, match.lastSeq)) return
-        const next = buildSafeSnapshot(match, commentary)
+        const next = buildSafeSnapshot(match, commentary, Date.now(), summaries)
         store.put(next)
       }
       tx.oncomplete = () => resolve()
