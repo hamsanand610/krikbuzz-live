@@ -72,10 +72,11 @@ jobs:
           java-version: "25"
           cache: maven
       - run: chmod +x mvnw
-      - name: Run unit, PG17 Flyway, contract & security tests
+      - name: Run unit, PG17 Flyway, Redis, contract & security tests
         env:
           KRIKBUZZ_TEST_PG: "true"
           KRIKBUZZ_TEST_PASSWORD: ci_pg_test_password_only
+          KRIKBUZZ_TEST_REDIS: "true"
         run: ./mvnw -B clean verify
 
   security-and-docker:

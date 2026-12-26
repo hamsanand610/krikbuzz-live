@@ -1,12 +1,15 @@
 package com.krikbuzz.live.auth;
 
+import com.krikbuzz.live.realtime.DistributedRateLimiter;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.http.*;
+import org.springframework.lang.Nullable;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -17,13 +20,24 @@ class AuthController {
                   @NotBlank @Size(max=80) @Pattern(regexp="[^\\p{Cc}]+") String name) {}
     record Login(@NotBlank @Email @Size(max=254) String email, @NotBlank @Size(max=72) String password) {}
     private final Accounts accounts;
+    private final DistributedRateLimiter distributedRateLimiter;
     private final Map<String, Integer> attempts = new HashMap<>();
     private long reset = System.nanoTime();
 
-    AuthController(Accounts accounts) { this.accounts = accounts; }
+    AuthController(Accounts accounts) { this(accounts, null); }
+
+    @Autowired
+    AuthController(Accounts accounts, @Nullable DistributedRateLimiter distributedRateLimiter) {
+        this.accounts = accounts;
+        this.distributedRateLimiter = distributedRateLimiter;
+    }
 
     // Bound BCrypt work per direct client. Ignore untrusted forwarding headers.
     private synchronized boolean allowed(String address) {
+        if (distributedRateLimiter != null) {
+            Boolean dist = distributedRateLimiter.tryAcquire("auth", address == null ? "unknown" : address, 10, 60);
+            if (dist != null) return dist;
+        }
         long now = System.nanoTime();
         if (now - reset >= 60_000_000_000L) {
             attempts.clear();

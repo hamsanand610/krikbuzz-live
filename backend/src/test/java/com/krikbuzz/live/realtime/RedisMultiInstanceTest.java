@@ -58,16 +58,14 @@ class RedisMultiInstanceTest {
     @SuppressWarnings("unchecked")
     void distributedRateLimiterEnforcesSharedCountsAndFallsBackOnError() {
         var redis = Mockito.mock(StringRedisTemplate.class);
-        var ops = Mockito.mock(ValueOperations.class);
-        Mockito.when(redis.opsForValue()).thenReturn(ops);
-        Mockito.when(ops.increment(anyString())).thenReturn(1L, 5L, 6L);
+        Mockito.when(redis.execute(any(), anyList(), any())).thenReturn(1L, 5L, 6L);
 
         var limiter = new DistributedRateLimiter(redis, true);
         assertEquals(Boolean.TRUE, limiter.tryAcquire("chat", "u1", 5, 10));
         assertEquals(Boolean.TRUE, limiter.tryAcquire("chat", "u1", 5, 10));
         assertEquals(Boolean.FALSE, limiter.tryAcquire("chat", "u1", 5, 10));
 
-        Mockito.when(ops.increment(anyString())).thenThrow(new RuntimeException("redis down"));
+        Mockito.when(redis.execute(any(), anyList(), any())).thenThrow(new RuntimeException("redis down"));
         assertNull(limiter.tryAcquire("chat", "u1", 5, 10));
     }
 

@@ -1,5 +1,6 @@
 package com.krikbuzz.live.push;
 
+import com.krikbuzz.live.realtime.DistributedRateLimiter;
 import com.krikbuzz.live.scoring.CommittedDelivery;
 import com.krikbuzz.live.scoring.MatchLedger;
 import java.net.URI;
@@ -18,6 +19,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.event.EventListener;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.lang.Nullable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import tools.jackson.databind.ObjectMapper;
@@ -54,12 +56,23 @@ public class WicketPushService {
     private final ObjectMapper json;
     private final String publicKey;
     private final PushTransport transport;
+    private final DistributedRateLimiter distributedRateLimiter;
     private final Map<String, Deque<Long>> rateWindows = new ConcurrentHashMap<>();
 
     static {
         if (Security.getProvider("BC") == null) {
             Security.addProvider(new BouncyCastleProvider());
         }
+    }
+
+    public WicketPushService(
+            JdbcTemplate db,
+            MatchLedger ledger,
+            ObjectMapper json,
+            String envPublic,
+            String envPrivate,
+            String subject) {
+        this(db, ledger, json, envPublic, envPrivate, subject, null);
     }
 
     @Autowired
@@ -69,10 +82,12 @@ public class WicketPushService {
             ObjectMapper json,
             @Value("${VAPID_PUBLIC_KEY:}") String envPublic,
             @Value("${VAPID_PRIVATE_KEY:}") String envPrivate,
-            @Value("${VAPID_SUBJECT:mailto:admin@krikbuzz.local}") String subject) {
+            @Value("${VAPID_SUBJECT:mailto:admin@krikbuzz.local}") String subject,
+            @Nullable DistributedRateLimiter distributedRateLimiter) {
         this.db = db;
         this.ledger = ledger;
         this.json = json;
+        this.distributedRateLimiter = distributedRateLimiter;
 
         String pub = envPublic == null ? "" : envPublic.strip();
         String priv = envPrivate == null ? "" : envPrivate.strip();
@@ -106,6 +121,7 @@ public class WicketPushService {
         this.json = json;
         this.publicKey = publicKey;
         this.transport = transport;
+        this.distributedRateLimiter = null;
     }
 
     public String publicKey() {
@@ -146,7 +162,9 @@ public class WicketPushService {
     }
 
     public void subscribe(String matchId, String endpoint, String p256dh, String auth, String remoteAddr) {
-        if (!allowRate(remoteAddr == null ? "unknown" : remoteAddr, System.nanoTime())) {
+        String addr = remoteAddr == null ? "unknown" : remoteAddr;
+        Boolean dist = distributedRateLimiter == null ? null : distributedRateLimiter.tryAcquire("push", addr, 20, 60);
+        if (dist != null ? !dist : !allowRate(addr, System.nanoTime())) {
             throw new RateLimited();
         }
         if (!isTrustedPushEndpoint(endpoint)

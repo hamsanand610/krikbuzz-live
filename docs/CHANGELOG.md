@@ -230,3 +230,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added `FOR UPDATE SKIP LOCKED` atomic claims in `CommentaryRepository.pending()`, `InningsSummaryService.recoverCompletedInnings()`, and `WicketPushService.retryPendingDeliveries()`.
 - Updated `docker-compose.prod.yml`, `frontend/nginx.conf` (`least_conn` upstream across `backend-1` and `backend-2`), `.env.example`, `.env.prod.example`, and `.github/workflows/ci.yml` (`redis:7.4-alpine` service).
 - Fixed singular/plural unit formatting (`1 four`, `1 six`, `1 ball`, `1 run`) in `InningsSummaryService.java` and `AskService.java`.
+
+## 2026-12-26 · Final G1 Corrections & Hosting Preflight
+
+- Replaced `DistributedRateLimiter` `INCR`+`expire` with an atomic Redis Lua `DefaultRedisScript<Long>` and wired it into `AskService`, `AuthController`, and `WicketPushService` (in addition to `ChatService`).
+- Added `RedisMultiInstanceIntegrationTest.java` (genuine `redis:7.4-alpine` + PostgreSQL 17) and enabled `KRIKBUZZ_TEST_REDIS: "true"` in `.github/workflows/ci.yml`.
+- Updated `README.md` and `ARCHITECTURE.md` to remove obsolete G1 "not implemented / future work" statements.

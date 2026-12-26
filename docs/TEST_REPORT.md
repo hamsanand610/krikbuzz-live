@@ -364,3 +364,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Grammar singular/plural fixes | PASS | Fixed `1 fours`, `1 sixes`, `1 balls`, `1 runs` in `InningsSummaryService.java` and `AskService.java` (`RedisMultiInstanceTest` verified). |
 | 6-container Docker & failover (`8088`) | PASS | `postgres`, `redis:7.4-alpine`, `llama-cpp`, `backend-1`, `backend-2`, `frontend` (`nginx` `least_conn` LB): **~1.08 GiB total RAM**. `PUBSUB NUMSUB krikbuzz:events = 2`; `backend-1` stop failover (`seq 3580->3600`), `redis` pause/unpause PG replay (`3600->3601`), 50-client WS (`p95: 101 ms`, `p99: 131 ms`, `max: 146 ms`), commentary `3560/3568` READY (`failed: 0`, `missing: 0`). |
 | Real-device B1/B2/B3 | PARTICIPANT VERIFIED | Participant confirmed real-device OS wicket notification delivery, offline PWA recovery, and Voice Ask; CI uses mocked `PushTransport`. |
+
+## Final G1 Corrections & Hosting Preflight · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Atomic Redis rate limiting | PASS | Replaced non-atomic `INCR`+`expire` in `DistributedRateLimiter.java` with atomic `DefaultRedisScript<Long>` Lua script; wired into `ChatService`, `AskService`, `AuthController`, and `WicketPushService` with bounded local fallback. |
+| Genuine Redis + PG17 integration | PASS | `RedisMultiInstanceIntegrationTest` verified real `redis:7.4-alpine` Pub/Sub across two `RedisEventBus` instances, cross-replica Lua rate limits, `FOR UPDATE SKIP LOCKED` claims, ordered PG17 replay, and Redis-outage fallback. |
+| Full regression & security | PASS | Backend PG17 + Redis `mvnw clean verify`: **153/153 PASS** (`0` skipped). Frontend `npm test` **21/21 PASS**, `tsc`, `vite build` (`843 ms`), `npm audit --omit=dev` & `--audit-level=critical` **0 vulnerabilities**. |
+| GCE + Cloudflare preflight | NOT CONFIGURED | `gcloud` / `wrangler` / `cloudflared` CLI not installed on host; live GCP credits/quotas unverified. Official GCE estimate through 31 Jan 2027 (~36 days): `e2-medium` (~\$30–\$38) or `e2-standard-2` (~\$58–\$66) + 30 GB PD + IPv4 + egress; requires Free Trial credits for INR 0 out-of-pocket. |

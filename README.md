@@ -46,9 +46,9 @@ Access locally at `http://127.0.0.1:8088/`.
 
 ## Known limitations & AI disclosure
 
-- **G1 (Two instances / Redis Pub/Sub)**: Not implemented; single-instance architecture targets free-tier constraints.
-- **OS Push & Hardware Mic**: Browser `SpeechRecognition`, `PushManager` subscription, offline reload, and reconnect were verified; real OS-level background wicket notification display depends on browser/OS push service registration outside headless CI.
-- **AI Assistance Disclosure**: Initial architecture and T00–T09 baseline were built with **ChatGPT Codex**; T09.1 visual refinement, M5/M6a/M6b/G2/B1–B3 implementation, Docker hardening, CI automation, and verification were completed with **Gemini / Antigravity**. See [AI Usage](docs/AI_USAGE.md).
+- **G1 (Two instances / Redis Pub/Sub)**: Implemented and verified with 2 backend replicas (`backend-1`, `backend-2`), `redis:7.4-alpine` (`krikbuzz:events`), atomic Redis Lua rate limiting, `FOR UPDATE SKIP LOCKED` claims, and `nginx` `least_conn` load balancing; single-instance mode (`REDIS_ENABLED=false`) remains supported.
+- **OS Push & Hardware Mic**: Real-device OS wicket notification delivery, offline PWA recovery, and Voice Ask were verified by the participant; CI uses mocked `PushTransport`.
+- **AI Assistance Disclosure**: Initial architecture and T00–T09 baseline were built with **ChatGPT Codex**; T09.1 visual refinement, M5/M6a/M6b/G1/G2/B1–B3 implementation, Docker multi-instance hardening, CI automation, and verification were completed with **Gemini / Antigravity**. See [AI Usage](docs/AI_USAGE.md).
 
 ## Build and test
 

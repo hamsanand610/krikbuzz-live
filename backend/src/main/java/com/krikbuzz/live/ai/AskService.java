@@ -1,11 +1,14 @@
 package com.krikbuzz.live.ai;
 
+import com.krikbuzz.live.realtime.DistributedRateLimiter;
 import com.krikbuzz.live.scoring.MatchLedger;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.regex.Pattern;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -59,11 +62,19 @@ public class AskService {
 
     private final MatchLedger ledger;
     private final AiProvider provider;
+    private final DistributedRateLimiter distributedRateLimiter;
     private final Map<String, Deque<Long>> windows = new ConcurrentHashMap<>();
 
     public AskService(MatchLedger ledger, AiProvider provider) {
+        this(ledger, provider, null);
+    }
+
+    @Autowired
+    public AskService(MatchLedger ledger, AiProvider provider,
+                      @Nullable DistributedRateLimiter distributedRateLimiter) {
         this.ledger = ledger;
         this.provider = provider;
+        this.distributedRateLimiter = distributedRateLimiter;
     }
 
     public boolean allowRequest(String address, long nowNanos) {
@@ -81,7 +92,9 @@ public class AskService {
         if (rawQuestion == null) throw new InvalidQuestion();
         String question = rawQuestion.strip();
         if (question.isEmpty() || question.length() > 300) throw new InvalidQuestion();
-        if (!allowRequest(remoteAddr == null ? "unknown" : remoteAddr, System.nanoTime())) {
+        String addr = remoteAddr == null ? "unknown" : remoteAddr;
+        Boolean dist = distributedRateLimiter == null ? null : distributedRateLimiter.tryAcquire("ask", addr, 10, 10);
+        if (dist != null ? !dist : !allowRequest(addr, System.nanoTime())) {
             throw new RateLimited();
         }
 
