@@ -355,3 +355,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Official contract & backend PG17 suite | PASS | `OfficialContractIntegrationTest` + full `mvnw clean verify` against PG17 (`55439`, 13 migrations): **149/149 PASS** (`0` failures, `0` errors, `0` skipped). |
 | Frontend & security audits | PASS | `npm test` **21/21 PASS**, `tsc --noEmit` PASS, `vite build` (`685 ms`) PASS, `npm audit --omit=dev` & `--audit-level=critical` **0 vulnerabilities**, `git grep` secret scan clean. |
 | GitHub Actions CI | ADDED | `.github/workflows/ci.yml` (`frontend`, `backend` with PG17 service, `security-and-docker`). |
+
+## G1 Redis Multi-Instance Scaling & Pre-Deployment Audit · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| G1 Redis Pub/Sub & shared rate limits | PASS | `RedisEventBus.java` (`krikbuzz:events` post-commit fan-out), `DistributedRateLimiter.java` (Redis `INCR`+`EXPIRE` with local fallback), `FOR UPDATE SKIP LOCKED` atomic claims in `CommentaryRepository`, `InningsSummaryService`, and `WicketPushService`. |
+| Grammar singular/plural fixes | PASS | Fixed `1 fours`, `1 sixes`, `1 balls`, `1 runs` in `InningsSummaryService.java` and `AskService.java` (`RedisMultiInstanceTest` verified). |
+| 6-container Docker & failover (`8088`) | PASS | `postgres`, `redis:7.4-alpine`, `llama-cpp`, `backend-1`, `backend-2`, `frontend` (`nginx` `least_conn` LB): **~1.08 GiB total RAM**. `PUBSUB NUMSUB krikbuzz:events = 2`; `backend-1` stop failover (`seq 3580->3600`), `redis` pause/unpause PG replay (`3600->3601`), 50-client WS (`p95: 101 ms`, `p99: 131 ms`, `max: 146 ms`), commentary `3560/3568` READY (`failed: 0`, `missing: 0`). |
+| Real-device B1/B2/B3 | PARTICIPANT VERIFIED | Participant confirmed real-device OS wicket notification delivery, offline PWA recovery, and Voice Ask; CI uses mocked `PushTransport`. |

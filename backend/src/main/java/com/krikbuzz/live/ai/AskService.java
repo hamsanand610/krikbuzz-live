@@ -354,19 +354,19 @@ public class AskService {
                 String text = switch (plan.stat()) {
                     case SIXES -> name + " has hit " + sixes + (sixes == 1 ? " six" : " sixes") + " in this match.";
                     case FOURS -> name + " has hit " + fours + (fours == 1 ? " four" : " fours") + " in this match.";
-                    case RUNS -> name + " has scored " + batRuns + (batRuns == 1 ? " run" : " runs") + " from " + batBalls + " balls in this match.";
+                    case RUNS -> name + " has scored " + (batRuns == 1 ? "1 run" : batRuns + " runs") + " from " + (batBalls == 1 ? "1 ball" : batBalls + " balls") + " in this match.";
                     case BALLS -> name + " has faced " + batBalls + (batBalls == 1 ? " ball" : " balls") + " in this match.";
                     case STRIKE_RATE -> {
                         String sr = batBalls == 0 ? "0.00" : BigDecimal.valueOf(batRuns * 100.0 / batBalls).setScale(2, RoundingMode.HALF_UP).toPlainString();
-                        yield name + " has a strike rate of " + sr + " (" + batRuns + " runs from " + batBalls + " balls).";
+                        yield name + " has a strike rate of " + sr + " (" + (batRuns == 1 ? "1 run" : batRuns + " runs") + " from " + (batBalls == 1 ? "1 ball" : batBalls + " balls") + ").";
                     }
-                    case WICKETS -> name + " has taken " + bowlWkts + (bowlWkts == 1 ? " wicket" : " wickets") + " for " + bowlConceded + " runs in this match.";
+                    case WICKETS -> name + " has taken " + bowlWkts + (bowlWkts == 1 ? " wicket" : " wickets") + " for " + (bowlConceded == 1 ? "1 run" : bowlConceded + " runs") + " in this match.";
                     case CONCEDED -> name + " has conceded " + bowlConceded + (bowlConceded == 1 ? " run" : " runs") + " in this match.";
                     case ECONOMY -> {
                         String eco = bowlBalls == 0 ? "0.00" : BigDecimal.valueOf(bowlConceded * 6.0 / bowlBalls).setScale(2, RoundingMode.HALF_UP).toPlainString();
-                        yield name + " has an economy rate of " + eco + " (" + bowlConceded + " runs in " + (bowlBalls / 6) + "." + (bowlBalls % 6) + " overs).";
+                        yield name + " has an economy rate of " + eco + " (" + (bowlConceded == 1 ? "1 run" : bowlConceded + " runs") + " in " + (bowlBalls / 6) + "." + (bowlBalls % 6) + " overs).";
                     }
-                    default -> name + " has " + batRuns + " runs (" + batBalls + " balls, " + fours + " fours, " + sixes + " sixes) and "
+                    default -> name + " has " + (batRuns == 1 ? "1 run" : batRuns + " runs") + " (" + (batBalls == 1 ? "1 ball" : batBalls + " balls") + ", " + (fours == 1 ? "1 four" : fours + " fours") + ", " + (sixes == 1 ? "1 six" : sixes + " sixes") + ") and "
                             + bowlWkts + "/" + bowlConceded + " bowling in this match.";
                 };
                 yield new ResolvedFact(text, snap, Set.of(name.toLowerCase(Locale.ROOT)), false, false);
@@ -472,8 +472,8 @@ public class AskService {
                 yield new ResolvedFact(text, snap, Set.of(), false, false);
             }
             case TARGET_REMAINING -> cur.target() == null
-                    ? new ResolvedFact("Innings 1 in progress (" + cur.teamName() + " " + cur.runs() + "/" + cur.wickets() + "); " + cur.remainingBalls() + " legal balls remaining. No target set yet.", snap, Set.of(), false, false)
-                    : new ResolvedFact("Target is " + cur.target() + ". " + cur.teamName() + " need " + cur.remainingRuns() + " runs from " + cur.remainingBalls() + " balls.", snap, Set.of(), false, false);
+                    ? new ResolvedFact("Innings 1 in progress (" + cur.teamName() + " " + cur.runs() + "/" + cur.wickets() + "); " + (cur.remainingBalls() == 1 ? "1 legal ball" : cur.remainingBalls() + " legal balls") + " remaining. No target set yet.", snap, Set.of(), false, false)
+                    : new ResolvedFact("Target is " + cur.target() + ". " + cur.teamName() + " need " + (cur.remainingRuns() == 1 ? "1 run" : cur.remainingRuns() + " runs") + " from " + (cur.remainingBalls() == 1 ? "1 ball" : cur.remainingBalls() + " balls") + ".", snap, Set.of(), false, false);
             case LAST_WICKET -> {
                 var lastOut = ctx.history().stream().filter(b -> b.dismissal() != null).reduce((a, b) -> b).orElse(null);
                 yield lastOut == null
@@ -497,7 +497,7 @@ public class AskService {
                     pRuns += b.runs();
                     if ("NONE".equals(b.extra()) || "BYE".equals(b.extra()) || "LEG_BYE".equals(b.extra())) pBalls++;
                 }
-                yield new ResolvedFact("Current partnership is " + pRuns + " runs from " + pBalls + " balls.", snap, Set.of(), false, false);
+                yield new ResolvedFact("Current partnership is " + (pRuns == 1 ? "1 run" : pRuns + " runs") + " from " + (pBalls == 1 ? "1 ball" : pBalls + " balls") + ".", snap, Set.of(), false, false);
             }
             case PREVIOUS_INNINGS -> {
                 var first = ctx.innings().getFirst();

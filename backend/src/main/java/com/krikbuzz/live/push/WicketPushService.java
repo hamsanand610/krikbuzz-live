@@ -210,13 +210,22 @@ public class WicketPushService {
     @Scheduled(fixedDelay = 5000)
     public void retryPendingDeliveries() {
         var due = db.query("""
-                SELECT d.match_id, d.cycle, d.seq, d.attempts,
-                       s.id, s.endpoint, s.p256dh, s.auth, s.match_id
-                FROM wicket_push_deliveries d
-                JOIN push_subscriptions s ON s.id = d.subscription_id
-                WHERE d.status = 'RETRY_PENDING' AND d.next_retry_at <= now()
-                ORDER BY d.next_retry_at ASC
-                LIMIT 20
+                WITH claimed AS (
+                    SELECT match_id, cycle, seq, subscription_id
+                    FROM wicket_push_deliveries
+                    WHERE status = 'RETRY_PENDING' AND next_retry_at <= now()
+                    ORDER BY next_retry_at ASC
+                    LIMIT 20
+                    FOR UPDATE SKIP LOCKED
+                )
+                UPDATE wicket_push_deliveries d
+                SET next_retry_at = now() + interval '20 seconds', updated_at = now()
+                FROM claimed c
+                JOIN push_subscriptions s ON s.id = c.subscription_id
+                WHERE d.match_id = c.match_id AND d.cycle = c.cycle
+                  AND d.seq = c.seq AND d.subscription_id = c.subscription_id
+                RETURNING d.match_id, d.cycle, d.seq, d.attempts,
+                          s.id, s.endpoint, s.p256dh, s.auth, s.match_id
                 """, (r, i) -> new PendingDelivery(
                 r.getString(1), r.getInt(2), r.getLong(3), r.getInt(4),
                 new SubscriptionRow(UUID.fromString(r.getString(5)), r.getString(6), r.getString(7), r.getString(8), r.getString(9))));

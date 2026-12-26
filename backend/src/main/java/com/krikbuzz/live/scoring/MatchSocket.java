@@ -18,7 +18,7 @@ import org.springframework.web.socket.adapter.NativeWebSocketSession;
 import tools.jackson.databind.ObjectMapper;
 
 @Component
-final class MatchSocket extends TextWebSocketHandler {
+public final class MatchSocket extends TextWebSocketHandler {
     private final Map<String, Fan> fans = new ConcurrentHashMap<>();
     private final Semaphore capacity = new Semaphore(64);
     private final MatchLedger ledger;
@@ -33,6 +33,39 @@ final class MatchSocket extends TextWebSocketHandler {
                    List<Score.Frame> innings, Score.Result result) {}
 
     int active() { return fans.size(); }
+
+    public void onRemoteDelivery(String matchId) {
+        for (var fan : fans.values()) {
+            if (fan.sub.id().equals(matchId)) fan.wake.offer(true);
+        }
+    }
+
+    public void onRemoteChat(String matchId, Object payload) {
+        for (var fan : fans.values()) {
+            if (fan.sub.id().equals(matchId)) {
+                if (!fan.chatQueue.offer(payload)) fan.overflow = true;
+                fan.wake.offer(true);
+            }
+        }
+    }
+
+    public void onRemoteCommentary(CommittedCommentary event) {
+        for (var fan : fans.values()) {
+            if (fan.sub.id().equals(event.matchId())) {
+                if (!fan.chatQueue.offer(event)) fan.overflow = true;
+                fan.wake.offer(true);
+            }
+        }
+    }
+
+    public void onRemoteSummary(CommittedSummary event) {
+        for (var fan : fans.values()) {
+            if (fan.sub.id().equals(event.matchId())) {
+                if (!fan.chatQueue.offer(event)) fan.overflow = true;
+                fan.wake.offer(true);
+            }
+        }
+    }
 
     @Override
     public void afterConnectionEstablished(WebSocketSession session) throws IOException {

@@ -26,10 +26,18 @@ public class CommentaryRepository {
 
     public List<PendingJob> pending(int limit) {
         return db.query("""
-                SELECT match_id, seq, attempts FROM delivery_commentary
-                WHERE status IN ('PENDING', 'FAILED') AND next_retry_at <= now()
-                ORDER BY next_retry_at ASC, seq DESC
-                LIMIT ?
+                WITH claimed AS (
+                    SELECT match_id, seq FROM delivery_commentary
+                    WHERE status IN ('PENDING', 'FAILED') AND next_retry_at <= now()
+                    ORDER BY next_retry_at ASC, seq DESC
+                    LIMIT ?
+                    FOR UPDATE SKIP LOCKED
+                )
+                UPDATE delivery_commentary d
+                SET next_retry_at = now() + interval '20 seconds', updated_at = now()
+                FROM claimed c
+                WHERE d.match_id = c.match_id AND d.seq = c.seq
+                RETURNING d.match_id, d.seq, d.attempts
                 """, (r, i) -> new PendingJob(r.getString(1), r.getLong(2), r.getInt(3)), limit);
     }
 

@@ -31,3 +31,10 @@ Terminate HTTPS/WSS in front of `frontend` using Caddy or Certbot when a public 
 - **ARM64 (Oracle A1)**: `postgres:17-alpine`, `eclipse-temurin:25-{jdk,jre}`, `node:22-alpine`, `nginxinc/nginx-unprivileged:1.27-alpine`, and `ghcr.io/ggml-org/llama.cpp:server` publish `linux/arm64` manifests (runtime build verification pending ARM64 host / active Docker daemon).
 - **Backup**: `docker compose -f docker-compose.prod.yml exec -T postgres pg_dump -U krikbuzz_app krikbuzz_live | gzip > backup.sql.gz`
 - **Recovery / Rollback**: Restore via `gunzip -c backup.sql.gz | docker compose -f docker-compose.prod.yml exec -T postgres psql -U krikbuzz_app krikbuzz_live`. Roll back application containers by checking out the prior verified Git commit and running `up -d --build backend frontend`.
+
+## GCE + Cloudflare Hosting Feasibility (26 December 2026)
+
+- **Measured 6-Container Footprint** (`docker stats` on `krikbuzz-production-test`): `backend-1` `327.9 MiB`, `backend-2` `332.0 MiB`, `llama-cpp` `350.7 MiB`, `postgres` `54.8 MiB`, `redis` `32.8 MiB`, `frontend` `10.8 MiB` (**~1.08 GiB total active RAM**).
+- **GCE Always Free (`e2-micro`, 1 GB RAM, 30 GB PD)**: Insufficient RAM for local `llama.cpp` + 2 backend replicas (and tight for single-replica + `llama.cpp` ~780 MiB).
+- **GCE Free Trial (\$300 USD / 90 days)**: `e2-medium` (2 vCPU, 4 GB RAM, ~\$25/mo) or `e2-standard-2` (2 vCPU, 8 GB RAM, ~\$49/mo) + 30 GB PD easily runs the full 6-container stack through **31 January 2027** (36 days remaining) at INR 0 out-of-pocket, paired with **Cloudflare Free** DNS + Proxied TLS/WSS (native WebSockets supported on Free plan).
+- **Status**: No billing activated, no cloud accounts created, and no public deployment performed.

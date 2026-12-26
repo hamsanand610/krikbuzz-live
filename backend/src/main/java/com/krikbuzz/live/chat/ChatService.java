@@ -1,15 +1,18 @@
 package com.krikbuzz.live.chat;
 
+import com.krikbuzz.live.realtime.DistributedRateLimiter;
 import com.krikbuzz.live.scoring.CommittedChat;
 import com.krikbuzz.live.scoring.MatchLedger;
 import java.sql.Timestamp;
 import java.time.Instant;
 import java.util.*;
-import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 @Service
 public class ChatService {
@@ -28,14 +31,23 @@ public class ChatService {
     private final ApplicationEventPublisher events;
     private final Map<UUID, Deque<Long>> windows = new HashMap<>();
     private final TransactionTemplate writes;
+    private final DistributedRateLimiter distributedRateLimiter;
 
     public ChatService(JdbcTemplate db, MatchLedger ledger, ChatModeration moderation,
                        ApplicationEventPublisher events, TransactionTemplate writes) {
+        this(db, ledger, moderation, events, writes, null);
+    }
+
+    @Autowired
+    public ChatService(JdbcTemplate db, MatchLedger ledger, ChatModeration moderation,
+                       ApplicationEventPublisher events, TransactionTemplate writes,
+                       @Nullable DistributedRateLimiter distributedRateLimiter) {
         this.writes = writes;
         this.db = db;
         this.ledger = ledger;
         this.moderation = moderation;
         this.events = events;
+        this.distributedRateLimiter = distributedRateLimiter;
     }
 
     synchronized boolean checkRateLimit(UUID accountId, long nowNanos) {
@@ -51,6 +63,10 @@ public class ChatService {
     }
 
     private synchronized boolean reserve(UUID accountId) {
+        if (distributedRateLimiter != null) {
+            Boolean allowed = distributedRateLimiter.tryAcquire("chat", accountId.toString(), MAX_PER_WINDOW, 10);
+            if (allowed != null) return allowed;
+        }
         return checkRateLimit(accountId, System.nanoTime());
     }
 

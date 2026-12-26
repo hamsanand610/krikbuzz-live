@@ -1,3 +1,25 @@
+x-backend-env: &backend-env
+  SPRING_PROFILES_ACTIVE: prod
+  SERVER_ADDRESS: "0.0.0.0"
+  SERVER_PORT: "8080"
+  SERVER_FORWARD_HEADERS_STRATEGY: framework
+  SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/krikbuzz_live
+  SPRING_DATASOURCE_USERNAME: ${DB_USER:-krikbuzz_app}
+  SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.prod}
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.prod (32+ bytes base64)}
+  KRIKBUZZ_SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-true}
+  WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-}
+  AI_PROVIDER: llamacpp
+  LLAMA_CPP_URL: http://llama-cpp:8091
+  LLAMA_CPP_MODEL: ${LLAMA_CPP_MODEL:-Qwen2.5-0.5B-Instruct-Q4_K_M}
+  VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
+  VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
+  VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@krikbuzz.local}
+  REDIS_ENABLED: ${REDIS_ENABLED:-true}
+  REDIS_HOST: redis
+  REDIS_PORT: "6379"
+  REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.prod}
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -18,7 +40,25 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1g
+          memory: 768m
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["sh", "-c", "exec redis-server --appendonly no --save '' --requirepass \"$REDIS_PASSWORD\""]
+    environment:
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env.prod}
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=\"$REDIS_PASSWORD\" redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 128m
 
   llama-cpp:
     image: ghcr.io/ggml-org/llama.cpp:server
@@ -46,31 +86,19 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1536m
+          memory: 1280m
 
-  backend:
+  backend-1:
     build: ./backend
+    image: krikbuzz-live-backend:prod
     restart: unless-stopped
     depends_on:
       postgres:
         condition: service_healthy
+      redis:
+        condition: service_healthy
     environment:
-      SPRING_PROFILES_ACTIVE: prod
-      SERVER_ADDRESS: "0.0.0.0"
-      SERVER_PORT: "8080"
-      SERVER_FORWARD_HEADERS_STRATEGY: framework
-      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/krikbuzz_live
-      SPRING_DATASOURCE_USERNAME: ${DB_USER:-krikbuzz_app}
-      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env.prod}
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env.prod (32+ bytes base64)}
-      KRIKBUZZ_SIMULATOR_ENABLED: ${SIMULATOR_ENABLED:-true}
-      WS_ALLOWED_ORIGINS: ${WS_ALLOWED_ORIGINS:-}
-      AI_PROVIDER: llamacpp
-      LLAMA_CPP_URL: http://llama-cpp:8091
-      LLAMA_CPP_MODEL: ${LLAMA_CPP_MODEL:-Qwen2.5-0.5B-Instruct-Q4_K_M}
-      VAPID_PUBLIC_KEY: ${VAPID_PUBLIC_KEY:-}
-      VAPID_PRIVATE_KEY: ${VAPID_PRIVATE_KEY:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-mailto:admin@krikbuzz.local}
+      <<: *backend-env
     networks:
       - internal
       - edge
@@ -83,13 +111,40 @@ services:
     deploy:
       resources:
         limits:
-          memory: 1g
+          memory: 640m
+
+  backend-2:
+    build: ./backend
+    image: krikbuzz-live-backend:prod
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    environment:
+      <<: *backend-env
+    networks:
+      - internal
+      - edge
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://127.0.0.1:8080/api/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    deploy:
+      resources:
+        limits:
+          memory: 640m
 
   frontend:
     build: ./frontend
     restart: unless-stopped
     depends_on:
-      backend:
+      backend-1:
+        condition: service_healthy
+      backend-2:
         condition: service_healthy
     ports:
       - "${BIND_ADDR:-127.0.0.1}:${PUBLIC_PORT:-8088}:8080"
@@ -98,7 +153,7 @@ services:
     deploy:
       resources:
         limits:
-          memory: 256m
+          memory: 192m
 
 networks:
   internal:

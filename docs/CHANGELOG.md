@@ -223,3 +223,10 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added Flyway `V12__wicket_push_deliveries.sql` and refactored `WicketPushService.java` with `PushTransport`, per-subscriber delivery state tracking, bounded async retries, and `WicketPushServiceTest.java` coverage.
 - Added `OfficialContractIntegrationTest.java` covering all 10 official HTTP endpoints and PG17 persistence; raised `LlamaCppProvider` commentary `max_tokens` to `64` and added `NO_BALL` + batter run test in `CommentaryServiceTest.java`.
 - Added `.github/workflows/ci.yml` (`frontend`, `backend`, `security-and-docker`) and updated `README.md`, `docs/REQUIREMENTS_MATRIX.md`, `docs/AI_USAGE.md`, and `docs/TEST_REPORT.md`.
+
+## 2026-12-26 · G1 Redis Multi-Instance Scaling & Grammar Fixes
+
+- Added `spring-boot-starter-data-redis`, `RedisEventBus.java` (post-commit Pub/Sub across replicas), `DistributedRateLimiter.java`, and `MatchSocket` remote handlers (preserving single-instance `REDIS_ENABLED=false` mode).
+- Added `FOR UPDATE SKIP LOCKED` atomic claims in `CommentaryRepository.pending()`, `InningsSummaryService.recoverCompletedInnings()`, and `WicketPushService.retryPendingDeliveries()`.
+- Updated `docker-compose.prod.yml`, `frontend/nginx.conf` (`least_conn` upstream across `backend-1` and `backend-2`), `.env.example`, `.env.prod.example`, and `.github/workflows/ci.yml` (`redis:7.4-alpine` service).
+- Fixed singular/plural unit formatting (`1 four`, `1 six`, `1 ball`, `1 run`) in `InningsSummaryService.java` and `AskService.java`.

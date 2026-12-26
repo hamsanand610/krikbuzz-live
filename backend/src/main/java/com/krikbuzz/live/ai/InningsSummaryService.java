@@ -102,12 +102,20 @@ public class InningsSummaryService {
             // 2. Retry eligible PENDING_AI / RETRY_PENDING / VERIFIED_FALLBACK rows (bounded attempts < 6) when AI is available.
             if (!provider.isAvailable()) return;
             var retryRows = db.query("""
-                    SELECT match_id, cycle, innings_no FROM innings_summaries
-                    WHERE status IN ('PENDING_AI', 'RETRY_PENDING', 'VERIFIED_FALLBACK')
-                      AND attempts < 6 AND next_retry_at <= now()
-                    ORDER BY cycle DESC, innings_no ASC
-                    LIMIT 4
-                    """, (r, i) -> new int[]{r.getInt(2), r.getInt(3), 0});
+                    WITH claimed AS (
+                        SELECT match_id, cycle, innings_no FROM innings_summaries
+                        WHERE status IN ('PENDING_AI', 'RETRY_PENDING', 'VERIFIED_FALLBACK')
+                          AND attempts < 6 AND next_retry_at <= now()
+                        ORDER BY cycle DESC, innings_no ASC
+                        LIMIT 4
+                        FOR UPDATE SKIP LOCKED
+                    )
+                    UPDATE innings_summaries s
+                    SET next_retry_at = now() + interval '25 seconds', updated_at = now()
+                    FROM claimed c
+                    WHERE s.match_id = c.match_id AND s.cycle = c.cycle AND s.innings_no = c.innings_no
+                    RETURNING s.cycle, s.innings_no
+                    """, (r, i) -> new int[]{r.getInt(1), r.getInt(2)});
             for (var row : retryRows) {
                 enqueueGenerate("demo", row[0], row[1]);
             }
@@ -266,6 +274,10 @@ public class InningsSummaryService {
         }
     }
 
+    private static String plural(long n, String singular, String plural) {
+        return n + " " + (n == 1 ? singular : plural);
+    }
+
     /** Deterministically computes exactly three distinct, verified highlights (with tie support). */
     public static List<Highlight> computeThreeHighlights(MatchLedger.AskContext ctx, MatchLedger.InningsDetail inn) {
         var balls = ctx.history().stream().filter(b -> b.innings() == inn.innings()).toList();
@@ -289,8 +301,8 @@ public class InningsSummaryService {
             } else {
                 var top = leaders.getFirst();
                 candidates.add(new Highlight("bat", "Top batter",
-                        top.name() + " scored " + top.batRuns() + " off " + top.batBalls()
-                                + " balls (" + top.fours() + " fours, " + top.sixes() + " sixes)."));
+                        top.name() + " scored " + top.batRuns() + " off " + plural(top.batBalls(), "ball", "balls")
+                                + " (" + plural(top.fours(), "four", "fours") + ", " + plural(top.sixes(), "six", "sixes") + ")."));
             }
         }
 
@@ -314,9 +326,8 @@ public class InningsSummaryService {
             } else {
                 var best = bestBowlers.getFirst();
                 candidates.add(new Highlight("bowl", "Best bowling",
-                        best.name() + " took " + best.bowlWickets()
-                                + (best.bowlWickets() == 1 ? " wicket" : " wickets")
-                                + " for " + best.bowlConceded() + " runs."));
+                        best.name() + " took " + plural(best.bowlWickets(), "wicket", "wickets")
+                                + " for " + plural(best.bowlConceded(), "run", "runs") + "."));
             }
         }
 
@@ -361,7 +372,7 @@ public class InningsSummaryService {
         String crr = inn.currentRate() == null ? "0.00" : inn.currentRate().toPlainString();
         candidates.add(new Highlight("total", "Innings scoring",
                 inn.teamName() + " posted " + inn.runs() + "/" + inn.wickets() + " in " + inn.overs()
-                        + " overs (CRR " + crr + ", " + fours + " fours, " + sixes + " sixes)."));
+                        + " overs (CRR " + crr + ", " + plural(fours, "four", "fours") + ", " + plural(sixes, "six", "sixes") + ")."));
 
         // 6. Extras summary
         candidates.add(new Highlight("extras", "Extras & discipline",
