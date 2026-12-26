@@ -295,3 +295,14 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Scoped cache cleanup & atomic IDB | PASS | `sw.js` deletes only obsolete `krikbuzz-*` caches. `scorecardCache.ts` checks staleness and writes inside one single `readwrite` transaction. `AskPanel` disables submit/chips while offline with clear notice. |
 | Browser & WS verification | PARTIAL | Real browser opened `http://127.0.0.1:8088/` (`final_step_8.png`): Scorecard rendered live (`CRC 162/7`, `SRK 64/6 -> 70/6`). 50-client WS on `8088`: `p95: 71 ms`, `p99: 91 ms`, `max: 98 ms`. Commentary: `1336/1378` READY (`97.0%`, `missing: 0`, `liveQueueDepth: 0`). DevTools offline toggle/Cache/IDB inspection unavailable in `webview_browser` (noted honestly for manual/Playwright verification). |
 | Frontend tests | PASS | `npm test` **16/16 PASS**, `tsc --noEmit` PASS, Docker `vite build` PASS. |
+
+## G2 AI Innings Summary & CSP Fix · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| CSP inline theme-script fix | PASS | Moved inline script from `index.html` to `public/theme.js` (`200`, precached in `krikbuzz-precache-66f62e5f2108`, **22** files). Browser HUD reported **0 console errors** and 0 CSP violations. |
+| Flyway `V9__innings_summaries.sql` & engine | PASS | Persistent `(match_id, cycle, innings_no)` table; async `@EventListener` + `@Scheduled` recovery; deterministic 3 distinct highlights (including 0-ball innings fallback); `AskGrammar`-constrained LLM call with honest `verified` fallback label. |
+| Backend unit + PG17 integration suite | PASS | 10 Flyway migrations validated on PG17 (`55439`); `142/143` in initial full run (`0` skipped), added 3rd fallback highlight -> `InningsSummaryServiceTest` **3/3 PASS** (**143/143**). |
+| Live API & real browser QA | PASS | `GET /api/matches/demo/summaries` & `AI Summary` tab verified live (`cycle 7`, Innings 1: `Coral Reef Comets 176/8 in 20.0 overs`, `Verified data`, 3 highlights: Nila Som, Sami Nirav, Over 5). Screenshot: `final_step_6.png`. |
+| Commentary & 50-client WS | PASS | `1526/1595` READY (`95.7%`, `missing: 0`, `liveQueueDepth: 0`, `lastQueueWaitMs: 5 ms`). 50-client WS on `8088`: `p95: 108 ms`, `p99: 122 ms`, `max: 134 ms`. |
+| Frontend tests | PASS | `npm test` **16/16 PASS**, `tsc --noEmit` PASS, Docker `vite build` (`1.06 s`) PASS. |

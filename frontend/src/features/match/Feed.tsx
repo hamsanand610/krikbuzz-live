@@ -1,5 +1,6 @@
 import type { CommentaryMap } from './useMatch'
 import { Fragment, useEffect, useState } from 'react'
+import { SummaryPanel } from './SummaryPanel'
 import type { ChatEvent } from '../../shared/api/matchStream'
 import { AskPanel } from '../ask/AskPanel'
 import { ChatPanel } from '../chat/ChatPanel'
@@ -28,7 +29,8 @@ export function Feed({
   commentary: CommentaryMap
   select: (seq: number) => void
 }) {
-  const [key, setKey] = useState(false)
+  const [mode, setMode] = useState<0 | 1 | 2>(0)
+  const key = mode === 1
   const [paused, setPaused] = useState<number>()
   const [limit, setLimit] = useState(8)
   useEffect(() => {
@@ -53,12 +55,12 @@ export function Feed({
           <h2>Delivery updates</h2>
         </div>
         <div className="switch">
-          {['Ball-by-ball', 'Key moments'].map((s, i) => (
+          {['Ball-by-ball', 'Key moments', 'AI Summary'].map((s, i) => (
             <button
               key={s}
-              aria-pressed={key === !!i}
+              aria-pressed={mode === i}
               onClick={() => {
-                setKey(!!i)
+                setMode(i as 0 | 1 | 2)
                 setPaused(undefined)
               }}
             >
@@ -67,6 +69,10 @@ export function Feed({
           ))}
         </div>
       </div>
+      {mode === 2 ? (
+        <SummaryPanel m={m} />
+      ) : (
+        <>
       {paused && m.lastSeq > paused && (
         <button
           className="new"
@@ -119,6 +125,8 @@ export function Feed({
         <button className="more" onClick={() => setLimit(limit + 20)}>
           Earlier deliveries ↓
         </button>
+      )}
+        </>
       )}
     </section>
   )

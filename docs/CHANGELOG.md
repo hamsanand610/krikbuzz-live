@@ -188,3 +188,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Updated `frontend/public/sw.js` to delete only obsolete `krikbuzz-*` caches during `activate`.
 - Updated `frontend/src/features/offline/scorecardCache.ts` to perform stale-snapshot comparison and replacement atomically inside one `readwrite` IndexedDB transaction.
 - Updated `frontend/src/features/ask/AskPanel.tsx` to disable question controls offline with an accessible status explanation.
+
+## 2026-12-26 · G2 AI Innings Summary & CSP Fix
+
+- Moved inline theme script from `frontend/index.html` into `frontend/public/theme.js` (precached automatically), eliminating the `script-src 'self'` CSP console error without enabling `unsafe-inline`.
+- Added Flyway migration `V9__innings_summaries.sql`, `InningsSummaryService.java` (async `@EventListener` + scheduled recovery, deterministic 3 distinct highlights, `AskGrammar` LLM call, honest `verified` fallback), `InningsSummaryController.java` (`GET /api/matches/{id}/summaries` and `/{innings}`), `SecurityConfiguration` permit rules, and `InningsSummaryServiceTest.java`.
+- Added `AI Summary` tab in `Feed.tsx` backed by `SummaryPanel.tsx` and CSS styles in `base.css`.

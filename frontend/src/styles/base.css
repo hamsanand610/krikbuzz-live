@@ -1667,3 +1667,53 @@ form input {
 .pwa-install span {
   flex: 1;
 }
+
+.summary-panel {
+  display: grid;
+  gap: 12px;
+  padding: 6px 0;
+}
+.summary-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.summary-head strong {
+  display: block;
+}
+.summary-head small {
+  color: var(--muted, #9aa4a0);
+}
+.summary-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+.summary-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 10px;
+  border: 1px solid var(--line, rgba(203, 203, 202, 0.22));
+  background: var(--surface, rgba(255, 255, 255, 0.03));
+}
+.summary-card svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: var(--accent, #d41514);
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  margin-top: 2px;
+}
+.summary-card p {
+  margin: 4px 0 0;
+  line-height: 1.4;
+}
