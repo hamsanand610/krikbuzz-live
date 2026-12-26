@@ -93,19 +93,20 @@ export async function loadCachedSnapshot(matchId: string): Promise<CachedSnapsho
 export async function saveCachedSnapshot(match: Match, commentary: CommentaryMap): Promise<void> {
   try {
     const db = await openDb()
-    const existing = await new Promise<CachedSnapshot | undefined>((resolve) => {
-      const tx = db.transaction(STORE, 'readonly')
-      const req = tx.objectStore(STORE).get(match.id)
-      req.onsuccess = () => resolve(req.result as CachedSnapshot | undefined)
-      req.onerror = () => resolve(undefined)
-    })
-    if (!shouldReplaceSnapshot(existing, match.cycle, match.lastSeq)) return
-    const next = buildSafeSnapshot(match, commentary)
+    // Single readwrite transaction guarantees atomic stale-snapshot comparison and replacement.
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE, 'readwrite')
-      const req = tx.objectStore(STORE).put(next)
-      req.onsuccess = () => resolve()
-      req.onerror = () => reject(req.error)
+      const store = tx.objectStore(STORE)
+      const getReq = store.get(match.id)
+      getReq.onsuccess = () => {
+        const existing = getReq.result as CachedSnapshot | undefined
+        if (!shouldReplaceSnapshot(existing, match.cycle, match.lastSeq)) return
+        const next = buildSafeSnapshot(match, commentary)
+        store.put(next)
+      }
+      tx.oncomplete = () => resolve()
+      tx.onerror = () => reject(tx.error || new Error('IndexedDB write failed'))
+      tx.onabort = () => reject(tx.error || new Error('IndexedDB transaction aborted'))
     })
   } catch {
     /* Never break live scoring if storage quota or private mode blocks IndexedDB. */

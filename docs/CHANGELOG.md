@@ -181,3 +181,10 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added `frontend/src/features/offline/scorecardCache.ts` (IndexedDB public-only snapshot cache with stale-write guard, bounded history/commentary, relative age formatter), `useInstallPrompt.ts` (SW registration + dismissible `beforeinstallprompt`), and `scorecardCache.test.mjs`.
 - Wired IndexedDB hydration/persistence, amber offline indicator (`Offline · Last updated …`), and dismissible install prompt into `useMatch.ts`, `App.tsx`, `index.html`, `main.tsx`, and `base.css`.
 - Configured `frontend/nginx.conf` for `application/manifest+json` MIME type and `sw.js` `no-cache` + `Service-Worker-Allowed: /`.
+
+## 2026-12-26 · T17.1 Offline PWA Correctness
+
+- Added `krikbuzzPrecachePlugin()` in `frontend/vite.config.ts` to generate a SHA-256 versioned cache name and inject all emitted `dist/` assets (JS, CSS, WOFF2 fonts, icons, SVGs, stadium image, HTML, manifest) into `dist/sw.js` at build time with zero hardcoded filenames.
+- Updated `frontend/public/sw.js` to delete only obsolete `krikbuzz-*` caches during `activate`.
+- Updated `frontend/src/features/offline/scorecardCache.ts` to perform stale-snapshot comparison and replacement atomically inside one `readwrite` IndexedDB transaction.
+- Updated `frontend/src/features/ask/AskPanel.tsx` to disable question controls offline with an accessible status explanation.

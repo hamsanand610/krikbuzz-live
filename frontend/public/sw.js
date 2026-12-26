@@ -1,22 +1,13 @@
-const SHELL_CACHE = 'krikbuzz-shell-v1'
-const ASSET_CACHE = 'krikbuzz-assets-v1'
-const SHELL_URLS = [
-  '/',
-  '/index.html',
-  '/manifest.webmanifest',
-  '/mark.svg',
-  '/reef.svg',
-  '/ridge.svg',
-  '/stadium.webp',
-  '/icons/icon-192.png',
-  '/icons/icon-512.png',
-  '/icons/icon-maskable-512.png',
-  '/icons/apple-touch-icon.png',
-]
+const BUILD_VERSION = '__BUILD_VERSION__'
+const PRECACHE_CACHE = 'krikbuzz-precache-' + BUILD_VERSION
+const PRECACHE_URLS = /*__PRECACHE_URLS__*/ []
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE).then((cache) => cache.addAll(SHELL_URLS)).then(() => self.skipWaiting()),
+    caches
+      .open(PRECACHE_CACHE)
+      .then((cache) => cache.addAll(PRECACHE_URLS))
+      .then(() => self.skipWaiting()),
   )
 })
 
@@ -27,7 +18,8 @@ self.addEventListener('activate', (event) => {
       .then((keys) =>
         Promise.all(
           keys
-            .filter((k) => k !== SHELL_CACHE && k !== ASSET_CACHE)
+            // Delete ONLY obsolete Krikbuzz-owned caches; never touch unrelated origin caches.
+            .filter((k) => k.startsWith('krikbuzz-') && k !== PRECACHE_CACHE)
             .map((k) => caches.delete(k)),
         ),
       )
@@ -51,14 +43,14 @@ self.addEventListener('fetch', (event) => {
   // Strictly never intercept WebSockets or any API endpoint (auth, chat, ask, predictions, admin, health).
   if (url.pathname.startsWith('/api/') || url.pathname.startsWith('/ws')) return
 
-  // Navigation: network-first with cached app-shell offline fallback.
+  // Navigation: network-first with precached /index.html offline fallback.
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request)
         .then((response) => {
           if (response.ok) {
             const copy = response.clone()
-            caches.open(SHELL_CACHE).then((c) => c.put('/index.html', copy))
+            caches.open(PRECACHE_CACHE).then((c) => c.put('/index.html', copy))
           }
           return response
         })
@@ -67,24 +59,7 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
-  // Immutable hashed Vite assets (JS/CSS/WOFF2 fonts): cache-first.
-  if (url.pathname.startsWith('/assets/')) {
-    event.respondWith(
-      caches.open(ASSET_CACHE).then((cache) =>
-        cache.match(request).then(
-          (hit) =>
-            hit ||
-            fetch(request).then((response) => {
-              if (response.ok) cache.put(request, response.clone())
-              return response
-            }),
-        ),
-      ),
-    )
-    return
-  }
-
-  // Static public assets (icons, stadium image, SVGs, manifest): cache-first with network fallback.
+  // All precached static/hashed assets (JS, CSS, WOFF2 fonts, icons, SVGs, manifest, stadium): cache-first.
   event.respondWith(
     caches.match(request).then(
       (hit) =>
@@ -92,7 +67,7 @@ self.addEventListener('fetch', (event) => {
         fetch(request).then((response) => {
           if (response.ok) {
             const copy = response.clone()
-            caches.open(SHELL_CACHE).then((c) => c.put(request, copy))
+            caches.open(PRECACHE_CACHE).then((c) => c.put(request, copy))
           }
           return response
         }),

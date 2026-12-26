@@ -16,7 +16,7 @@ const suggestions = [
   'Last six balls?',
 ]
 
-export function AskPanel({ m }: { m: Match }) {
+export function AskPanel({ m, offline = false }: { m: Match; offline?: boolean }) {
   const [question, setQuestion] = useState('')
   const [busy, setBusy] = useState(false)
   const [turns, setTurns] = useState<QaTurn[]>([])
@@ -24,10 +24,11 @@ export function AskPanel({ m }: { m: Match }) {
 
   const f = current(m)
   const snapLabel = 'Innings ' + f.innings + ' · ' + f.overs + ' ov'
+  const blocked = busy || offline
 
   async function submitQuestion(text: string) {
     const clean = text.trim()
-    if (!clean || busy) return
+    if (!clean || blocked) return
     setBusy(true)
     setError('')
     try {
@@ -67,7 +68,7 @@ export function AskPanel({ m }: { m: Match }) {
 
       <div className="ask-chips" role="group" aria-label="Suggested match questions">
         {suggestions.map((s) => (
-          <button key={s} type="button" className="ask-chip" disabled={busy} onClick={() => void submitQuestion(s)}>
+          <button key={s} type="button" className="ask-chip" disabled={blocked} onClick={() => void submitQuestion(s)}>
             {s}
           </button>
         ))}
@@ -109,14 +110,20 @@ export function AskPanel({ m }: { m: Match }) {
         <input
           aria-label="Ask a question about the match"
           maxLength={300}
-          placeholder="Ask about score, top scorer, wickets…"
+          disabled={offline}
+          placeholder={offline ? 'Offline — reconnect to ask' : 'Ask about score, top scorer, wickets…'}
           value={question}
           onChange={(e) => setQuestion(e.target.value)}
         />
-        <button className="sign" disabled={busy || !question.trim()}>
+        <button className="sign" disabled={blocked || !question.trim()}>
           {busy ? '…' : 'Ask'}
         </button>
       </form>
+      {offline && (
+        <p className="empty" role="status">
+          Ask the Match requires an internet connection.
+        </p>
+      )}
       {error && (
         <p className="pred-msg" role="alert">
           {error}

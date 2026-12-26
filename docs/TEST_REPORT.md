@@ -286,3 +286,12 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Production Docker & WS regression | PASS | Rebuilt `frontend` container on `http://127.0.0.1:8088`; 50-client WS through nginx: `p95: 61 ms`, `p99: 71 ms`, `max: 76 ms`. |
 | Commentary drain check | PASS | **`1189/1231` READY (`96.6%`)**, `pending: 42`, **`failed: 0`**, **`missing: 0`**, `lastQueueWaitMs: 5 ms`, `lastInferenceMs: 1338 ms`. |
 | Interactive browser offline screenshots | PENDING | Service worker/manifest/headers verified via HTTP; real browser offline toggle screenshots pending manual browser review. |
+
+## T17.1 Offline PWA Correctness · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Build-time precache manifest | PASS | `krikbuzzPrecachePlugin()` in `frontend/vite.config.ts` generates SHA-256 build version (`krikbuzz-precache-bb19e8a747a4`) and injects all **21** emitted files in `/sw.js` including `/assets/index-CeycSzD-.js`, `/assets/index-B0CAEW4z.css`, all 8 `.woff2` fonts, 4 PNG icons, SVGs, `stadium.webp`, `index.html`, and `manifest.webmanifest`. |
+| Scoped cache cleanup & atomic IDB | PASS | `sw.js` deletes only obsolete `krikbuzz-*` caches. `scorecardCache.ts` checks staleness and writes inside one single `readwrite` transaction. `AskPanel` disables submit/chips while offline with clear notice. |
+| Browser & WS verification | PARTIAL | Real browser opened `http://127.0.0.1:8088/` (`final_step_8.png`): Scorecard rendered live (`CRC 162/7`, `SRK 64/6 -> 70/6`). 50-client WS on `8088`: `p95: 71 ms`, `p99: 91 ms`, `max: 98 ms`. Commentary: `1336/1378` READY (`97.0%`, `missing: 0`, `liveQueueDepth: 0`). DevTools offline toggle/Cache/IDB inspection unavailable in `webview_browser` (noted honestly for manual/Playwright verification). |
+| Frontend tests | PASS | `npm test` **16/16 PASS**, `tsc --noEmit` PASS, Docker `vite build` PASS. |
