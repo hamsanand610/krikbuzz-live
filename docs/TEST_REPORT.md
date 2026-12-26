@@ -336,3 +336,13 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Live API & Commentary queue | PASS | Local stack (`8080`): `GET /api/push/vapid-key` `enabled: true`; SSRF `POST /api/push/subscribe` rejected (`400`), valid FCM upsert (`201`), `/unsubscribe` (`204`). `CommentaryWorker` live-first repair guard: `liveQueueDepth: 0`, `lastQueueWaitMs: 7 ms`, `lastInferenceMs: 1189 ms` (`2861/14590` ready, `0` missing). |
 | 50-client WebSocket | PASS | `node scripts/test-websocket.mjs 8080`: `50` clients, `500` samples, `p95: 58 ms`, `p99: 60 ms`, `max: 65 ms`. |
 | Docker Desktop | BLOCKED | `docker compose up -d --build backend frontend` failed on host (`Docker Desktop is unable to start`); verified on local Windows PG17 + Java + Vite stack instead. Real OS push delivery requires browser PushManager + user grant. |
+
+## Final Production Recovery · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Docker Desktop recovery | PASS | Diagnosed `containerd` `SIGBUS` panic caused by `0.02 GB` free space on `D:` (`DockerDesktopWSL`). Emptied `D:\$RECYCLE.BIN` (`1.16 GB` free) without factory-resetting or deleting volumes/images; Docker `29.10.2` restored. |
+| Persistent VAPID & `krikbuzz-production-test` | PASS | Added `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` to `docker-compose.prod.yml` and `.env.prod.example`; generated gitignored `.env.prod` ECDSA P-256 keys. All 4 containers healthy on `127.0.0.1:8088`; VAPID public key + PG `push_subscriptions` persisted across `backend` restart. |
+| Bonus browser verification (`127.0.0.1:8088`) | PARTIAL | Real browser verified `sw.js` (`200 OK`, `BUILD_VERSION = 'db8de59143c9'`, `push` + `notificationclick` handlers), `manifest.webmanifest`, live scoreboard, `AI Summary`, `.voice-mic` + `"What is the score?"` + `.voice-tts`, `.push-bell` -> `/api/push/vapid-key`, and `Scorecard` with `0` console/CSP errors (`final_step_12.png`). `webview_browser` lacks `page.evaluate`, `grantPermissions`, and `setOffline`, so `navigator.serviceWorker.ready`, real OS push grant, and live offline reload could not be automated in this webview. |
+| Commentary & AI Summaries (`8088`) | PASS | Sustained `236/239` READY (`failed: 0`, `missing: 0`, `liveQueueDepth: 1`, `lastQueueWaitMs: 1581 ms`); Cycle 1 Innings 1 & 2 both `AI_READY` (`llamacpp:Qwen2.5-0.5B-Instruct-Q4_K_M`). |
+| Full regressions & secret scan | PASS | PG17 (`55439`, 12 migrations): **146/146 PASS** (`0` skipped). Frontend: `npm test` **21/21 PASS**, `tsc --noEmit` PASS, `npm audit --omit=dev` **0 vulnerabilities**. 50-client WS on `8088`: `p95: 98 ms`, `p99: 102 ms`, `max: 108 ms`. `git grep` secret scan clean. |

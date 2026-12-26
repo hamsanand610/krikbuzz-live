@@ -212,3 +212,8 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Added `nl.martijndwars:web-push:5.1.2` (+ `bcprov-jdk18on`, `httpcore`, `jose4j`) to `backend/pom.xml`, Flyway migration `V11__push_subscriptions.sql`, `WicketPushService.java`, `PushController.java`, `SecurityConfiguration.java` permit/CSRF rules, and `WicketPushServiceTest.java`.
 - Fixed `CommentaryWorker.java` repair loop to pause historical backfill whenever `liveQueue` is non-empty, `liveBusy` is true, or `lastLiveAt` was within 1000 ms (with bounded starvation guard), eliminating live queue starvation.
 - Updated `frontend/public/sw.js` with `push` and `notificationclick` handlers; added `pushHelpers.ts`, `useWicketPush.ts`, `pushHelpers.test.mjs`, and `.push-bell` opt-in control in `App.tsx` and `base.css`.
+
+## 2026-12-26 · Final Production Recovery
+
+- Added `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, and `VAPID_SUBJECT` environment mappings to `docker-compose.prod.yml` and `.env.prod.example` for persistent Web Push credentials across container restarts.
+- Restored Docker Desktop (`D:` disk space recovery without data reset) and `krikbuzz-production-test` on `127.0.0.1:8088`.
