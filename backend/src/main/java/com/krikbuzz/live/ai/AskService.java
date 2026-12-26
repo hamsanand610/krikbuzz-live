@@ -521,7 +521,9 @@ public class AskService {
     public static boolean isSemanticallyValid(String answer, ResolvedFact fact) {
         if (answer == null || answer.isBlank() || answer.length() > 360) return false;
         String lower = answer.toLowerCase(Locale.ROOT);
-        if (!lower.contains(fact.coreFact().toLowerCase(Locale.ROOT))) return false;
+        String core = fact.coreFact().toLowerCase(Locale.ROOT);
+        String coreNoDot = core.endsWith(".") ? core.substring(0, core.length() - 1) : core;
+        if (!lower.contains(coreNoDot)) return false;
         if (fact.expectsPositiveCount() && Pattern.compile("\\b(no wides|no no-balls|no wickets|0 wides|0 no-balls)\\b").matcher(lower).find()) {
             return false;
         }

@@ -168,3 +168,9 @@ Reviewed the provided brief and recorded the approved direction and one-task wor
 - Fixed `docker-compose.prod.yml` environment bindings to match actual Spring properties (`JWT_SECRET`, `SERVER_ADDRESS=0.0.0.0` container-only, `SPRING_PROFILES_ACTIVE=prod`, `KRIKBUZZ_SIMULATOR_ENABLED`, `SERVER_FORWARD_HEADERS_STRATEGY=framework`), added backend `curl` healthcheck, and bound frontend port to `${BIND_ADDR:-127.0.0.1}:${PUBLIC_PORT:-8088}:8080`.
 - Added `!.env.prod.example` to `.gitignore` and tracked `.env.prod.example` (placeholders only; `.env.prod` stays ignored).
 - Documented HTTPS/WSS reverse proxy, ARM64 manifests, backup, recovery, and rollback in `docs/DEPLOYMENT.md`.
+
+## 2026-12-26 · Final Mandatory AI Reliability
+
+- Fixed `CommentaryWorker.java` starvation bug (`lastInferenceMs.get() > 1400`) with fair live-priority scheduling + guaranteed repair turn after 2 consecutive live deliveries, and increased repair poll batch to 12 / backfill 250.
+- Increased `LlamaCppProvider.java` commentary `max_tokens` (`28 -> 48`) to eliminate mid-sentence GBNF truncation on extras/wickets, and added a 3-failure/10 s bounded circuit breaker.
+- Improved `AskGrammar.java` neutral phrasing variation (and matched `AskService.isSemanticallyValid` dot handling) while locking verified match facts.

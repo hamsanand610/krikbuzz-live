@@ -265,3 +265,13 @@ Both models exceed the 24 deliveries/min simulator rate on local CPU with zero i
 | Docker container runtime build | BLOCKED | Docker Compose v5.8.1 installed, but Docker Desktop Linux engine pipe (`//./pipe/dockerDesktopLinuxEngine`) was not running. Start Docker Desktop to run `krikbuzz-production-test` container build/runtime checks. |
 | Backend unit + PG17 integration suite | PASS | `KRIKBUZZ_TEST_PG=true` on isolated PG17 (`55439`): **140/140 passed** (`Failures: 0, Errors: 0, Skipped: 0`). |
 | Frontend & 50-client WebSocket | PASS | `npm test` 13/13 PASS, `tsc --noEmit` PASS; 50 clients, 500 samples: `p95: 32 ms`, `p99: 44 ms`, `max: 46 ms`. |
+
+## Final Mandatory AI Reliability · 26 December 2026
+
+| Check | Result | Evidence |
+| --- | --- | --- |
+| Root cause fixes | PASS | Removed `lastInferenceMs.get() > 1400` starvation loop in `CommentaryWorker` (replaced with fair live-priority + 2-live starvation guard); raised `LlamaCppProvider` commentary `max_tokens` from `28` to `48` (fixed GBNF sentence truncation causing `validation_rejected` on extras/wickets including `seq 22, 90, 723..807`); added 3-failure/10 s bounded circuit breaker; expanded `AskGrammar` neutral phrasing variation. |
+| Production Docker drain (`krikbuzz-production-test`) | PASS | `seq 22` recovered to `READY`; `failed` dropped `2 -> 1`; `ready` grew `728 -> 1000` (`1087` total, `92.0%`), `pending` drained `107 -> 86`, `missing: 0`, `liveQueueDepth: 8 -> 1`, `lastQueueWaitMs: 19632 -> 1432 ms`, `lastInferenceMs: 1190 ms`. Last 100: `77 -> 84 -> 90 READY` (10 PENDING actively draining). |
+| E2E production regression | PASS | `verify-prod-docker.mjs`: frontend `200`, security headers, auth signup/login/logout (`204`), `Origin: http://127.0.0.1:8088` WS PASS, `chat 201` / WS / persisted, `abuse 422` not leaked, spoofed-XFF rate limit `429`, honest `[Verified match data]` Q&A fallback under peak load. |
+| 50-client WebSocket through nginx | PASS | Concurrent with live commentary & PG17 tests: 50 clients, 500 samples, `p95: 122 ms`, `p99: 198 ms`, `max: 206 ms`. |
+| Backend PG17 & frontend tests | PASS | `KRIKBUZZ_TEST_PG=true` (`55439`): **140/140 PASS** (0 skipped); frontend `npm test` 13/13, `tsc --noEmit` PASS. |

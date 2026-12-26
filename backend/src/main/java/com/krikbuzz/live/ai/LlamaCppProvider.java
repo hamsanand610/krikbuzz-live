@@ -7,6 +7,8 @@ import java.net.http.HttpResponse;
 import java.time.Duration;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.atomic.AtomicLong;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
 import tools.jackson.databind.JsonNode;
@@ -16,11 +18,33 @@ import tools.jackson.databind.ObjectMapper;
 public class LlamaCppProvider implements AiProvider {
     private static final String SYSTEM_PROMPT = "Write one factual cricket commentary line.";
 
+    private static final int CIRCUIT_FAILURE_THRESHOLD = 3;
+    private static final long CIRCUIT_OPEN_MS = 10_000L;
+
     private final boolean enabled;
     private final String baseUrl;
     private final String modelName;
     private final ObjectMapper json;
     private final HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2)).build();
+    private final AtomicInteger consecutiveFailures = new AtomicInteger();
+    private final AtomicLong openUntilMs = new AtomicLong();
+
+    private void checkCircuit() {
+        if (System.currentTimeMillis() < openUntilMs.get()) {
+            throw new IllegalStateException("LlamaCpp circuit open");
+        }
+    }
+
+    private void recordSuccess() {
+        consecutiveFailures.set(0);
+        openUntilMs.set(0L);
+    }
+
+    private void recordFailure() {
+        if (consecutiveFailures.incrementAndGet() >= CIRCUIT_FAILURE_THRESHOLD) {
+            openUntilMs.set(System.currentTimeMillis() + CIRCUIT_OPEN_MS);
+        }
+    }
 
     public LlamaCppProvider(
             @Value("${AI_PROVIDER:llamacpp}") String provider,
@@ -57,6 +81,7 @@ public class LlamaCppProvider implements AiProvider {
     @Override
     public String generateCommentary(CommentaryPrompt prompt, int attempt) throws Exception {
         if (!enabled) throw new IllegalStateException("LlamaCpp provider disabled");
+        checkCircuit();
         String userPrompt = prompt.overLabel() + " " + prompt.bowler() + " to " + prompt.striker()
                 + ": " + prompt.summary();
         double temp = Math.min(0.8, 0.35 + attempt * 0.15);
@@ -68,20 +93,27 @@ public class LlamaCppProvider implements AiProvider {
                 "repeat_penalty", 1.1,
                 "grammar", CommentaryGrammar.forDelivery(prompt),
                 "stop", List.of("\n"),
-                "max_tokens", 28));
+                "max_tokens", 48));
         var req = HttpRequest.newBuilder()
                 .uri(URI.create(baseUrl + "/v1/chat/completions"))
                 .timeout(Duration.ofSeconds(6))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body))
                 .build();
-        var res = http.send(req, HttpResponse.BodyHandlers.ofString());
-        if (res.statusCode() != 200) {
-            throw new IllegalStateException("llama-server HTTP " + res.statusCode());
+        try {
+            var res = http.send(req, HttpResponse.BodyHandlers.ofString());
+            if (res.statusCode() != 200) {
+                recordFailure();
+                throw new IllegalStateException("llama-server HTTP " + res.statusCode());
+            }
+            recordSuccess();
+            JsonNode root = json.readTree(res.body());
+            String content = root.path("choices").path(0).path("message").path("content").asText("");
+            return content.replaceAll("\\s+", " ").replaceAll("^\"|\"$", "").strip();
+        } catch (Exception ex) {
+            recordFailure();
+            throw ex;
         }
-        JsonNode root = json.readTree(res.body());
-        String content = root.path("choices").path(0).path("message").path("content").asText("");
-        return content.replaceAll("\\s+", " ").replaceAll("^\"|\"$", "").strip();
     }
 
     @Override

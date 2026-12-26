@@ -25,6 +25,7 @@ public class CommentaryWorker {
     private final Semaphore llamaSlot = new Semaphore(1, true);
     private final AtomicLong lastQueueWaitMs = new AtomicLong();
     private final AtomicLong lastInferenceMs = new AtomicLong();
+    private final AtomicLong consecutiveLive = new AtomicLong();
     private volatile boolean running = true;
     private volatile long lastLiveAt = 0L;
     private volatile boolean liveBusy = false;
@@ -52,6 +53,7 @@ public class CommentaryWorker {
                         } finally {
                             llamaSlot.release();
                             lastInferenceMs.set(System.currentTimeMillis() - startInfer);
+                            consecutiveLive.incrementAndGet();
                             liveBusy = false;
                             inFlight.remove(job.seq());
                         }
@@ -75,23 +77,18 @@ public class CommentaryWorker {
                 try {
                     Job job = repairQueue.poll(1, TimeUnit.SECONDS);
                     if (job != null) {
-                        // Pause historical repair whenever live commentary is active or recent (< 1.5s).
-                        while (running && (liveBusy || !liveQueue.isEmpty()
-                                || System.currentTimeMillis() - lastLiveAt < 1500
-                                || lastInferenceMs.get() > 1400)) {
-                            Thread.sleep(200);
+                        // Fair scheduling: favour live commentary, but never starve historical repair.
+                        while (running && (liveBusy || !liveQueue.isEmpty()) && consecutiveLive.get() < 2) {
+                            Thread.sleep(150);
                         }
                         if (!running) break;
-                        if (!llamaSlot.tryAcquire(200, TimeUnit.MILLISECONDS)) {
+                        if (!llamaSlot.tryAcquire(2500, TimeUnit.MILLISECONDS)) {
                             inFlight.remove(job.seq());
                             continue;
                         }
                         try {
-                            if (!liveQueue.isEmpty()) {
-                                inFlight.remove(job.seq());
-                                continue;
-                            }
                             service.processJob(job.matchId(), job.seq(), job.attempts());
+                            consecutiveLive.set(0);
                         } finally {
                             llamaSlot.release();
                             inFlight.remove(job.seq());
@@ -127,12 +124,12 @@ public class CommentaryWorker {
         }
     }
 
-    @Scheduled(fixedDelay = 3000, initialDelay = 2000)
+    @Scheduled(fixedDelay = 2000, initialDelay = 1500)
     void scheduleRepair() {
-        if (!running || !liveQueue.isEmpty() || repairQueue.size() > 16) return;
-        repo.backfillMissingDeliveries("demo", 200);
-        for (var pending : repo.pending(8)) {
-            if (!running || !liveQueue.isEmpty()) break;
+        if (!running || repairQueue.size() > 24) return;
+        repo.backfillMissingDeliveries("demo", 250);
+        for (var pending : repo.pending(12)) {
+            if (!running) break;
             if (inFlight.add(pending.seq())) {
                 if (!repairQueue.offer(new Job(pending.matchId(), pending.seq(), pending.attempts(),
                         System.currentTimeMillis()))) {
